@@ -135,11 +135,11 @@ function bekend(v: Vraag, x: string, z: string): string | null {
   if (["Het is leeg.", "Daar zit niets in.", "Dat is helemaal leeg."].includes(z)) return vul(v, x) === 0 ? null : "is niet leeg";
   if (["Het is vol.", "Dat is helemaal vol.", "Dat zit tot bovenaan vol."].includes(z)) return vul(v, x) === 1 ? null : "is niet vol";
   if (z === "Daar zit sap in.") return vul(v, x) > 0 ? null : "er zit geen sap in";
-  if (["Die hangt hoger.", "Die gaat omhoog.", "Die kant staat hoog."].includes(z)) return v.soort === "weeg" && x !== v.zwaar ? null : "hangt niet hoger";
-  if (["Die hangt lager.", "Die gaat omlaag.", "Die kant staat laag."].includes(z)) return v.soort === "weeg" && x === v.zwaar ? null : "hangt niet lager";
+  if (["Die hangt hoger.", "Die gaat omhoog.", "Die zit hoog."].includes(z)) return v.soort === "weeg" && x !== v.zwaar ? null : "hangt niet hoger";
+  if (["Die hangt lager.", "Die gaat omlaag.", "Die zit laag."].includes(z)) return v.soort === "weeg" && x === v.zwaar ? null : "hangt niet lager";
   if (/^Die is groot, maar (hangt hoger|gaat omhoog)\.$/.test(z)) return v.soort === "weeg" && x !== v.zwaar && v.dingen.find((d) => d.id === x)!.soort === "mand" ? null : "klopt niet";
   if (z === "Die stopt eerder." || z === "Die houdt eerder op.") return v.ding === "sliert" && maat(v, x) < maat(v, ander(v, x)) ? null : "stopt niet eerder";
-  if (z === "Die loopt verder door." || z === "Die is langer dan de andere.") return v.ding === "sliert" && maat(v, x) > maat(v, ander(v, x)) ? null : "loopt niet verder";
+  if (z === "Die gaat verder door." || z === "Die is langer dan de andere.") return v.ding === "sliert" && maat(v, x) > maat(v, ander(v, x)) ? null : "loopt niet verder";
   /* Drie voorwerpen. */
   if ((m = z.match(/^(Die|Dat) is niet (de|het) (grootst|kleinst|langst|kortst)e?\.$/))) {
     const groot = m[3] === "grootst" || m[3] === "langst";
@@ -150,14 +150,13 @@ function bekend(v: Vraag, x: string, z: string): string | null {
     return v.soort === "drie" && (groot ? isMax(v, x) : isMin(v, x)) && (m[3].startsWith("lang") || m[3].startsWith("kort")) === lijnig ? null : "klopt niet";
   }
   if (z === "Dat stopt het eerst.") return v.soort === "drie" && v.ding === "broodje" && isMin(v, x) ? null : "stopt niet het eerst";
-  if (z === "Dat loopt het verst door.") return v.soort === "drie" && v.ding === "broodje" && isMax(v, x) ? null : "loopt niet het verst";
-  /* Op volgorde. */
-  if (z === "Je zette ze van groot naar klein." || z === "Nu zette je ze van groot naar klein." || z === "Van groot naar klein?") return !kies && xs.every((id, i) => i === 0 || maat(v, xs[i - 1]) > maat(v, id)) ? null : "niet van groot naar klein";
-  if (z === "Dat is net andersom.") return !kies && x === [...v.goed.split(",")].reverse().join(",") ? null : "niet andersom";
+    /* Op volgorde. */
+  if (z === "Je zette ze van groot naar klein." || z === "Je zette ze andersom: van groot naar klein." || z === "Nu zette je ze van groot naar klein." || z === "Van groot naar klein?") return !kies && xs.every((id, i) => i === 0 || maat(v, xs[i - 1]) > maat(v, id)) ? null : "niet van groot naar klein";
+  if (z === "Dat is net andersom." || z === "Andersom!") return !kies && x === [...v.goed.split(",")].reverse().join(",") ? null : "niet andersom";
   if (z === "De grootste staat nu vooraan.") return !kies && isMax(v, xs[0]) ? null : "de grootste staat niet vooraan";
   if ((m = z.match(/^(?:Maar e|E)r (ligt|staat) nog een kleinere\.$/))) return !kies && !isMin(v, xs[0]) && m[1] === (v.ding === "beker" ? "staat" : "ligt") ? null : "er is geen kleinere (of bekers liggen / appels staan)";
   if (/^(Je zette|Nu zette je) de grootste in het midden\.$/.test(z) || z === "De grootste staat nu in het midden." || z === "In het midden staat nu de grootste.") return !kies && isMax(v, xs[1]) ? null : "de grootste staat niet in het midden";
-  if (z === "Weer stond de kleinste niet vooraan." || z === "Ook nu stond de kleinste niet vooraan.") return !kies && !isMin(v, xs[0]) ? null : "de kleinste stond wel vooraan";
+  if (z === "De kleinste stond weer niet vooraan." || z === "Ook nu stond de kleinste niet vooraan.") return !kies && !isMin(v, xs[0]) ? null : "de kleinste stond wel vooraan";
   if (z === "Je zette ze weer in dezelfde volgorde." || z === "Weer dezelfde volgorde, zie ik.") return !kies ? null : "past niet";
   /* De vraag (opnieuw, in andere woorden) en de opdracht. */
   if (z === vraagZin(v)) return null;
@@ -176,35 +175,37 @@ function bekend(v: Vraag, x: string, z: string): string | null {
   if ((m = z.match(/^Kijk (?:goed )?naar (allebei de|alle) (\w+)\.$/))) return v.indeling === "rij" && m[2] === meervoud(v) && (m[1] === "alle") === (v.dingen.length === 3) ? null : "past niet";
   if ((m = z.match(/^Kijk goed in (allebei de|alle) glazen\.$/))) return v.ding === "glas" && (m[1] === "alle") === (v.dingen.length === 3) ? null : "past niet";
   if ((m = z.match(/^Kijk welke (\w+) (minder hoog|het minst hoog|het hoogst) komt\.$/))) return v.indeling === "rij" && m[1] === v.ding && ["beker", "mand", "appel"].includes(v.ding) && (m[2] === "het hoogst") === groteKant(v) && (m[2] === "minder hoog") === (v.dingen.length === 2) ? null : "past niet";
+  if ((m = z.match(/^Kijk welke (\w+) lager is\.$/))) return v.indeling === "rij" && m[1] === v.ding && ["beker", "mand", "appel"].includes(v.ding) && !groteKant(v) && v.dingen.length === 2 ? null : "past niet";
+  if ((m = z.match(/^Kijk hoe groot elke (\w+) is\.$/))) return v.indeling === "rij" && m[1] === v.ding && ["beker", "mand", "appel"].includes(v.ding) ? null : "past niet";
   /* WOORDEN-GROEP3.md: "vergelijken" als werkwoord niet (keuring 11 november 2026). */
   if (/\bvergelijk/i.test(z)) return "vergelijk (WOORDEN-GROEP3.md)";
-  if (/^(Kijk hoe hoog het sap komt|Zoek sap tot aan de rand|Kijk waar geen sap in zit|Zoek waar niets in zit|Kijk tot waar het sap komt|Zoek sap tot de helft)\.$/.test(z)) return v.ding === "glas" ? null : "geen glazen";
-  if (/^(Iets zwaars trekt de weegschaal omlaag|Kijk welke kant van de weegschaal zakt|Kijk welke schaal lager hangt|Zoek de schaal die het laagst is|Iets groots is niet altijd zwaar)\.$/.test(z)) return v.soort === "weeg" && v.woord === "zwaarder" ? null : "past niet bij lichter";
-  if (/^(Iets lichts gaat omhoog op de weegschaal|Kijk welke kant van de weegschaal omhoog gaat|Kijk welke schaal hoger hangt|Zoek de schaal die het hoogst is)\.$/.test(z)) return v.soort === "weeg" && v.woord === "lichter" ? null : "past niet bij zwaarder";
+  if (/^(Kijk hoe hoog het sap komt|Kijk in welk glas het sap tot de rand komt|Kijk waar geen sap in zit|Zoek waar niets in zit|Kijk tot waar het sap komt|Kijk in welk glas het sap tot de helft komt)\.$/.test(z)) return v.ding === "glas" ? null : "geen glazen";
+  if (/^(Iets zwaars trekt de weegschaal omlaag|Kijk welke kant van de weegschaal zakt|Kijk welke kant lager hangt|Zoek de kant die lager hangt|Iets groots is niet altijd zwaar)\.$/.test(z)) return v.soort === "weeg" && v.woord === "zwaarder" ? null : "past niet bij lichter";
+  if (/^(Iets lichts gaat omhoog op de weegschaal|Kijk welke kant van de weegschaal omhoog gaat|Kijk welke kant hoger hangt|Zoek de kant die hoger hangt)\.$/.test(z)) return v.soort === "weeg" && v.woord === "lichter" ? null : "past niet bij zwaarder";
   if ((m = z.match(/^Kijk (?:goed )?welke (?:(\w+) )?het kleinst is\.$/)) || /^Zoek eerst de kleinste\.$/.test(z)) return !kies && !isMin(v, xs[0]) && (!m?.[1] || m[1] === v.ding) ? null : "past niet (het kind begon al met de kleinste)";
   if (/^(Begin met de kleinste en pak dan steeds een grotere|De kleinste komt eerst, de grootste als laatste|Begin bij de kleinste|Pak daarna steeds een grotere)\.$/.test(z)) return !kies && !isMin(v, xs[0]) ? null : "past niet (het kind begon al met de kleinste)";
   if (/^(Tik steeds op de kleinste die nog over is|Pak steeds de kleinste die nog over is|Kijk na elke tik welke nu het kleinst is)\.$/.test(z)) return !kies && isMin(v, xs[0]) ? null : "past niet";
   /* Uitleg bij de 2e fout (daarna doet Bliepo het samen voor). */
   const uitleg: [RegExp, (v: Vraag) => boolean][] = [
-    [/^Groter betekent hier: hij is breder\.$|^Een grotere pannenkoek is breder\.$/, (q) => q.woord === "groter" && q.ding === "pannenkoek"],
-    [/^Kleiner betekent: lager en smaller\.$|^Een kleine beker is niet zo hoog en niet zo breed\.$/, (q) => q.woord === "kleiner" && q.ding === "beker"],
-    [/^Vol betekent: het sap komt tot de rand\.$|^In een vol glas komt het sap tot bovenaan\.$/, (q) => q.woord === "vol"],
-    [/^Leeg betekent: er zit niets in\.$|^In een leeg glas zit helemaal niets\.$/, (q) => q.woord === "leeg"],
-    [/^Wat zwaarder is, zakt naar beneden\.$|^De zware kant van de weegschaal zakt naar beneden\.$|^Hoe zwaarder iets is, hoe lager het hangt\.$/, (q) => q.soort === "weeg" && q.woord === "zwaarder"],
-    [/^Wat lichter is, gaat omhoog\.$|^De lichte kant van de weegschaal gaat omhoog\.$|^Hoe lichter iets is, hoe hoger het hangt\.$|^Iets lichts blijft boven hangen\.$/, (q) => q.soort === "weeg" && q.woord === "lichter"],
-    [/^Langer betekent: hij loopt verder door\.$|^Een langere sliert gaat verder door\.$/, (q) => q.woord === "langer"],
-    [/^Korter betekent: hij stopt eerder\.$|^Een kortere sliert houdt eerder op\.$/, (q) => q.woord === "korter"],
+    [/^Een grote pannenkoek is breed\.$|^Een grotere pannenkoek is breder\.$/, (q) => q.woord === "groter" && q.ding === "pannenkoek"],
+    [/^Een kleinere beker is lager en smaller\.$|^Een kleine beker is niet zo hoog en niet zo breed\.$/, (q) => q.woord === "kleiner" && q.ding === "beker"],
+    [/^Bij vol komt het sap tot de rand\.$|^In een vol glas komt het sap tot bovenaan\.$/, (q) => q.woord === "vol"],
+    [/^Bij leeg zit er niets in\.$|^In een leeg glas zit helemaal niets\.$/, (q) => q.woord === "leeg"],
+    [/^Wat zwaarder is, zakt naar beneden\.$|^De zware kant van de weegschaal zakt naar beneden\.$|^Iets zwaars hangt laag\.$/, (q) => q.soort === "weeg" && q.woord === "zwaarder"],
+    [/^Wat lichter is, gaat omhoog\.$|^De lichte kant van de weegschaal gaat omhoog\.$|^Iets lichts hangt hoog\.$|^Iets lichts blijft boven hangen\.$/, (q) => q.soort === "weeg" && q.woord === "lichter"],
+    [/^Een lange sliert komt verder\.$|^Een langere sliert gaat verder door\.$/, (q) => q.woord === "langer"],
+    [/^Een korte sliert stopt eerder\.$|^Een kortere sliert houdt eerder op\.$/, (q) => q.woord === "korter"],
     [/^Een andere mand is nog groter\.$|^Er staat een mand die nog groter is\.$/, (q) => q.nr === 9 && !isMax(q, x) && !isMin(q, x)],
     [/^Een andere appel is nog kleiner\.$|^Er ligt een appel die nog kleiner is\.$/, (q) => q.nr === 11 && !isMax(q, x) && !isMin(q, x)],
-    [/^Een ander broodje loopt nog verder door\.$|^Er ligt een broodje dat nog verder doorloopt\.$/, (q) => q.nr === 12 && !isMax(q, x) && !isMin(q, x)],
+    [/^Een ander broodje is nog langer\.$|^Er ligt een broodje dat nog langer is\.$/, (q) => q.nr === 12 && !isMax(q, x) && !isMin(q, x)],
     [/^Een ander broodje stopt nog eerder\.$|^Er ligt een broodje dat nog eerder stopt\.$/, (q) => q.nr === 14 && !isMax(q, x) && !isMin(q, x)],
-    [/^Het grootst (betekent: groter dan alle andere|is groter dan alle andere manden)\.$/, (q) => q.woord === "het grootst"],
-    [/^Het kleinst (betekent: kleiner dan alle andere|is kleiner dan alle andere appels)\.$/, (q) => q.woord === "het kleinst"],
-    [/^Het langst (betekent: langer dan alle andere|is langer dan alle andere broodjes)\.$/, (q) => q.woord === "het langst"],
-    [/^Het kortst (betekent: korter dan alle andere|is korter dan alle andere broodjes)\.$/, (q) => q.woord === "het kortst"],
+    [/^De grootste mand is groter dan alle andere\.$|^Het grootst is groter dan alle andere manden\.$/, (q) => q.woord === "het grootst"],
+    [/^De kleinste appel is kleiner dan alle andere\.$|^Het kleinst is kleiner dan alle andere appels\.$/, (q) => q.woord === "het kleinst"],
+    [/^Het langste broodje is langer dan alle andere\.$|^Het langst is langer dan alle andere broodjes\.$/, (q) => q.woord === "het langst"],
+    [/^Het kortste broodje is korter dan alle andere\.$|^Het kortst is korter dan alle andere broodjes\.$/, (q) => q.woord === "het kortst"],
     [/^Half vol is niet tot de rand, maar tot de helft\.$/, (q) => q.woord === "half vol" && vul(q, x) === 1],
     [/^Bij half vol komt het sap tot (de helft|het midden)\.$|^In een glas dat half vol is, komt het sap tot het midden\.$/, (q) => q.woord === "half vol"],
-    [/^Van klein naar groot: de kleinste staat vooraan\.$|^Van klein naar groot betekent: eerst de kleinste, dan steeds een grotere\.$|^De kleinste hoort helemaal aan het begin\.$/, (q) => q.soort === "volgorde"],
+    [/^Van klein naar groot: de kleinste staat vooraan\.$|^Eerst komt de kleinste, dan steeds een grotere\.$|^De kleinste hoort helemaal aan het begin\.$/, (q) => q.soort === "volgorde"],
     [/^De kleinste hoort vooraan\.$|^Van klein naar groot begint altijd met de kleinste\.$/, (q) => q.soort === "volgorde" && !isMin(q, xs[0])],
     [/^Van klein naar groot: je begint links\.$|^Je begint links, met de kleinste\.$/, (q) => q.soort === "volgorde"],
     [/^Na de kleinste komt eerst de middelste\.$|^De middelste hoort direct na de kleinste\.$/, (q) => q.soort === "volgorde" && isMin(q, xs[0]) && isMax(q, xs[1])],

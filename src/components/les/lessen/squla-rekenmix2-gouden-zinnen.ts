@@ -218,14 +218,13 @@ export const ZIN = {
     const h = woordenVan(v);
     if (v.wat === "meest" || v.wat === "minst") {
       const m = `${h.lw} ${meestWoord(v)} ${h.wat}`;
-      return [`Ja, daar zit ${m} op.`, `Goed zo! ${Hoofd(h.die)} ${h.ding} heeft ${m}.`, `Precies, ${h.die} ${h.ding} is het ${v.wat === "meest" ? "volst" : "leegst"}.`];
+      return [`Ja, daar zit ${m} op.`, `Goed zo! ${Hoofd(h.die)} ${h.ding} heeft ${m}.`, `Precies, daar zit het ${v.wat} op.`];
     }
     const vgl = vergelijking(v);
-    const kort = vgl === "meer" ? "voller" : vgl === "minder" ? "leger" : "";
     return [
       `Ja, daar zit ${relOp(vgl, h)}.`,
       `Goed zo! ${Hoofd(h.die)} ${h.ding} heeft ${relMet(vgl, h)} bovenaan.`,
-      kort ? `Precies, ${h.die} ${h.ding} is ${kort} dan bovenaan.` : `Precies, ${h.die} ${h.ding} ziet er net zo uit als bovenaan.`,
+      vgl !== "evenveel" ? `Precies, op ${h.die} ${h.ding} zit ${vgl} ${h.wat} dan bovenaan.` : `Precies, ${h.die} ${h.ding} ziet er net zo uit als bovenaan.`,
     ];
   },
   /** Vangnet: 20 s geen tik, dan wijst Bliepo zelf (geen "Ja": het kind tikte niet). */
@@ -252,15 +251,14 @@ export const GOEDREACTIE = (v: Vraag2) => {
   const D = Hoofd(h.die);
   if (v.wat === "meest" || v.wat === "minst") {
     const m = `${h.lw} ${meestWoord(v)} ${h.wat}`;
-    const st = v.wat === "meest" ? "volst" : "leegst";
-    const zinnen = [`Daar zit ${m} op.`, `${D} ${h.ding} heeft ${m}.`, `Je koos ${h.het} ${h.ding} met ${m}.`, `Precies, ${h.die} ${h.ding} is het ${st}.`, `Dat klopt, hier zit het ${v.wat} op.`];
+    const zinnen = [`Daar zit ${m} op.`, `${D} ${h.ding} heeft ${m}.`, `Je koos ${h.het} ${h.ding} met ${m}.`, `Precies, op ${h.die} ${h.ding} zit het ${v.wat}.`, `Dat klopt, hier zit het ${v.wat} op.`];
     return { zinnen, robot: [] as number[] };
   }
   const vgl = vergelijking(v);
   const zinnen =
     vgl === "evenveel"
-      ? [`Daar zit evenveel ${h.wat} op als bovenaan.`, `${D} ${h.ding} heeft net zoveel ${h.wat} als bovenaan.`, `Je zag dat het evenveel is.`, `Precies, ${h.die} ${h.ding} ziet er net zo uit als bovenaan.`, `Dat klopt, ${h.die} lijkt precies op ${h.die} bovenaan.`]
-      : [`Daar zit ${vgl} ${h.wat} op dan bovenaan.`, `${D} ${h.ding} heeft ${vgl} ${h.wat} dan bovenaan.`, `Je koos ${h.het} ${h.ding} met ${vgl} ${h.wat}.`, `Precies, ${h.die} ${h.ding} is ${vgl === "meer" ? "voller" : "leger"} dan bovenaan.`, `Dat klopt, daar zit ${vgl} ${h.wat} op.`];
+      ? [`Daar zit evenveel ${h.wat} op als bovenaan.`, `${D} ${h.ding} heeft net zoveel ${h.wat} als bovenaan.`, `Goed gezien, dat is evenveel als bovenaan.`, `Precies, ${h.die} ${h.ding} ziet er net zo uit als bovenaan.`, `Dat klopt, ${h.die} lijkt precies op ${h.het} ${h.ding} bovenaan.`]
+      : [`Daar zit ${vgl} ${h.wat} op dan bovenaan.`, `${D} ${h.ding} heeft ${vgl} ${h.wat} dan bovenaan.`, `Je koos ${h.het} ${h.ding} met ${vgl} ${h.wat}.`, `Precies, op ${h.die} ${h.ding} zit ${vgl} ${h.wat} dan bovenaan.`, `Dat klopt, daar zit ${vgl} ${h.wat} op.`];
   return { zinnen, robot: [] as number[] };
 };
 
@@ -336,20 +334,20 @@ export function vergelijkFout(c: number, v: Vraag2): Fout {
       rel === "evenveel"
         ? [`Daar zit evenveel ${h.wat} op als bovenaan.`, `${D} ${h.ding} heeft net zoveel ${h.wat} als ${h.die} bovenaan.`, `Jouw ${h.ding} lijkt precies op ${h.die} bovenaan.`, `Op jouw ${h.ding} zit net zoveel ${h.wat} als bovenaan.`]
         : [`Daar zit ${rel} ${h.wat} op dan bovenaan.`, `${D} ${h.ding} heeft ${rel} ${h.wat} dan ${h.die} bovenaan.`, `Jouw ${h.ding} heeft ${rel} ${h.wat} dan bovenaan.`, `Op jouw ${h.ding} zit ${rel} ${h.wat} dan bovenaan.`];
-    const nuEerste = [`Nu koos je een ${h.ding} met ${relMet(rel, h)} bovenaan.`, `Deze keer zit er ${relOp(rel, h).replace(" op ", " ")}.`];
+    const nuEerste = [`Nu koos je een ${h.ding} met ${relMet(rel, h)} bovenaan.`, `Deze keer zit er ${relOp(rel, h)}.`];
     const hint =
       vgl === "evenveel"
         ? [`Kijk hoeveel ${h.wat} er bovenaan zit.`, `Kijk goed naar ${h.het} ${h.ding} bovenaan.`, `Kijk eerst bovenaan, en dan naar de rest.`]
         : [`Kijk hoeveel ${h.wat} er bovenaan zit.`, `Kijk wat er anders is dan bovenaan.`, `Kijk goed naar ${h.het} ${h.ding} bovenaan.`, `Kijk eerst bovenaan, en dan naar de rest.`];
     const uitleg = {
-      meer: [`Je zoekt ${h.het} ${h.ding} ${h.die} voller is dan bovenaan.`, `We zoeken een ${h.ding} met nog meer ${h.wat} dan bovenaan.`, `Meer ${h.wat} betekent: voller dan ${h.het} ${h.ding} bovenaan.`],
-      minder: [`Je zoekt ${h.het} ${h.ding} ${h.die} leger is dan bovenaan.`, `We zoeken een ${h.ding} met nog minder ${h.wat} dan bovenaan.`, `Minder ${h.wat} betekent: leger dan ${h.het} ${h.ding} bovenaan.`],
-      evenveel: [`Je zoekt ${h.het} ${h.ding} ${h.die} er precies zo uitziet als bovenaan.`, `Evenveel betekent: net zoveel ${h.wat} als bovenaan.`, `We zoeken een ${h.ding} ${h.die} lijkt op ${h.die} bovenaan.`],
+      meer: [`Je zoekt ${h.het} ${h.ding} met meer ${h.wat} dan bovenaan.`, `We zoeken een ${h.ding} met nog meer ${h.wat} dan bovenaan.`, `Er moet meer ${h.wat} op zitten dan op ${h.het} ${h.ding} bovenaan.`],
+      minder: [`Je zoekt ${h.het} ${h.ding} met minder ${h.wat} dan bovenaan.`, `We zoeken een ${h.ding} met nog minder ${h.wat} dan bovenaan.`, `Er moet minder ${h.wat} op zitten dan op ${h.het} ${h.ding} bovenaan.`],
+      evenveel: [`Je zoekt ${h.het} ${h.ding} ${h.die} er precies zo uitziet als bovenaan.`, `Er moet net zoveel ${h.wat} op zitten als bovenaan.`, `We zoeken een ${h.ding} ${h.die} lijkt op ${h.het} ${h.ding} bovenaan.`],
     }[vgl];
     const weerUitleg = {
       meer: [`Er is een ${h.ding} met nog meer ${h.wat}.`, `Op een ${h.ander} ${h.ding} zit meer ${h.wat} dan bovenaan.`],
       minder: [`Er is een ${h.ding} met nog minder ${h.wat}.`, `Op een ${h.ander} ${h.ding} zit minder ${h.wat} dan bovenaan.`],
-      evenveel: [`Er is een ${h.ding} ${h.die} net zo vol is als bovenaan.`, `Een ${h.ander} ${h.ding} lijkt precies op ${h.die} bovenaan.`],
+      evenveel: [`Er is een ${h.ding} met net zoveel ${h.wat} als bovenaan.`, `Een ${h.ander} ${h.ding} lijkt precies op ${h.die} bovenaan.`],
     }[vgl];
     return maak({
       code: rel === "evenveel" ? "koos-evenveel" : rel === "meer" ? "koos-meer" : "koos-minder",
@@ -363,8 +361,8 @@ export function vergelijkFout(c: number, v: Vraag2): Fout {
   const m = `${h.lw} ${meestWoord(v)} ${h.wat}`;
   const hint = [`Kijk hoeveel ${h.wat} er op ${h.elk} ${h.ding} zit.`, `Kijk naar ${h.elk} ${h.ding} en kies dan.`, `Kijk nog eens goed naar alle ${w(3)} ${meervoud}.`, `Bekijk de ${meervoud} een voor een.`];
   const uitleg = meest
-    ? [`Je zoekt ${h.het} ${h.ding} met ${m}.`, `De meeste betekent: meer dan op alle andere.`, `We zoeken ${h.het} ${h.ding} ${h.die} het volst is.`]
-    : [`Je zoekt ${h.het} ${h.ding} met ${m}.`, `De minste betekent: minder dan op alle andere.`, `We zoeken ${h.het} ${h.ding} ${h.die} het leegst is.`];
+    ? [`Je zoekt ${h.het} ${h.ding} met ${m}.`, `We zoeken ${h.het} ${h.ding} met meer ${h.wat} dan alle andere.`, `We zoeken ${h.het} ${h.ding} waar het meest op zit.`]
+    : [`Je zoekt ${h.het} ${h.ding} met ${m}.`, `We zoeken ${h.het} ${h.ding} met minder ${h.wat} dan alle andere.`, `We zoeken ${h.het} ${h.ding} waar het minst op zit.`];
   const weerUitleg = meest ? [`Er is een ${h.ding} met nog meer ${h.wat}.`, `Op een ${h.ander} ${h.ding} zit nog meer ${h.wat}.`] : [`Er is een ${h.ding} met nog minder ${h.wat}.`, `Op een ${h.ander} ${h.ding} zit nog minder ${h.wat}.`];
   if (tegen) {
     const t = `${h.lw} ${meest ? "minste" : "meeste"} ${h.wat}`;

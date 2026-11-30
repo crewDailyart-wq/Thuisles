@@ -176,14 +176,14 @@ export function plekken(v: Vraag4): Plek4[] {
 
 export const ZIN = {
   /** Stap 1: openen (eigen beginzin van deze les, BOUWREGELS 4.3). */
-  begin: "In deze les tel je allerlei dingen in de ruimte.",
+  begin: "In deze les tel je allerlei dingen.",
   /** De vraag (gouden les Tellen; schoolterm "Hoeveel … zie je?"). De eerste keer van elke soort met wat het kind moet doen (3.15). */
   vraag: (v: Vraag4, eersteVanSoort = false): string[] => {
     const d = v.ding;
     const basis = v.soort === "samen" ? `Hoeveel ${d.naam} zie je samen?` : `Hoeveel ${d.naam} zie je?`;
     if (!eersteVanSoort) return v.soort === "druk" ? [basis, `Tel alleen de ${d.naam}.`] : [basis];
     if (v.soort === "druk") return [basis, "Tel alleen die en tik op het goede getal."];
-    if (v.soort === "samen") return [basis, "Tel beide rijen samen en tik op het goede getal."];
+    if (v.soort === "samen") return [basis, "Tel allebei de rijen samen en tik op het goede getal."];
     return [basis, ZIN1.vraagEerste];
   },
   natellen: ZIN1.natellen,
@@ -194,7 +194,7 @@ export const ZIN = {
   samenKlaar: (n: number, d: Ding) => ZIN1.samenKlaar(n, als1(d)),
   samenZelf: (n: number, d: Ding) => ZIN1.samenZelf(n, als1(d)),
   /** Stap 10: einde (eigen slotzin; 12 is het grootste aantal, een getal zonder ding: wit). */
-  slot: "Je telde alles in de ruimte, tot wel {12:wit}.",
+  slot: "Je telde allerlei dingen, tot wel {12:wit}.",
   kaartTik: ZIN1.kaartTik,
   weerGekozen: (x: number, d: Ding) => ZIN1.weerGekozen(x, als1(d)),
 };
@@ -231,20 +231,20 @@ const HINT: Record<"weinig" | "veel" | "neutraal", Record<Vorm4, H>> = {
     rijen: [(d) => `Tel nog eens, rij voor rij. Sla er geen ${d.een} over.`, (d) => `Begin bovenaan en tel opnieuw. Wijs ${d.elk} ${d.een} aan.`, (d) => `Wijs ${d.elk} ${d.een} aan en zeg het getal. Sla er geen over.`],
     los: [(d) => `Tel nog eens. Sla er geen ${d.een} over.`, (d) => `Tel opnieuw, van boven naar beneden. Wijs ${d.elk} ${d.een} aan.`, (d) => `Wijs ${d.elk} ${d.een} aan en zeg het getal. Sla er geen over.`],
     druk: [(d) => `Zoek alle ${d.naam} en tel opnieuw. Sla er geen over.`, (d) => `Tel nog eens, alleen de ${d.naam}. Wijs ${d.elk} ${d.een} aan.`, (d) => `Wijs ${d.elk} ${d.een} aan en zeg het getal. Sla er geen over.`],
-    samen: [(d) => `Begin bij de bovenste rij en tel dan door in de onderste. Sla er geen ${d.een} over.`, (d) => `Tel nog eens, beide rijen samen. Wijs ${d.elk} ${d.een} aan.`, (d) => `Wijs ${d.elk} ${d.een} aan en zeg het getal. Sla er geen over.`],
+    samen: [(d) => `Begin bij de bovenste rij en tel dan door in de onderste. Sla er geen ${d.een} over.`, (d) => `Tel nog eens, allebei de rijen samen. Wijs ${d.elk} ${d.een} aan.`, (d) => `Wijs ${d.elk} ${d.een} aan en zeg het getal. Sla er geen over.`],
   },
   veel: {
     rijen: [(d) => `Tel nog eens, rij voor rij. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`, (d) => `Begin opnieuw. ${Hoofd(d.elk)} ${d.een} tel je maar ${w(1)} keer.`, (d) => `Begin bovenaan en tel rustig. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`],
     los: [(d) => `Tel nog eens. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`, (d) => `Begin opnieuw. ${Hoofd(d.elk)} ${d.een} tel je maar ${w(1)} keer.`, (d) => `Tel rustig, van boven naar beneden. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`],
     druk: [(d) => `Let op, tel alleen de ${d.naam}. De rest telt niet mee.`, (d) => `Begin opnieuw. ${Hoofd(d.elk)} ${d.een} tel je maar ${w(1)} keer.`, (d) => `Tel rustig, alleen de ${d.naam}. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`],
-    samen: [(d) => `Tel nog eens, beide rijen samen. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`, (d) => `Begin opnieuw. ${Hoofd(d.elk)} ${d.een} tel je maar ${w(1)} keer.`, (d) => `Begin bij de bovenste rij en tel dan door in de onderste. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`],
+    samen: [(d) => `Tel nog eens, allebei de rijen samen. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`, (d) => `Begin opnieuw. ${Hoofd(d.elk)} ${d.een} tel je maar ${w(1)} keer.`, (d) => `Begin bij de bovenste rij en tel dan door in de onderste. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`],
   },
   /** ZONDER richting (de richting zou maar 1 keuze overlaten, 15.17): geen "over", "1 keer", "maar 1", "te veel", "meer". */
   neutraal: {
     rijen: [(d) => `Begin bovenaan en tel opnieuw. Wijs ${d.elk} ${d.een} aan.`, (d) => `Tel nog eens, rij voor rij. Wijs ${d.elk} ${d.een} aan.`, (d) => `Tel nog eens rustig. Wijs ${d.elk} ${d.een} aan en zeg het getal.`],
     los: [(d) => `Tel opnieuw, van boven naar beneden. Wijs ${d.elk} ${d.een} aan.`, (d) => `Tel nog eens rustig. Wijs ${d.elk} ${d.een} aan.`, (d) => `Wijs ${d.elk} ${d.een} aan en zeg het getal.`],
     druk: [(d) => `Zoek de ${d.naam} en tel opnieuw. Wijs ${d.elk} ${d.een} aan.`, (d) => `Tel nog eens rustig, alleen de ${d.naam}.`, (d) => `Wijs ${d.elk} ${d.een} aan en zeg het getal.`],
-    samen: [(d) => `Begin bij de bovenste rij en tel dan door in de onderste. Wijs ${d.elk} ${d.een} aan.`, (d) => `Tel nog eens rustig, beide rijen samen.`, (d) => `Wijs ${d.elk} ${d.een} aan en zeg het getal.`],
+    samen: [(d) => `Begin bij de bovenste rij en tel dan door in de onderste. Wijs ${d.elk} ${d.een} aan.`, (d) => `Tel nog eens rustig, allebei de rijen samen.`, (d) => `Wijs ${d.elk} ${d.een} aan en zeg het getal.`],
   },
 };
 
@@ -277,13 +277,13 @@ export function telFout(x: number, v: Vraag4): Fout {
       eerste: `${X} is maar een deel.`,
       hint: HINT.weinig.samen[0](d).replace(/ Sla er geen \w+ over\./, ""),
       uitleg: `De andere rij hoort er ook bij.`,
-      weer: ["Je telde weer maar een deel.", "Beide rijen tellen mee, de bovenste en de onderste."],
+      weer: ["Je telde weer maar een deel.", "Allebei de rijen tellen mee, de bovenste en de onderste."],
       scherm: SCHERM,
     };
   }
   if (x < goed) {
     const basis = { code: "te-weinig" as const, soort: "te-weinig", denkfout: "telde er te weinig (sloeg er een over)", scherm: SCHERM };
-    const uitleg = verschil === 1 ? `Er mist nog ${gk(1, d)} ${d.een}.` : `Er missen nog een paar ${d.naam}.`;
+    const uitleg = verschil === 1 ? `Er ontbreekt nog ${gk(1, d)} ${d.een}.` : `Er ontbreken nog een paar ${d.naam}.`;
     const weer = ["Je telde er weer te weinig.", `${Hoofd(d.elk)} ${d.een} krijgt ${w(1)} nummer. Dan sla je er geen over.`];
     return verklapt ? { ...basis, eerste: DICHTBIJ[n](X), hint: HINT.neutraal[v.vorm][i](d), uitleg, weer, noot } : { ...basis, eerste: WEINIG[versie(v.nr, verschil)](X), hint: HINT.weinig[v.vorm][i](d), uitleg, weer };
   }
@@ -413,7 +413,7 @@ const E4 = (d: Ding) => Hoofd(d.elk);
 
 export const RM4 = {
   /** Stap 1: openen (samen met de groet 1 stuk). De eerste versie is de oude zin. */
-  begin: ["In deze les tel je allerlei dingen in de ruimte.", "Vandaag tellen we allerlei dingen in de ruimte.", "We gaan samen dingen tellen in de ruimte."],
+  begin: ["In deze les tel je allerlei dingen.", "Vandaag tellen we allerlei dingen.", "We gaan samen dingen tellen."],
   /**
    * De vraag (gouden les Tellen; schoolterm "Hoeveel … zie je?"), overal gelijk. De eerste keer van elke soort met wat het
    * kind moet doen (3.15), 1 ding per zin (15.36): in een druk plaatje zegt Bliepo welke dingen niet meetellen (keuring
@@ -454,7 +454,7 @@ export const RM4 = {
   /** Vangnet: 20 s geen tik, dan telt Bliepo de rest zelf (geen "Ja", geen "samen"; begint met "Kijk,"). */
   samenZelf: (n: number, d: Ding) => [`Kijk, ik tel de rest. Het zijn er ${gk(n, d)}.`, `Kijk, ik tel even verder. Het zijn er ${gk(n, d)}.`],
   /** Stap 10: einde (12 is het grootste aantal; een getal zonder ding: wit). De eerste versie is de oude zin. */
-  slot: [`Je telde alles in de ruimte, tot wel ${w(12)}.`, `Wat heb jij veel geteld in de ruimte: tot wel ${w(12)}!`, `Knap, hoor! Je hebt helemaal tot ${w(12)} geteld.`],
+  slot: [`Je telde allerlei dingen, tot wel ${w(12)}.`, `Wat heb jij veel geteld: tot wel ${w(12)}!`, `Knap, hoor! Je hebt helemaal tot ${w(12)} geteld.`],
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
   /** Hetzelfde getal 2 keer gekozen: niet 2 keer dezelfde eerste zin. */
   weerGekozen: (x: number, d: Ding) => [`Je koos weer ${gk(x, d)}.`, `Je tikte weer op ${gk(x, d)}.`, `Weer ${gk(x, d)}, zie ik.`],
@@ -480,7 +480,7 @@ type ZX = (X: string, d: Ding) => string;
 
 /* De eerste zin (1e keer): wat het kind koos, 1 keer genoemd, vriendelijk, nooit "fout". De oude zinnen zijn er 1 van. */
 const DICHTBIJ_4: ZX[] = [(X) => `${X} is dichtbij.`, (X) => `Je koos ${X}. Je zit er dichtbij.`, (X) => `Je koos ${X}. Dat scheelt niet veel.`, (X) => `Bijna! ${X} is het net niet.`, (X) => `${X}? Dat is heel dichtbij.`, (X) => `Je tikte op ${X}. Het scheelt maar een klein beetje.`];
-const WEINIG_4: ZX[] = [(X) => `${X} is dichtbij, maar je hebt ze nog niet allemaal geteld.`, (X) => `Je koos ${X}. Je hebt ze nog niet allemaal geteld.`, (X) => `${X} is te weinig.`, (X) => `${X}? Ik zie er nog meer.`, (X) => `Bijna! ${X} is nog iets te weinig.`, (X, d) => `${X} ${d.naam}? Er liggen er nog meer, kijk maar.`];
+const WEINIG_4: ZX[] = [(X) => `${X} is dichtbij, maar je hebt ze nog niet allemaal geteld.`, (X) => `Je koos ${X}. Je hebt ze nog niet allemaal geteld.`, (X) => `${X} is te weinig.`, (X) => `${X}? Ik zie er nog meer.`, (X) => `Bijna! ${X} is nog iets te weinig.`, (X, d) => `${X} ${d.naam}? Kijk maar, ik zie er nog meer.`];
 const VEEL_4: ZX[] = [(X) => `${X} is dichtbij, maar dat is te veel.`, (X) => `Je koos ${X}. Dat is te veel.`, (X) => `${X} is te veel.`, (X) => `${X}? Dat zijn er iets te veel.`, (X) => `Bijna! ${X} is iets te veel.`, (X, d) => `Zoveel ${d.naam}? ${X} is te veel.`, (X) => `Je tikte op ${X}. Zo veel zijn er niet.`];
 /** Alleen bij 2 rijen samen, als het gekozen getal precies 1 rij is (`rij` = "bovenste" of "onderste"). */
 const DEEL_4 = (X: string, rij: string) => [`${X} is maar een deel.`, `${X}? Dat zijn ze nog niet allemaal.`, `Je koos ${X}. Zoveel zie je alleen ${rij === "bovenste" ? "bovenaan" : "onderaan"}.`];
@@ -508,16 +508,16 @@ const HINT_ERBIJ: Record<"weinig" | "veel" | "neutraal", Record<Vorm4, Z>> = {
   },
 };
 const hintsVan = (r: "weinig" | "veel" | "neutraal", v: Vraag4) => [...HINT[r][v.vorm].map((h) => h(v.ding)), HINT_ERBIJ[r][v.vorm](v.ding)];
-const HINT_DEEL = (d: Ding, ander: string) => [HINT.weinig.samen[0](d).replace(/ Sla er geen \w+ over\./, ""), "Kijk naar beide rijen, de bovenste en de onderste.", `Tel ook de ${ander} rij mee.`];
+const HINT_DEEL = (d: Ding, ander: string) => [HINT.weinig.samen[0](d).replace(/ Sla er geen \w+ over\./, ""), "Kijk naar allebei de rijen, de bovenste en de onderste.", `Tel ook de ${ander} rij mee.`];
 
 /* De uitleg (2e keer): uitleg, geen opdracht; meteen daarna tellen we samen. De oude zinnen zijn er 1 van. */
-const UITLEG_WEINIG_1: Z[] = [(d) => `Er mist nog ${gk(1, d)} ${d.een}.`, (d) => `Je hebt ${gk(1, d)} ${d.een} overgeslagen.`, (d) => `Je hebt ${gk(1, d)} ${d.een} niet geteld.`, (d) => `Er hoort nog ${gk(1, d)} ${d.een} bij.`];
-const UITLEG_WEINIG_PAAR: Z[] = [(d) => `Er missen nog een paar ${d.naam}.`, (d) => `Je hebt een paar ${d.naam} overgeslagen.`, (d) => `Je hebt een paar ${d.naam} niet geteld.`, (d) => `Er horen nog een paar ${d.naam} bij.`];
+const UITLEG_WEINIG_1: Z[] = [(d) => `Er ontbreekt nog ${gk(1, d)} ${d.een}.`, (d) => `Je hebt ${gk(1, d)} ${d.een} overgeslagen.`, (d) => `Je hebt ${gk(1, d)} ${d.een} niet geteld.`, (d) => `Er hoort nog ${gk(1, d)} ${d.een} bij.`];
+const UITLEG_WEINIG_PAAR: Z[] = [(d) => `Er ontbreken nog een paar ${d.naam}.`, (d) => `Je hebt een paar ${d.naam} overgeslagen.`, (d) => `Je hebt een paar ${d.naam} niet geteld.`, (d) => `Er horen nog een paar ${d.naam} bij.`];
 const UITLEG_VEEL_1: Z[] = [(d) => `Er is ${gk(1, d)} ${d.een} ${w(2)} keer geteld.`, (d) => `Je hebt ${gk(1, d)} ${d.een} ${w(2)} keer geteld.`, (d) => `Dan krijgt ${gk(1, d)} ${d.een} ${w(2)} nummers.`, (d) => `Dan telt ${gk(1, d)} ${d.een} ${w(2)} keer mee.`];
 const UITLEG_VEEL_PAAR: Z[] = [(d) => `Er zijn een paar ${d.naam} ${w(2)} keer geteld.`, (d) => `Je hebt een paar ${d.naam} ${w(2)} keer geteld.`, (d) => `Dan krijgen een paar ${d.naam} ${w(2)} nummers.`, (d) => `Dan tellen een paar ${d.naam} ${w(2)} keer mee.`];
 /** In een druk plaatje kan te veel ook komen doordat het kind andere dingen meetelde: dat zegt Bliepo als uitleg, niet als reden. */
 const UITLEG_DRUK_VEEL: Z[] = [(d) => `Alleen de ${d.naam} tellen mee.`, () => "De andere dingen tellen niet mee."];
-const UITLEG_DEEL: string[] = ["De andere rij hoort er ook bij.", "Beide rijen tellen mee.", "De bovenste en de onderste rij horen erbij."];
+const UITLEG_DEEL: string[] = ["De andere rij hoort er ook bij.", "Allebei de rijen tellen mee.", "De bovenste en de onderste rij horen erbij."];
 
 /* 2 keer dezelfde denkfout (en Bliepo noemde de 1e keer de richting): "weer", en anders uitgelegd. */
 const WEER_WEINIG_4 = ["Je telde er weer te weinig.", "Weer iets te weinig, zie ik.", "Je hebt er weer te weinig geteld."];
@@ -525,7 +525,7 @@ const WEER_WEINIG_UITLEG_4: Z[] = [(d) => `${E4(d)} ${d.een} krijgt ${w(1)} numm
 const WEER_VEEL_4 = ["Je telde er weer te veel.", "Weer iets te veel, zie ik.", "Je hebt er weer te veel geteld."];
 const WEER_VEEL_UITLEG_4: Z[] = [(d) => `${E4(d)} ${d.een} krijgt ${w(1)} nummer. Dan tel je niets ${w(2)} keer.`, (d) => `We geven ${d.elk} ${d.een} een nummer. Zo tellen we er geen ${w(2)} keer.`];
 const WEER_DEEL_4 = ["Je telde weer maar een deel.", "Weer maar een deel, zie ik."];
-const WEER_DEEL_UITLEG_4 = ["Beide rijen tellen mee, de bovenste en de onderste.", "De bovenste en de onderste rij horen er allebei bij."];
+const WEER_DEEL_UITLEG_4 = ["Allebei de rijen tellen mee, de bovenste en de onderste.", "De bovenste en de onderste rij horen er allebei bij."];
 
 /** Alle varianten bij 1 antwoord dat niet goed is (dezelfde denkfout en richting-keuze als telFout hierboven). */
 export function variantenVan4(x: number, v: Vraag4): Varianten {

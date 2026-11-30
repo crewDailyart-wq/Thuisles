@@ -128,18 +128,18 @@ const bekend = (v: Vraag, c: number, z: string): string | null => {
   if (/^(Dat is een schooldag|Dan ga je naar school|Die dag hoort niet bij het weekend|Je koos weer een schooldag|Weer een schooldag, zie ik)\.$/.test(z)) return ok(c >= 0 && c <= 4, "is geen schooldag");
   /* Hints (hoe je zoekt, waar je kijkt). */
   if (/^(Lees de bordjes vanaf maandag, vooraan|De week begint vooraan met maandag|Lees de bordjes van voor naar achter|De wagons staan op volgorde van de week)\.$/.test(z)) return ok(s === "tik" && b.wagons[0] === 0, "past niet");
-  if ((m = z.match(/^Zeg de dagen op tot (\w+)\.$/))) return ok(s === "tik" && D(m[1]) === d, "andere dag dan de vraag");
+  if ((m = z.match(/^Noem de dagen tot (\w+)\.$/))) return ok(s === "tik" && D(m[1]) === d, "andere dag dan de vraag");
   if (/^Tik dan op die wagon\.$/.test(z)) return ok(s === "tik", "past niet");
-  if (/^(Na is de dag die erachter komt|De dag erna hoort op de lege plek|De lege plek is de wagon erachter)\.$/.test(z)) return ok(s === "na" && b.wagons[1] === null, "past niet");
-  if (/^(Voor is de dag die ervoor komt|De dag ervoor hoort op de lege plek|De lege plek is de wagon ervoor)\.$/.test(z)) return ok(s === "voor" && b.wagons[0] === null, "past niet");
-  if (/^Zeg de dagen op, vanaf het begin van de week\.$/.test(z)) return ok(s === "na" || s === "voor", "past niet");
-  if (/^(Na de laatste dag begint de week opnieuw|Na het weekend begint een nieuwe week|Zeg de dagen op tot het eind|Dan begint de week weer)\.$/.test(z)) return ok(s === "na" && d === 6, "past niet");
-  if (/^(Ervoor was de vorige week|Zeg de dagen van de week op, tot het eind)\.$/.test(z)) return ok(s === "voor" && d === 0, "past niet");
+  if (/^(We zoeken de dag erachter|De dag erna hoort op de lege plek|De lege plek is de wagon erachter)\.$/.test(z)) return ok(s === "na" && b.wagons[1] === null, "past niet");
+  if (/^(We zoeken de dag ervoor|De dag ervoor hoort op de lege plek|De lege plek is de wagon ervoor)\.$/.test(z)) return ok(s === "voor" && b.wagons[0] === null, "past niet");
+  if (/^Noem de dagen, vanaf het begin van de week\.$/.test(z)) return ok(s === "na" || s === "voor", "past niet");
+  if (/^(Na de laatste dag begint de week opnieuw|Na het weekend begint een nieuwe week|Noem de dagen tot het eind|Dan begint de week weer)\.$/.test(z)) return ok(s === "na" && d === 6, "past niet");
+  if (/^(De dag ervoor hoort nog bij de vorige week|Noem de dagen van de week, tot het eind)\.$/.test(z)) return ok(s === "voor" && d === 0, "past niet");
   if (/^Denk aan het eind van de vorige week\.$/.test(z)) return ok((s === "voor" && d === 0) || s === "gmMaandag", "past niet");
   if (/^(Kijk naar de wagons naast de lege plek|Sleep de dag die daartussen hoort|Lees de bordjes naast de lege plek|Sleep de dag die daar hoort)\.$/.test(z)) return ok(s === "mist" && d > 0 && d < 6, "de lege plek heeft geen 2 buren");
   if (/^(Kijk naar de wagon achter de lege plek|Sleep de dag die daarvoor komt)\.$/.test(z)) return ok(s === "mist" && d === 0, "past niet");
-  if (/^Zeg de dagen op vanaf maandag\.$/.test(z)) return ok(s === "mist" && d !== 0, "past niet");
-  if (/^(Zeg de dagen op vanaf het begin van de week|Sleep de dag die mist|Sleep die naar de lege plek)\.$/.test(z) || /^Welke dag hangt er niet in de trein\?$/.test(z)) return ok(s === "mist", "past niet");
+  if (/^Noem de dagen vanaf maandag\.$/.test(z)) return ok(s === "mist" && d !== 0, "past niet");
+  if (/^(Noem de dagen vanaf het begin van de week|Sleep de dag die ontbreekt|Sleep die naar de lege plek)\.$/.test(z) || /^Welke dag hangt er niet in de trein\?$/.test(z)) return ok(s === "mist", "past niet");
   if (/^(Gisteren is de dag voor vandaag|Gisteren is al voorbij|Gisteren is de wagon voor vandaag)\.$/.test(z)) return ok(s === "gm" && gist, "past niet");
   if (/^(Morgen is de dag na vandaag|Morgen moet nog komen|Morgen is de wagon achter vandaag)\.$/.test(z)) return ok(s === "gm" && !gist, "past niet");
   if (/^Bij de pijl is het vandaag\.$/.test(z)) return ok(s === "gm" && vandaag !== null, "geen pijl");
@@ -150,19 +150,19 @@ const bekend = (v: Vraag, c: number, z: string): string | null => {
   /* Uitleg bij de 2e keer en "weer" (daarna doet Bliepo het samen voor). */
   if (/^(Maandag staat vooraan|Daarna komen de andere dagen, op volgorde|Elke dag heeft een eigen wagon, met de naam op het bordje|De trein rijdt met de dagen op volgorde, net als de week|Elke wagon is 1 dag|Ze staan op volgorde|De dagen staan in de trein op volgorde van de week)\.$/.test(z)) return ok(s === "tik", "past niet");
   if ((m = z.match(/^Na (\w+) komt de dag die er direct achter hangt\.$/))) return ok(s === "na" && D(m[1]) === d && d !== 6, "past niet");
-  if (/^(Na is altijd de dag erachter in de week|De dag erna hangt direct achter de andere|Na is de dag erachter, niet de dag ervoor|Na kijk je vooruit in de week, niet terug|Na is de dag die er direct achter komt|De dag erna hangt meteen erachter, niet verder)\.$/.test(z)) return ok(s === "na", "past niet");
+  if (/^(Je kijkt altijd naar de wagon erachter|De dag erna hangt direct achter de andere|We zoeken de dag erachter, niet de dag ervoor|We kijken vooruit in de week, niet terug|We zoeken de dag die er direct achter komt|De dag erna hangt meteen erachter, niet verder)\.$/.test(z)) return ok(s === "na", "past niet");
   if (/^(Na zondag begint de week weer vooraan in de trein|Daarna begint de week opnieuw|Na de laatste dag begint een nieuwe week)\.$/.test(z)) return ok(s === "na" && d === 6, "past niet");
   if ((m = z.match(/^Voor (\w+) komt de dag die er direct voor hangt\.$/))) return ok(s === "voor" && D(m[1]) === d && d !== 0, "past niet");
-  if (/^(Voor is altijd de dag ervoor in de week|De dag ervoor hangt direct voor de andere|Voor is de dag ervoor, niet de dag erachter|Voor kijk je terug in de week, niet vooruit|Voor is de dag die er direct voor komt|De dag ervoor hangt meteen ervoor, niet verder)\.$/.test(z)) return ok(s === "voor", "past niet");
+  if (/^(Je kijkt altijd naar de wagon ervoor|De dag ervoor hangt direct voor de andere|We zoeken de dag ervoor, niet de dag erachter|We kijken terug in de week, niet vooruit|We zoeken de dag die er direct voor komt|De dag ervoor hangt meteen ervoor, niet verder)\.$/.test(z)) return ok(s === "voor", "past niet");
   if (/^(Een week eindigt met zondag|Daarna begint een nieuwe week met maandag|Voor de eerste dag komt het eind van de vorige week|De vorige week eindigde met de laatste dag)\.$/.test(z)) return ok(s === "voor" && d === 0, "past niet");
   if (/^Een week heeft 7 dagen\.$/.test(z)) return null;
-  if (/^(Elke dag hangt 1 keer in de trein, op volgorde|Op de lege plek hoort de dag die nog mist|Elke dag hangt maar 1 keer in de trein|Wat al in de trein hangt, hoort niet op de lege plek|Elke wagon heeft een andere dag)\.$/.test(z)) return ok(s === "mist", "past niet");
+  if (/^(Elke dag hangt 1 keer in de trein, op volgorde|Op de lege plek hoort de dag die nog ontbreekt|Elke dag hangt maar 1 keer in de trein|Wat al in de trein hangt, hoort niet op de lege plek|Elke wagon heeft een andere dag)\.$/.test(z)) return ok(s === "mist", "past niet");
   if (/^Er rijden er nu 6 mee\.$/.test(z)) return ok(s === "mist" && b.wagons.filter((x) => x !== null).length === 6, "er rijden er geen 6 mee");
   if (/^(Gisteren is de dag voor vandaag, de wagon ervoor|Gisteren is de dag die net voorbij is|Eerst was het gisteren, nu is het vandaag|Gisteren is maar 1 dag geleden|Gisteren ligt vlak naast vandaag)\.$/.test(z)) return ok(s === "gm" && gist, "past niet");
   if (/^(Morgen is de dag na vandaag, de wagon erachter|Morgen is de dag die nu nog komt|Eerst is het vandaag, daarna morgen|Morgen is over 1 dag|Morgen ligt vlak naast vandaag)\.$/.test(z)) return ok(s === "gm" && !gist, "past niet");
   if (/^(Gisteren is voorbij, morgen moet nog komen|Gisteren was de dag ervoor|Morgen is de dag erna)\.$/.test(z)) return ok(gm, "past niet");
   if (/^(Vandaag is de dag van de pijl|De pijl wijst naar vandaag|We zoeken een andere dag)\.$/.test(z)) return ok(gm && vandaag !== null, "past niet");
-  if (/^(Voor maandag komt de laatste dag van de vorige week|Gisteren hoort bij de vorige week|De vorige week eindigde gisteren)\.$/.test(z)) return ok(s === "gmMaandag", "past niet");
+  if (/^(Voor maandag komt de laatste dag van de vorige week|Gisteren hoort bij de vorige week|Gisteren was de laatste dag van de vorige week)\.$/.test(z)) return ok(s === "gmMaandag", "past niet");
   if (/^(Het weekend is zaterdag en zondag|Van maandag tot en met vrijdag is er school|In het weekend ga je niet naar school|Zaterdag en zondag horen samen bij het weekend|Het weekend heeft 2 dagen, achteraan in de week|In het weekend niet|Op zaterdag en zondag is er geen school)\.$/.test(z)) return ok(s === "weekend1" || s === "weekend2", "past niet");
   return `onbekende zin (niet na te lopen): "${z}"`;
 };
@@ -542,11 +542,11 @@ const rijen = ALLE_VRAGEN.flatMap((v) => Object.entries(foutenVan(v)).map(([a, f
 const samenZin = (v: Vraag) => {
   const d = v.dag;
   const a = v.goed[0];
-  if (v.soort === "tik") return `"${ZIN.samenTelBegin[0]}" Rondje loopt van maandag tot ${naam(d)} (vast tempo, Bliepo noemt elke dag). "${ZIN.samenWagonJij[0]}" (het kind tikt; handje na ± 6 s) — "${ZIN.samenTikKlaar(d)[0]}" (vangnet: "${ZIN.samenTikZelf(d)[0]}")`;
+  if (v.soort === "tik") return `"${ZIN.samenTelBegin[0]}" De witte rand loopt van maandag tot ${naam(d)} (vast tempo, Bliepo noemt elke dag). "${ZIN.samenWagonJij[0]}" (het kind tikt; handje na ± 6 s) — "${ZIN.samenTikKlaar(d)[0]}" (vangnet: "${ZIN.samenTikZelf(d)[0]}")`;
   if (v.soort === "na" || v.soort === "voor") return `De hele trein. Rondje om ${naam(d)}: "${ZIN.samenHier(d)[0]}" Rondje om ${naam(a)}: "${(v.soort === "na" ? ZIN.samenNa(d) : ZIN.samenVoor(d))[0]}" Rondje om de kaart: "${ZIN.samenKaartJij[0]}" — "${(v.soort === "na" ? ZIN.samenNaKlaar(d) : ZIN.samenVoorKlaar(d))[0]}"`;
   if (v.soort === "mist") return `${ZIN.samenMistBuren(d).map(([id, z]) => `Rondje om ${naam(Number(id.slice(1)))}: "${z[0]}"`).join(" ")} Rondje om de kaart: "${ZIN.samenMistDag(d)[0]}" "${ZIN.samenMistJij[0]}" (het handje doet het slepen voor) — "${ZIN.samenMistKlaar[0]}" (vangnet: "${ZIN.samenMistZelf(d)[0]}")`;
   if (v.soort === "gm" || v.soort === "gmMaandag") return `${v.soort === "gmMaandag" ? "De hele trein. " : ""}Rondje om vandaag: "${ZIN.samenVandaag(d)[0]}" Rondje om ${naam(a)}: "${ZIN.samenGm(d, v.wat!)[0]}" "${(v.soort === "gmMaandag" ? ZIN.samenKaartJij : ZIN.samenWagonJij)[0]}" — "${ZIN.samenGmKlaar(a, v.wat!)[0]}"`;
-  if (v.soort === "weekend1") return `1 rondje om zaterdag en zondag: "${ZIN.samenWeekend[0]}" "${ZIN.samenWeekendJij[0]}" — "${ZIN.samenWeekendKlaar(5)[0]}" (vangnet: "${ZIN.samenWeekendZelf[0]}")`;
+  if (v.soort === "weekend1") return `witte rand om zaterdag en zondag: "${ZIN.samenWeekend[0]}" "${ZIN.samenWeekendJij[0]}" — "${ZIN.samenWeekendKlaar(5)[0]}" (vangnet: "${ZIN.samenWeekendZelf[0]}")`;
   return `Rondje om ${naam(a)}: "${ZIN.samenWeekend2(a)[0]}" "${ZIN.samenWagonJij[0]}" — "${ZIN.samenWeekend2Klaar[0]}"`;
 };
 const uitleg = ALLE_VRAGEN.flatMap((v) => Object.entries(foutenVan(v)).map(([a, f]) => `| ${v.nr} | ${naam(Number(a))} (\`${f.code}\`) | ${kaal(f.eerste)} ${kaal(f.uitleg)} + "Kom, we kijken samen." (5 versies) | ${f.weer.length ? f.weer.map(kaal).join(" ") : "— (dan de uitleg links)"} | ${samenZin(v)} |`)).join("\n");
@@ -621,9 +621,9 @@ Gemaakt op 11 november 2026, bijgewerkt op 18 november 2026 (warme zinnen in var
 Er staan bijna geen getallen in deze les; "2 dagen", "1 dag", "6" en "7 dagen" zijn wit (ze verwijzen naar wagons van verschillende kleuren of naar niets in beeld).
 
 **Zo werkt het bij een antwoord dat niet goed is — 2 POGINGEN (BOUWREGELS 15.9 en 15.11):**
-- **1e keer:** Bliepo's scherm 1,5 seconde rood (geen fout-geluidje, geen rood op de keuze). Bliepo zegt wat het kind koos, met een rood rondje om die wagon of kaart zolang hij hem noemt. Daarna komt de hint met de vraag kort erachter ("Welke dag komt na dinsdag?"), en tegelijk mag het kind opnieuw kiezen. Eindigt de hint zelf al met een opdracht ("Tik dan op die wagon."), dan komt er niets achter. Bij "Er mist een dag" is de hint de nieuwe opdracht ("Sleep …"). Zo staat er altijd een vraag of opdracht in beeld (15.37). Alles gaat vanzelf door (15.27).
+- **1e keer:** Bliepo's scherm 1,5 seconde rood (geen fout-geluidje, geen rood op de keuze). Bliepo zegt wat het kind koos, en die wagon of kaart wordt even groter met een witte rand zolang hij hem noemt (15.73). Daarna komt de hint met de vraag kort erachter ("Welke dag komt na dinsdag?"), en tegelijk mag het kind opnieuw kiezen. Eindigt de hint zelf al met een opdracht ("Tik dan op die wagon."), dan komt er niets achter. Bij "Er mist een dag" is de hint de nieuwe opdracht ("Sleep …"). Zo staat er altijd een vraag of opdracht in beeld (15.37). Alles gaat vanzelf door (15.27).
 - **Verklappen (15.17):** de eerste zin, de hint en de vraag erachter noemen de goede dag niet, er staat geen "tussen … en …" in, het rondje staat nooit om het antwoord, en er blijven altijd minstens 2 keuzes over ("vlak naast" alleen als de gekozen wagon 2 buren heeft). Het script rekent dat voor ELKE variant na en stopt bij een verklapper.
-- **2e keer:** wat het kind koos, een korte uitleg (geen opdracht), "Kom, we kijken samen." (5 versies) en dan samen voordoen (laatste kolom): nu staat het rondje om de goede wagon of kaart en het kind tikt of sleept hem (de kleine stap; Bliepo zegt "in het rondje", niet nog een keer de dag). Na ± 6 s stilte komt vanzelf het hulphandje. Vangnet: 20 s niets of 3 keer iets anders, dan doet Bliepo het zelf ("Kijk, …", geen "Ja"). Daarna gaat de les door.
+- **2e keer:** wat het kind koos, een korte uitleg (geen opdracht), "Kom, we kijken samen." (5 versies) en dan samen voordoen (laatste kolom): nu krijgt de goede wagon of kaart de witte rand (groter, 15.73) en het kind tikt of sleept hem (de kleine stap; Bliepo zegt "met de witte rand", niet nog een keer de dag). Na ± 6 s stilte komt vanzelf het hulphandje. Vangnet: 20 s niets of 3 keer iets anders, dan doet Bliepo het zelf ("Kijk, …", geen "Ja"). Daarna gaat de les door.
 - **Twee keer dezelfde denkfout:** Bliepo zegt "weer" en legt het anders uit (4e kolom).
 - **Hetzelfde antwoord 2 keer:** de eerste zin wordt "Je koos weer …" / "Je sleepte weer …" (3 versies).
 - **Een ander antwoord bij de 2e keer:** nooit dezelfde eerste zin als de 1e keer; 1 van de versies is "Nu koos je …" / "Nu sleepte je …".

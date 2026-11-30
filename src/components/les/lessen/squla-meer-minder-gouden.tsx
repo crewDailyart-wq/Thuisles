@@ -537,12 +537,28 @@ async function samenKaarten(l: Lesgids, v: Driekaart, kaarten: number[], o: MMOp
   const goedIdx = kaarten.indexOf(max);
   const tellers: (number | null)[] = kaarten.map(() => null);
   zet(l, { kaarten: null, tellerKleur: KOEKJEHEX });
+  /* 29 november 2026 (Sara): heel precies, per kaart: bovenste rij = 10, dan wat eronder ligt, dan de som. */
+  const boven: (number | string | null)[] = kaarten.map(() => null);
   for (const [j, n] of kaarten.entries()) {
-    tellers[j] = n;
-    zet(l, { tel: { vak: j, geteld: n, samen: true }, tellers: [...tellers] });
+    const rest = n - 10;
+    boven[j] = 10;
+    zet(l, { tel: null, rijLicht: { vak: j, rij: "boven" }, tellers: [...boven] });
     speelLesgeluid("tik");
-    await zegDoor(l, ZIN.samenKaart(n, j));
+    if (rest <= 0) {
+      await zegDoor(l, ZIN.samenPrecies(j));
+      continue;
+    }
+    await zegDoor(l, ZIN.samenBoven(j));
+    boven[j] = `10 + ${rest}`;
+    zet(l, { rijLicht: { vak: j, rij: "onder" }, tellers: [...boven] });
+    speelLesgeluid("tik");
+    await zegDoor(l, ZIN.samenOnder(rest));
+    boven[j] = `10 + ${rest} = ${n}`;
+    zet(l, { rijLicht: null, tellers: [...boven] });
+    await zegDoor(l, ZIN.samenSom(rest));
+    tellers[j] = n;
   }
+  zet(l, { rijLicht: null });
   zet(l, { tel: null, kaarten: { soort: "samen", gekozen: null, tikbaar: true } });
   haak(l, { soort: "kaartSamen", goed: `kaart-${goedIdx}`, vraag: v.id });
   zetTestAntwoord(`kaart-${goedIdx}`);
@@ -711,7 +727,12 @@ async function drieVraag(l: Lesgids, v: Driekaart): Promise<Uitkomst> {
       /* 1e fout: de koekjes gaan in rijen van 10 liggen (draaiboek §6: het beeld laat het verschil zien), met de hint. */
       o = opgaveVan(v, kaarten, 10);
       toonBeeld(l, o);
-      await zegDoor(l, ...fz);
+      /* De hint wijst echt aan: eerst de bovenste rijen (10), dan wat eronder ligt. */
+      zet(l, { rijLicht: { vak: "alle", rij: "boven" } });
+      await zegDoor(l, fz[0]);
+      zet(l, { rijLicht: { vak: "alle", rij: "onder" } });
+      if (fz.length > 1) await zegDoor(l, ...fz.slice(1));
+      zet(l, { rijLicht: null });
       zinnen = [variant("drieOpnieuw", ZIN.drieOpnieuw)];
       eerder = f;
       continue;

@@ -33,6 +33,8 @@ export type GoudenTelProps = {
   kleur?: Kleurnaam;
   tikbaar?: boolean;
   hand?: number | null;
+  /** Wat Bliepo noemt (Sara, 29/30 nov 2026, BOUWREGELS 15.61): deze stukken fruit krijgen alleen een felle gele rand. */
+  licht?: number[];
   goed?: number;
   fout?: number;
   /** Alle plaatjes van de les: vooruit tekenen (geen hapering later). */
@@ -64,6 +66,7 @@ interface Scene {
   zetIndeling(o: Ind | null): void;
   pop(i: number): void;
   zetHand(i: number | null): void;
+  zetLicht(ids: number[]): void;
   goed(): void;
   fout(): void;
   bakVooruit(p: Plaatje[]): void;
@@ -81,6 +84,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     hand!: Img;
     handI: number | null = null;
     nieuweHand = false;
+    licht: number[] = [];
 
     constructor() {
       super("squla-tellen-gouden");
@@ -144,7 +148,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     }
 
     bakVooruit(p: Plaatje[]) {
-      p.forEach((x) => this.tex(x));
+      p.forEach((x) => this.texRand(this.tex(x)));
     }
 
     zetIndeling(o: Ind | null) {
@@ -162,12 +166,58 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
         /* Het fruit iets kleiner dan in de oude les (0,85), zodat het nummer boven het fruit niet tegen de rij erboven
            komt (kind-test 9 nov). In punten van het vlak, net als de rest. */
         const sc = (o.schaal * FRUIT_SCHAAL) / TX;
-        const im = this.plaats(this.tex(pl.p), pl.x - cx, pl.y - cy).setScale(sc).setData("sc", sc);
+        const basis = this.tex(pl.p);
+        const im = this.plaats(basis, pl.x - cx, pl.y - cy).setScale(sc).setData("sc", sc).setData("basis", basis);
         g.add(im);
         this.items.push(im);
       }
       this.groep = g;
+      this.licht = [];
       this.tover(g);
+    }
+
+    /** Wat Bliepo noemt: alleen een felle gele rand om precies die stukken fruit (15.61); de rest blijft zoals hij is. */
+    zetLicht(ids: number[]) {
+      this.licht = ids;
+      this.items.forEach((im, i) => {
+        const basis = im.getData("basis") as string;
+        const doel = ids.includes(i) ? this.texRand(basis) : basis;
+        if (im.texture.key !== doel) im.setTexture(doel);
+      });
+    }
+
+    /**
+     * Sterk oplichten (zoals squla-splitsen-vlak, door Sara "perfect" gevonden): hetzelfde plaatje met een felle gele rand
+     * en gloed erbuiten, 1 keer gebakken (HARDE REGEL 7). De schaal blijft gelijk: de rand komt er rondom bij.
+     */
+    texRand(basis: string) {
+      const naam = `${basis}-rand`;
+      if (this.textures.exists(naam)) return naam;
+      const bron = this.textures.get(basis).getSourceImage() as HTMLCanvasElement;
+      const w = bron.width;
+      const h = bron.height;
+      const m = Math.min(w, h);
+      const dik = Math.max(3, m * 0.045);
+      const pad = Math.ceil(m * 0.22);
+      const doek = document.createElement("canvas");
+      doek.width = w + 2 * pad;
+      doek.height = h + 2 * pad;
+      const c = doek.getContext("2d")!;
+      const vorm = document.createElement("canvas");
+      vorm.width = w;
+      vorm.height = h;
+      const v = vorm.getContext("2d")!;
+      v.drawImage(bron, 0, 0);
+      v.globalCompositeOperation = "source-in";
+      v.fillStyle = "#fff23a";
+      v.fillRect(0, 0, w, h);
+      c.shadowColor = "#ffd400";
+      c.shadowBlur = m * 0.14;
+      for (let i = 0; i < 16; i++) c.drawImage(vorm, pad + Math.cos((i / 16) * 2 * Math.PI) * dik, pad + Math.sin((i / 16) * 2 * Math.PI) * dik);
+      c.shadowBlur = 0;
+      c.drawImage(bron, pad, pad);
+      this.textures.addCanvas(naam, doek);
+      return naam;
     }
 
     /** Een stuk fruit wipt even op als het een nummer krijgt. */
@@ -237,7 +287,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
   return GoudenTel as unknown as new () => import("phaser").Scene;
 }
 
-export function GoudenTelVlak({ opgave, nummers = [], kleur = "wit", tikbaar = false, hand = null, goed = 0, fout = 0, voorraad, meld, schaal }: GoudenTelProps & Vlakbasis) {
+export function GoudenTelVlak({ opgave, nummers = [], kleur = "wit", tikbaar = false, hand = null, licht = [], goed = 0, fout = 0, voorraad, meld, schaal }: GoudenTelProps & Vlakbasis) {
   const { plek, scene } = useHoloMotor<Scene>(schaal, maakScene);
   const opgaveSleutel = opgave ? JSON.stringify(opgave) : "";
   const ind = useMemo(() => (opgaveSleutel ? indeling(JSON.parse(opgaveSleutel) as Telopgave) : null), [opgaveSleutel]);
@@ -265,6 +315,11 @@ export function GoudenTelVlak({ opgave, nummers = [], kleur = "wit", tikbaar = f
   useEffect(() => {
     scene?.zetHand(hand);
   }, [scene, ind, hand]);
+
+  const lichtSleutel = licht.join(",");
+  useEffect(() => {
+    scene?.zetLicht(lichtSleutel ? lichtSleutel.split(",").map(Number) : []);
+  }, [scene, ind, lichtSleutel]);
 
   const vorigGoed = useRef(goed);
   useEffect(() => {

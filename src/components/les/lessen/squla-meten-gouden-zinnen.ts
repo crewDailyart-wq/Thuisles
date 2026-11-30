@@ -133,7 +133,7 @@ export const VRAGEN: Vraag[] = [
     thema: "tafels",
     beeld: "",
     juist: ["a", "b", "c", "d"],
-    losse: [K("d", "tafelb|k=3|r=3|n=6", "de tafel met plek over"), K("a", "tafelb|k=2|r=1|n=2", "de tafel met 2 borden"), K("c", "tafelb|k=3|r=2|n=6", "de tafel met 6 borden"), K("b", "tafelb|k=2|r=2|n=4", "de tafel met 4 borden")],
+    losse: [K("d", "tafelb|k=3|r=3|n=6", "de tafel met lege plekken"), K("a", "tafelb|k=2|r=1|n=2", "de tafel met 2 borden"), K("c", "tafelb|k=3|r=2|n=6", "de tafel met 6 borden"), K("b", "tafelb|k=2|r=2|n=4", "de tafel met 4 borden")],
     goed: "a,b,c,d",
     intro: ["Hier zijn 4 tafels met borden."],
     vraag: ["Zet de tafels op volgorde.", "Van klein naar groot."],
@@ -145,7 +145,7 @@ export const VRAGEN: Vraag[] = [
     thema: "muurtjes",
     beeld: "",
     juist: ["2", "4", "6"],
-    losse: [K("6", "muurtje|n=6", "het muurtje van 6 stenen breed"), K("2", "muurtje|n=2", "het muurtje van 2 stenen breed"), K("4", "muurtje|n=4", "het muurtje van 4 stenen breed")],
+    losse: [K("6", "muurtje|n=6", "het muurtje van 6 stenen"), K("2", "muurtje|n=2", "het muurtje van 2 stenen"), K("4", "muurtje|n=4", "het muurtje van 4 stenen")],
     goed: "2,4,6",
     vraag: ["Zet de muurtjes op volgorde.", "Van smal naar breed."],
   },
@@ -157,7 +157,7 @@ export const VRAGEN: Vraag[] = [
     beeld: "vellen|draai=1",
     opties: ["Ze zijn even groot.", "Ze zijn niet even groot."],
     goed: "Ze zijn even groot.",
-    intro: ["Hier liggen 2 kaartjes papier.", "Kaartje {2:oranje} ligt op zijn kant."],
+    intro: ["Hier liggen 2 kaartjes.", "Kaartje {2:oranje} ligt op zijn kant."],
     vraag: ["Wat klopt?", "Zijn ze even groot, of niet even groot?"],
   },
   {
@@ -193,7 +193,7 @@ export const VRAGEN: Vraag[] = [
     stukken: 10,
     vraag: ["Weer 2 speelmatten.", "Zijn ze even groot, of is mat {1:wit} of mat {2:wit} groter?"],
   },
-  { nr: 9, id: "vraag9-tafel-10", soort: "typ", thema: "tafel", beeld: "tafel|k=5|r=2|kl=groen", k: 5, r: 2, kleur: "groen", goed: "10", intro: ["Op de tafel liggen blaadjes papier.", "Ze bedekken de hele tafel."], vraag: ["Hoe groot is de tafel?", "Tik de blaadjes aan als je telt.", "Typ dan het getal."] },
+  { nr: 9, id: "vraag9-tafel-10", soort: "typ", thema: "tafel", beeld: "tafel|k=5|r=2|kl=groen", k: 5, r: 2, kleur: "groen", goed: "10", intro: ["Op de tafel liggen blaadjes papier.", "Ze liggen over de hele tafel."], vraag: ["Hoe groot is de tafel?", "Tik de blaadjes aan als je telt.", "Typ dan het getal."] },
   { nr: 10, id: "vraag10-tafel-9", soort: "typ", thema: "tafel", beeld: "tafel|k=3|r=3|kl=blauw", k: 3, r: 3, kleur: "blauw", goed: "9", vraag: ["Weer een tafel vol blaadjes.", "Hoe groot is de tafel?", "Tel de blaadjes en typ het getal."] },
   { nr: 11, id: "vraag11-tafel-12", soort: "typ", thema: "tafel", beeld: "tafel|k=4|r=3|kl=oranje", k: 4, r: 3, kleur: "oranje", goed: "12", vraag: ["Nog een tafel vol blaadjes.", "Hoe groot is deze tafel?", "Typ het getal."] },
   {
@@ -203,7 +203,7 @@ export const VRAGEN: Vraag[] = [
     thema: "muurtjes",
     beeld: "",
     juist: ["3", "5", "7"],
-    losse: [K("5", "muurtje|n=5", "het muurtje van 5 stenen breed"), K("7", "muurtje|n=7", "het muurtje van 7 stenen breed"), K("3", "muurtje|n=3", "het muurtje van 3 stenen breed")],
+    losse: [K("5", "muurtje|n=5", "het muurtje van 5 stenen"), K("7", "muurtje|n=7", "het muurtje van 7 stenen"), K("3", "muurtje|n=3", "het muurtje van 3 stenen")],
     goed: "3,5,7",
     vraag: ["Nog meer muurtjes.", "Zet ze op volgorde.", "Van smal naar breed."],
   },
@@ -270,7 +270,7 @@ export const ZIN = {
    * Het begin (draaiboek §1: geen startvraag, meteen de eerste vraag). De groet en het uitlegdeel zijn 1 stuk (Sara,
    * 10 nov; BOUWREGELS 4.3, 4.4). Warm, zoals een juf begint ("Vandaag …", "We gaan samen …").
    */
-  start: ["Vandaag kijken we hoe groot iets is. We tellen hoeveel tegels of hokjes het bedekt.", "We gaan samen kijken hoe groot iets is. We tellen de tegels of de hokjes."],
+  start: ["Vandaag kijken we hoe groot iets is. Dat zie je als je tegels of hokjes telt.", "We gaan samen kijken hoe groot iets is. We tellen de tegels of de hokjes."],
 
   /** De vraag van de oude les (3.11); niet 2 keer na elkaar precies hetzelfde (F7). */
   vraag: (v: Vraag): string[] => v.vraag,
@@ -312,8 +312,8 @@ export const ZIN = {
   /** Bliepo zegt het getal bij elke tik (draaiboek §3 G.2). */
   telGetal: (n: number, kleur: string) => `${g(n, kleur)}.`,
   /** De schilderijen: Bliepo noemt per schilderij hoeveel tegels erachter zitten (de tegels zijn nu te zien). */
-  samenSchilderij: (naam: string, n: number): string[] => [`${Hoofd(naam)} bedekt ${g(n, "geel")} tegels.`, `Achter ${naam} zitten ${g(n, "geel")} tegels.`, `${Hoofd(naam)} is ${g(n, "geel")} tegels groot.`],
-  samenSchilderijSlot: (klein: string, groot: string): string[] => [`${Hoofd(klein)} bedekt de minste tegels. ${Hoofd(groot)} de meeste.`, `De minste tegels zitten achter ${klein}. De meeste achter ${groot}.`],
+  samenSchilderij: (naam: string, n: number): string[] => [`${Hoofd(naam)} hangt over ${g(n, "geel")} tegels.`, `Achter ${naam} zitten ${g(n, "geel")} tegels.`, `${Hoofd(naam)} is ${g(n, "geel")} tegels groot.`],
+  samenSchilderijSlot: (klein: string, groot: string): string[] => [`${Hoofd(klein)} hangt over de minste tegels. ${Hoofd(groot)} over de meeste.`, `De minste tegels zitten achter ${klein}. De meeste achter ${groot}.`],
   samenTweeStap: ["Tik jij de 2 kaartjes aan die kloppen?", "Nu jij! Tik op de 2 kaartjes die kloppen."],
   samenTweeHand: ["Tik dit kaartje aan.", "Tik maar op dit kaartje."],
   /**
@@ -385,7 +385,7 @@ export const ZIN = {
   extraN: (n: number): string[] => [`Nog ${n} vragen om te oefenen.`, `We oefenen nog ${n} vragen.`],
   terugLastig: ["Deze vragen oefenen we een andere keer nog eens.", "Dit oefenen we een andere keer nog eens. Dat komt goed."],
   /** Einde. */
-  slot: ["Je weet nu hoe je kunt zien hoe groot iets is.", "Je hebt goed gewerkt vandaag! Je kunt nu tellen hoe groot iets is.", "Mooi gewerkt! Je ziet nu hoe groot iets is als je telt."],
+  slot: ["Je kunt nu zien hoe groot iets is.", "Je hebt goed gewerkt vandaag! Je kunt nu tellen hoe groot iets is.", "Mooi gewerkt! Je ziet nu hoe groot iets is als je telt."],
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
 };
 
@@ -400,7 +400,7 @@ export function metenReactie(v: Vraag): Rijtje {
   if (v.thema === "schilderij") {
     const [kl, gr] = [v.kaarten!.find((k) => k.label === "kleinst" && v.goed.split(",").includes(k.id))!, v.kaarten!.find((k) => k.label === "grootst")!];
     return rij(
-      [`Ja, ${kl.naam} bedekt de minste tegels.`, `Ja, ${gr.naam} bedekt de meeste tegels.`, `${Hoofd(kl.naam)} is het kleinst, ${gr.naam} het grootst.`, `${Hoofd(gr.naam)} bedekt de meeste tegels.`, `Zie je, ${gr.naam} is groter dan ${kl.naam}.`, `Precies, ${kl.naam} bedekt de minste tegels.`, `Dat klopt, ${gr.naam} is het grootst.`],
+      [`Ja, ${kl.naam} hangt over de minste tegels.`, `Ja, ${gr.naam} hangt over de meeste tegels.`, `${Hoofd(kl.naam)} is het kleinst, ${gr.naam} het grootst.`, `${Hoofd(gr.naam)} hangt over de meeste tegels.`, `Zie je, ${gr.naam} is groter dan ${kl.naam}.`, `Precies, ${kl.naam} hangt over de minste tegels.`, `Dat klopt, ${gr.naam} is het grootst.`],
       [4],
     );
   }
@@ -435,6 +435,7 @@ export const DENKFOUTEN = [
   "lang-lijkt-groter",
   "hoog-lijkt-groter",
   "volgorde-omgedraaid",
+  "twee-andersom",
   "kleinste-niet-vooraan",
   "kleiner-erna",
   "overgeslagen",
@@ -489,10 +490,10 @@ const metV = (v: Partial<Varianten> & Pick<Varianten, "eerste" | "hint" | "uitle
   return { v: vol, eerste: vol.eerste[0] ?? "", hint: vol.hint[0], uitleg: vol.uitleg[0], weer: vol.weerEerste.length ? [vol.weerEerste[0], vol.weerUitleg[0]] : [] };
 };
 
-const SCHERM_KIES = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; een rood rondje om wat Bliepo noemt (nooit om het antwoord); dan de vraag in andere woorden en dezelfde keuzes terug (geen pijl)";
+const SCHERM_KIES = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; een felle gele rand om wat Bliepo noemt (nooit om het antwoord; 15.61); dan de vraag in andere woorden en dezelfde keuzes terug (geen pijl)";
 const SCHERM_TWEE = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de vinkjes gaan weg; de tegels achter de schilderijen worden zichtbaar (gestippeld); dan de vraag in andere woorden";
 const SCHERM_RUITJES = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de vinkjes gaan weg; dan de vraag in andere woorden";
-const SCHERM_ORDEN = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de plaatjes blijven even liggen, met een rood rondje om het vak dat Bliepo noemt (nooit om het antwoord); daarna glijden ze allemaal terug (geen schudden, geen rood) en komt de opdracht opnieuw";
+const SCHERM_ORDEN = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de plaatjes blijven even liggen, met een felle gele rand om het vak dat Bliepo noemt (nooit om het antwoord; 15.61); daarna glijden ze allemaal terug (geen schudden, geen rood) en komt de opdracht opnieuw";
 const SCHERM_TYP = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het invulvak wordt leeg; de blaadjes die het kind aantikte houden hun nummer (draaiboek §3 C.3); dan de vraag in andere woorden";
 
 /* --- kies er 2 (schilderijen, ruitjes): eigen invulling --- */
@@ -521,10 +522,10 @@ function tweeFout(x: string, v: Vraag): Fout {
         denkfout: "koos 2 keer 'het kleinst' (er kan maar 1 schilderij het kleinst zijn)",
         ...metV({
           eerste: ["Je koos 2 keer 'het kleinst'.", "Op allebei je kaartjes staat 'kleinst'.", "Je tikte 2 kaartjes aan met 'kleinst'."],
-          hint: ["Maar 1 schilderij kan het kleinst zijn. Kijk hoeveel tegels elk schilderij bedekt.", "Er is maar 1 kleinste schilderij. Kijk welk schilderij de minste tegels bedekt.", "Dat kan niet allebei. Tel de tegels achter elk schilderij."],
-          uitleg: ["Er is maar 1 kleinste schilderij: dat bedekt de minste tegels.", "Maar 1 schilderij kan het kleinst zijn. Dat bedekt de minste tegels.", "Het kleinste schilderij bedekt de minste tegels. Dat is er maar 1."],
+          hint: ["Maar 1 schilderij kan het kleinst zijn. Tel bij elk schilderij de tegels erachter.", "Er is maar 1 kleinste schilderij. Zoek waar de minste tegels achter zitten.", "Dat kan niet allebei. Tel de tegels achter elk schilderij."],
+          uitleg: ["Er is maar 1 kleinste schilderij: daarachter zitten de minste tegels.", "Maar 1 schilderij kan het kleinst zijn. Dat hangt over de minste tegels.", "Het kleinste schilderij hangt over de minste tegels. Dat is er maar 1."],
           weerEerste: ["Je koos weer 2 keer 'het kleinst'.", "Weer 2 keer 'kleinst', zie ik."],
-          weerUitleg: ["Maar 1 schilderij bedekt de minste tegels.", "Er kan er maar 1 het kleinst zijn."],
+          weerUitleg: ["Maar 1 schilderij hangt over de minste tegels.", "Er kan er maar 1 het kleinst zijn."],
         }),
         licht: null,
         zien: true,
@@ -540,10 +541,10 @@ function tweeFout(x: string, v: Vraag): Fout {
       ...metV({
         eerste: EEN_KLOPT,
         /* De hint zegt alleen HOE je het ziet (de tegels), niet welk kaartje niet klopt (15.17). */
-        hint: ["Kijk hoeveel tegels elk schilderij bedekt. Hoe minder tegels, hoe kleiner.", "Tel de tegels achter elk schilderij. Veel tegels is groot, weinig tegels is klein.", "Kijk goed naar de tegels achter de schilderijen. Tel ze maar."],
-        uitleg: ["Het kleinste schilderij bedekt de minste tegels.", "Hoe minder tegels een schilderij bedekt, hoe kleiner het is.", "Het schilderij met de minste tegels is het kleinst."],
+        hint: ["Kijk hoeveel tegels er achter elk schilderij zitten. Minder tegels is kleiner.", "Tel de tegels achter elk schilderij. Veel tegels is groot, weinig tegels is klein.", "Kijk goed naar de tegels achter de schilderijen. Tel ze maar."],
+        uitleg: ["Het kleinste schilderij hangt over de minste tegels.", "Met minder tegels erachter is een schilderij kleiner.", "Het schilderij met de minste tegels is het kleinst."],
         weerEerste: ["Je koos weer een schilderij dat niet het kleinst is.", "Weer een schilderij dat niet het kleinst is, zie ik."],
-        weerUitleg: ["Het kleinste bedekt de minste tegels.", "Aan de tegels zie je welk schilderij het kleinst is."],
+        weerUitleg: ["Het kleinste hangt over de minste tegels.", "Aan de tegels zie je welk schilderij het kleinst is."],
       }),
       licht: null,
       zien: true,
@@ -562,7 +563,7 @@ function tweeFout(x: string, v: Vraag): Fout {
       ...metV({
         eerste: ["Je koos 'even groot' en 'niet even groot'.", "Op je kaartjes staat 'even groot' en 'niet even groot'.", "Je tikte op 'even groot' en op 'niet even groot'."],
         hint: [`Die ${g(2, "wit")} kunnen niet allebei kloppen. Tel de blauwe en de gele hokjes.`, "Dat kan niet allebei waar zijn. Tel de hokjes van blauw en van geel.", "Ze zijn even groot, of niet. Allebei kan niet. Tel de hokjes."],
-        uitleg: ["Even groot en niet even groot kan niet allebei waar zijn.", "Iets is even groot, of niet even groot. Allebei kan niet.", `Maar ${g(1, "wit")} van die ${g(2, "wit")} kaartjes kan kloppen.`],
+        uitleg: ["Even groot en niet even groot kan niet allebei waar zijn.", "Ze zijn even groot of niet. Allebei tegelijk kan niet.", `Maar ${g(1, "wit")} van die ${g(2, "wit")} kaartjes kan kloppen.`],
         weerEerste: ["Je koos weer allebei.", "Weer allebei, zie ik."],
         weerUitleg: [`Die ${g(2, "wit")} kaartjes zeggen iets anders. Er kan er maar ${g(1, "wit")} kloppen.`, "Even groot of niet even groot: allebei kan niet."],
       }),
@@ -635,12 +636,33 @@ function ordenFout(x: string, v: Vraag): Fout {
       ...metV({
         eerste: [`Op ${g(2, "wit")} tafels staan ${g(6, "wit")} borden.`, `Er zijn ${g(2, "wit")} tafels met ${g(6, "wit")} borden.`, `${g(2, "wit")} tafels hebben allebei ${g(6, "wit")} borden.`],
         hint: ["Kijk ook hoeveel borden er op een tafel passen.", "Kijk ook naar de lege plekken op een tafel.", "Hoeveel borden passen er op elke tafel?"],
-        uitleg: ["Op de tafel met plek over passen nog meer borden. Die tafel is dus het grootst.", "Een tafel met lege plekken is groter: er passen meer borden op."],
+        uitleg: ["Op de tafel met lege plekken passen nog meer borden. Die tafel is dus het grootst.", "Een tafel met lege plekken is groter: er passen meer borden op."],
         weerEerste: ["Je legde ze weer zo neer.", "Weer dezelfde volgorde, zie ik."],
-        weerUitleg: ["Op de tafel met plek over passen meer borden.", "De tafel met lege plekken is het grootst."],
+        weerUitleg: ["Op de tafel met lege plekken passen meer borden.", "De tafel met lege plekken is het grootst."],
       }),
       licht: null,
     };
+  /* 15.64 (Sara, 29 nov 2026): 2 plaatjes verwisseld (de rest klopt): Bliepo zegt dat ze andersom liggen en welke eerst hoort. */
+  const mis = xs.map((_, i) => i).filter((i) => xs[i] !== juist[i]);
+  if (mis.length === 2 && xs[mis[0]] === juist[mis[1]] && xs[mis[1]] === juist[mis[0]]) {
+    const voor = naamK(v, xs[mis[0]]);
+    const achter = naamK(v, xs[mis[1]]);
+    const eerst = t ? "De kleinste tafel van die 2" : "Het smalste muurtje van die 2";
+    return {
+      ...basis,
+      code: "twee-andersom",
+      soort: "andersom",
+      denkfout: `legde ${naamVan(v, xs[mis[0]])} en ${naamVan(v, xs[mis[1]])} andersom`,
+      ...metV({
+        eerste: [`${Hoofd(voor)} en ${achter} liggen andersom.`, `Je legde ${voor} en ${achter} andersom.`],
+        hint: [`${eerst} hoort eerst.`, `${eerst} komt vooraan.`],
+        uitleg: [`${eerst} hoort vooraan.`, `Eerst ${t ? "de kleinere" : "het smallere"}, dan ${t ? "de grotere" : "het bredere"}.`],
+        weerEerste: ["Ze liggen weer andersom.", "Het is weer andersom."],
+        weerUitleg: [`${t ? "De kleinere tafel" : "Het smallere muurtje"} komt eerst.`, `Eerst komt ${t ? "de kleinere tafel" : "het smallere muurtje"}.`],
+      }),
+      licht: { soort: "vak", i: mis[0] },
+    };
+  }
   if (p === 0)
     return {
       ...basis,
@@ -843,7 +865,7 @@ function onduidelijk(v: Vraag, over: string[]): Fout {
             hint: ["Tik elk blaadje aan als je telt. Het laatste getal is je antwoord.", "Tel de blaadjes rij voor rij, en tik ze aan.", "Probeer het nog eens. Tel de blaadjes en typ het getal."],
             uitleg: ["Elk blaadje telt mee.", "We tellen alle blaadjes, stuk voor stuk."],
           }
-        : { eerste: [], hint: ["Tel wat elk ding bedekt."], uitleg: ["We kijken het samen na."] },
+        : { eerste: [], hint: ["Tel de tegels of de hokjes."], uitleg: ["We kijken samen."] },
     ),
     licht: null,
     scherm: v.soort === "typ" ? SCHERM_TYP : SCHERM_KIES,

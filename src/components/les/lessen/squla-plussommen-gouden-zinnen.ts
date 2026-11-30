@@ -325,7 +325,7 @@ export const zelfdeKern = (a: string, b: string) => {
  * zelf niets verklapt (er liggen dan nog minstens 2 keuzes dichtbij); anders alleen wat het kind koos.
  */
 export const DICHTBIJ = [(X: string) => `Je koos ${X}. Je zit er dichtbij.`, (X: string) => `Je koos ${X}. Dat scheelt niet veel.`, (X: string) => `Bijna! ${X} is het net niet.`, (X: string) => `${X}? Dat is heel dichtbij.`, (X: string) => `Je tikte op ${X}. Het scheelt maar een klein beetje.`];
-export const ZONDER_RICHTING = [(X: string) => `Je koos ${X}. Ik kom op een ander getal.`, (X: string) => `${X}? Ik tel een ander getal.`, (X: string) => `Je tikte op ${X}. We tellen nog een keer.`];
+export const ZONDER_RICHTING = [(X: string) => `Je koos ${X}. Ik kom op een ander getal.`, (X: string) => `${X}? Ik tel iets anders.`, (X: string) => `Je tikte op ${X}. We tellen nog een keer.`];
 
 /**
  * De fouttabel van 1 antwoord dat niet goed is bij een TOTAAL (verhaal en toonbank). Draaiboek §3 D en §7: deel als
@@ -409,10 +409,10 @@ export function totaalFout(v: Verhaal | Toonbank, x: number): Fout {
     return maak("min-in-plaats-van-plus", "min", "trok het kleine getal van het grote af (min in plaats van plus)", { meerDan: groot }, {
       eerste: [`${X} krijg je als je ${K} van ${G} afhaalt.`, `Je koos ${X}. Dan heb je er ${K} afgehaald.`, `${X}? Dan ${klein === 1 ? "gaat" : "gaan"} er ${K} weg.`],
       hint: isVerhaal
-        ? [`Bij samen tel je ze erbij. Begin bij ${A}.`, `Samen is erbij. Tel verder vanaf ${A}.`, `Hier gaat niets weg. Tel de ${wat} bij elkaar op.`]
+        ? [`Samen tellen is erbij doen. Begin bij ${A}.`, `Je telt ze samen. Tel verder vanaf ${A}.`, `Hier gaat niets weg. Tel de ${wat} bij elkaar op.`]
         : [`Bij plus tel je erbij. Begin bij ${A}.`, `Bij plus komt er iets bij. Tel verder vanaf ${A}.`, `Hier gaat niets weg. Tel de getallen bij elkaar op.`],
       uitleg: isVerhaal
-        ? ["Bij samen haal je er niets af. Je telt ze erbij.", "Bij samen gaat er niets weg. Er komt juist iets bij.", "Samen is erbij. Er gaat niets weg."]
+        ? ["Als je ze samen telt, haal je er niets af. Je telt ze erbij.", "Er gaat niets weg als je ze samen telt. Er komt juist iets bij.", "Samen tellen is erbij doen. Er gaat niets weg."]
         : ["Bij plus haal je er niets af. Je telt erbij.", "Bij plus gaat er niets weg. Er komt juist iets bij.", "Plus is erbij. Er gaat niets weg."],
       weerEerste: ["Je haalde er weer iets af.", "Dat is weer eraf in plaats van erbij.", "Weer eraf, zie ik."],
       weerUitleg: ["Bij plus komt er iets bij.", "Plus is erbij, niet eraf."],
@@ -433,7 +433,7 @@ export function totaalFout(v: Verhaal | Toonbank, x: number): Fout {
         : [`Begin bij ${A} en tel ${B} verder, niet meer.`, `Tel verder vanaf ${A}: nog ${B} erbij, niet meer.`, `Begin bij ${A}. Tel er precies ${B} bij.`, "Probeer het nog eens. Tel er niet te veel bij."],
       uitleg: een
         ? [`Je telde er ${g(1)} te veel.`, isVerhaal ? `Het is er ${g(1)} minder.` : `Het is ${g(1)} minder.`, `${X} is net iets te veel.`]
-        : ["Je telde er een paar te veel.", isVerhaal ? "Het zijn er een paar minder." : "Het is een paar minder.", `${X} is te veel.`],
+        : ["Je telde er een paar te veel.", isVerhaal ? "Het zijn er een paar minder." : "Het goede getal is een paar kleiner.", `${X} is te veel.`],
       weerEerste: ["Je koos weer te veel.", "Het is weer te veel.", "Weer te veel, zie ik."],
       weerUitleg: isVerhaal ? [`${hoofd(nm![1].elk)} ${nm![1].een} telt maar ${g(1)} keer.`, `We tellen ${nm![1].elk} ${nm![1].een} precies ${g(1)} keer.`] : [`Er komen er ${B} bij, niet meer.`, `Na ${A} tel je er ${B} bij. Dan stop je.`],
     });
@@ -453,7 +453,7 @@ export function totaalFout(v: Verhaal | Toonbank, x: number): Fout {
         : [`Begin bij ${A} en tel ${B} verder. Sla er geen over.`, `Tel verder vanaf ${A}: nog ${B} erbij. Sla er geen over.`, `Begin bij ${A}. Tel er ${B} bij en sla er geen over.`, "Probeer het nog eens. Tel verder en sla er geen over."],
       uitleg: een
         ? [`Je telde er ${g(1)} te weinig.`, isVerhaal ? `Het is er ${g(1)} meer.` : `Het is ${g(1)} meer.`, `${X} is net iets te weinig.`]
-        : ["Je telde er een paar te weinig.", isVerhaal ? "Het zijn er een paar meer." : "Het is een paar meer.", `${X} is te weinig.`],
+        : ["Je telde er een paar te weinig.", isVerhaal ? "Het zijn er een paar meer." : "Het goede getal is een paar groter.", `${X} is te weinig.`],
       weerEerste: ["Je koos weer te weinig.", "Het is weer te weinig.", "Weer te weinig, zie ik."],
       weerUitleg: isVerhaal ? [`${hoofd(nm![1].elk)} ${nm![1].een} telt mee.`, `We slaan geen ${nm![1].een} over.`] : [`Er komen er ${B} bij, niet minder.`, `Na ${A} komen er nog ${B} bij.`],
     });
@@ -485,9 +485,9 @@ export function somFout(v: Somkeuze, optie: string): Fout {
     return maak("min-in-plaats-van-plus", "min", "koos een minsom (min in plaats van plus)", { plus: true }, {
       eerste: [`Bij ${g(p)} ${MIN} ${g(q)} gaan er ${v.wat} weg.`, `Je koos een minsom. Dan gaan er ${v.wat} weg.`, `${g(p)} ${MIN} ${g(q)}? Dan haal je er ${v.wat} af.`],
       hint: [`Hier komen er ${v.wat} bij. Erbij is plus. Welke som hoort erbij?`, `Er gaan geen ${v.wat} weg. Er komen er juist bij. Kies de som die erbij hoort.`, `Er komen ${v.wat} bij. Zoek een som met een plus.`],
-      uitleg: [`Er komen ${aantal(b, v.namen[1], kb)} bij. Dan is het een plussom.`, "Bij erbij hoort een plus, geen min."],
+      uitleg: [`Er komen ${aantal(b, v.namen[1], kb)} bij. Dan is het een plussom.`, "Als er iets bij komt, is het een plus, geen min."],
       weerEerste: ["Je koos weer een minsom.", "Dat is weer een minsom.", "Weer de minsom, zie ik."],
-      weerUitleg: ["Bij erbij hoort het plusteken.", "Erbij schrijf je met een plus."],
+      weerUitleg: ["Als er iets bij komt, schrijf je een plus.", "Bij een plussom komt er iets bij."],
     });
   if (p === q)
     return maak("getal-herhalen", "herhalen", "nam 2 keer hetzelfde getal (keek naar 1 groepje)", { getallen: [a, b] }, {

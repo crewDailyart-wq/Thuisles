@@ -212,7 +212,7 @@ export const ZIN = {
     return ["Sleep de goede dag naar de lege plek."];
   },
   /** Bij "Er mist een dag": eerst wat er is (1 stuk, met de pijl), dan de opdracht (zoals de ketting bij Vormen). */
-  mistIntro: ["Er mist een dag in de trein.", "Oei, er mist een dag in de trein!", "Kijk, er is een lege plek in de trein."],
+  mistIntro: ["Er ontbreekt een dag in de trein.", "Oei, er ontbreekt een dag in de trein!", "Kijk, er is een lege plek in de trein."],
   mistHand: ["Sleep een wagon naar de lege plek.", "Sleep maar een wagon naar de lege plek."],
   /** 2e keer mis: Bliepo doet het samen voor (eigen invulling, niet van Synthesis). "Geeft niks" zegt Synthesis hier ook. */
   samen: ["Kom, we kijken samen.", "We zoeken het samen.", "Kom, samen lukt het.", "Geeft niks. We kijken samen.", "Weet je wat? We zoeken het samen."],
@@ -221,8 +221,8 @@ export const ZIN = {
   samenTelBegin: ["We lopen samen langs de wagons.", "We lezen samen de bordjes, van voor naar achter.", "Kom, we gaan de trein langs. Ik begin vooraan."],
   samenTelDag: (d: number) => `${Naam(d)}.`,
   /** "Nu jij": het kind tikt de wagon of kaart met het rondje. De dag noemt Bliepo niet nog een keer (hij zei hem net). */
-  samenWagonJij: ["Tik jij op de wagon in het rondje?", "Nu jij! Tik op de wagon in het rondje."],
-  samenKaartJij: ["Tik jij op de wagon in het rondje?", "Nu jij! Tik op de losse wagon in het rondje."],
+  samenWagonJij: ["Tik jij op de wagon met de witte rand?", "Nu jij! Tik op de wagon met de witte rand."],
+  samenKaartJij: ["Tik jij op de wagon met de witte rand?", "Nu jij! Tik op de losse wagon met de witte rand."],
   samenTikKlaar: (d: number) => [`Ja, dat is de wagon van ${naam(d)}.`, `Goed zo! Dat is de wagon van ${naam(d)}.`, `Precies, daar rijdt ${naam(d)}.`],
   /* Na het vangnet (Bliepo deed de stap zelf): "Kijk, …", nooit "Ja" alsof het kind het deed (keuring Meer-minder). */
   samenTikZelf: (d: number) => [`Kijk, dit is de wagon van ${naam(d)}.`, `Kijk, ik tik hem aan. Dit is ${naam(d)}.`],
@@ -234,7 +234,7 @@ export const ZIN = {
       : [`Erachter hangt ${naam(na(d))}.`, `Direct erachter rijdt ${naam(na(d))}.`, `De wagon erachter is ${naam(na(d))}.`],
   samenVoor: (d: number) =>
     d === 0
-      ? ["Dit is de eerste wagon. De dag ervoor was zondag, de laatste van de vorige week.", "Ervoor was de vorige week. Die eindigde met zondag.", "Voor de eerste dag komt de laatste dag: zondag."]
+      ? ["Dit is de eerste wagon. De dag ervoor was zondag, de laatste van de vorige week.", "De dag ervoor hoort nog bij de vorige week. Dat is zondag.", "Voor de eerste dag komt de laatste dag: zondag."]
       : [`Ervoor hangt ${naam(voor(d))}.`, `Direct ervoor rijdt ${naam(voor(d))}.`, `De wagon ervoor is ${naam(voor(d))}.`],
   samenNaKlaar: (d: number) => [`Ja, na ${naam(d)} komt ${naam(na(d))}.`, `Goed zo! Na ${naam(d)} komt ${naam(na(d))}.`, `Precies, ${naam(na(d))} komt direct na ${naam(d)}.`],
   samenNaZelf: (d: number) => [`Kijk, na ${naam(d)} komt ${naam(na(d))}.`, `Kijk, ik tik hem aan. Na ${naam(d)} komt ${naam(na(d))}.`],
@@ -252,7 +252,7 @@ export const ZIN = {
             [`w${na(d)}`, [`Erachter hangt ${naam(na(d))}.`, `En erachter rijdt ${naam(na(d))}.`]],
           ],
   samenMistDag: (d: number) => (d === 0 ? ["De dag voor dinsdag is maandag.", "Dus vooraan hoort maandag."] : [`Daartussen hoort ${naam(d)}.`, `Op de lege plek hoort dus ${naam(d)}.`, `Daar tussenin hoort ${naam(d)}.`]),
-  samenMistJij: ["Sleep jij de wagon in het rondje naar de lege plek?", "Nu jij! Sleep de wagon in het rondje naar de lege plek."],
+  samenMistJij: ["Sleep jij de wagon met de witte rand naar de lege plek?", "Nu jij! Sleep de wagon met de witte rand naar de lege plek."],
   samenMistKlaar: ["Ja, nu is de trein weer heel.", "Goed zo! De trein is weer heel.", "Precies, nu rijden alle dagen weer mee."],
   samenMistZelf: (d: number) => [`Kijk, ${naam(d)} hoort op de lege plek.`, `Kijk, ik sleep hem erin. Nu rijdt ${naam(d)} weer mee.`],
   /** Gisteren en morgen. */
@@ -268,16 +268,16 @@ export const ZIN = {
   samenGmZelf: (a: number, wat: "gisteren" | "morgen") => (wat === "gisteren" ? [`Kijk, gisteren was het ${naam(a)}.`, `Kijk, ik tik hem aan. Gisteren was het ${naam(a)}.`] : [`Kijk, morgen is het ${naam(a)}.`, `Kijk, ik tik hem aan. Morgen is het ${naam(a)}.`]),
   /** Het weekend (1 rondje om zaterdag en zondag samen). */
   samenWeekend: ["Zaterdag en zondag zijn het weekend. Ze staan achteraan.", "Kijk, achteraan rijden zaterdag en zondag. Dat is het weekend."],
-  samenWeekendJij: ["Tik jij op zaterdag of zondag?", "Nu jij! Tik op een wagon in het rondje."],
+  samenWeekendJij: ["Tik jij op zaterdag of zondag?", "Nu jij! Tik op een wagon met een witte rand."],
   samenWeekendKlaar: (d: number) => [`Ja, ${naam(d)} hoort bij het weekend.`, `Goed zo! ${Naam(d)} is weekend.`, `Precies, op ${naam(d)} is er geen school.`],
   samenWeekendZelf: ["Kijk, zaterdag hoort bij het weekend.", "Kijk, ik tik zaterdag aan. Dat is weekend."],
   samenWeekend2: (ander: number) => [`${Naam(ander)} hoort ook bij het weekend.`, `Kijk, ${naam(ander)} is ook weekend.`],
   samenWeekend2Klaar: ["Ja, zaterdag en zondag zijn samen het weekend.", "Goed zo! Nu heb je het hele weekend.", `Precies, dat zijn de ${g(2)} dagen van het weekend.`],
   samenWeekend2Zelf: ["Kijk, zaterdag en zondag zijn samen het weekend.", "Kijk, ik tik hem aan. Nu heb je allebei de dagen."],
   /** Het hulphandje bij de kleine stap. */
-  handWagon: ["Tik op de wagon in het rondje.", "Tik maar op de wagon in het rondje."],
-  handKaart: ["Tik op de losse wagon in het rondje.", "Tik maar op de losse wagon in het rondje."],
-  handSleep: ["Sleep de wagon in het rondje naar de lege plek.", "Sleep maar de wagon in het rondje naar de lege plek."],
+  handWagon: ["Tik op de wagon met de witte rand.", "Tik maar op de wagon met de witte rand."],
+  handKaart: ["Tik op de losse wagon met de witte rand.", "Tik maar op de losse wagon met de witte rand."],
+  handSleep: ["Sleep de wagon met de witte rand naar de lege plek.", "Sleep maar de wagon met de witte rand naar de lege plek."],
   /** Vangnet bij slepen: lang niets nagekeken. */
   mistVangnet: ["Deze doen we samen.", "Ik help je even."],
   /** Hetzelfde antwoord 2 keer: niet 2 keer dezelfde eerste zin (geleerd bij Tellen). Bliepo zegt wat hij ziet. */
@@ -306,7 +306,7 @@ export function dagenReactie(v: Vraag, dag: number): Rijtje {
       ? rij(["Ja, voor maandag komt zondag.", "Ja, de week ervoor eindigde met zondag.", "Zondag komt direct voor maandag.", "Voor maandag was het zondag.", "Zie je, zondag is de dag ervoor.", "Precies, de vorige week eindigde met zondag.", "Dat klopt, zondag was de laatste dag."], [4])
       : rij([`Ja, voor ${naam(d)} komt ${naam(voor(d))}.`, `Ja, ${naam(voor(d))} hangt voor ${naam(d)}.`, `${Naam(voor(d))} komt direct voor ${naam(d)}.`, `Voor ${naam(d)} is het ${naam(voor(d))}.`, `Zie je, ${naam(voor(d))} is de dag ervoor.`, `Precies, daarvoor komt ${naam(voor(d))}.`, `Dat klopt, ${naam(voor(d))} hangt ervoor.`], [4]);
   if (v.soort === "mist")
-    return rij([`Ja, ${naam(d)} hoort op die plek.`, `Ja, nu zijn alle ${g(7)} dagen er weer.`, d === 0 ? "Maandag is de eerste dag van de week." : `${Naam(d)} komt na ${naam(voor(d))}.`, "De trein is weer heel.", `Zie je, er hangen weer ${g(7)} wagons aan de trein.`, `Precies, nu rijdt ${naam(d)} weer mee.`, "Dat klopt, nu mist er niets meer."], [4]);
+    return rij([`Ja, ${naam(d)} hoort op die plek.`, `Ja, nu zijn alle ${g(7)} dagen er weer.`, d === 0 ? "Maandag is de eerste dag van de week." : `${Naam(d)} komt na ${naam(voor(d))}.`, "De trein is weer heel.", `Zie je, er hangen weer ${g(7)} wagons aan de trein.`, `Precies, nu rijdt ${naam(d)} weer mee.`, "Dat klopt, nu ontbreekt er niets meer."], [4]);
   if (v.soort === "gm" || v.soort === "gmMaandag") {
     const a = v.goed[0];
     return v.wat === "gisteren"
@@ -370,9 +370,9 @@ export type Fout = {
 };
 
 const SCHERM = {
-  wagon: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat van de wagon; een rood rondje om de gekozen wagon zolang Bliepo hem noemt (nooit om het antwoord); dan de hint met de vraag erachter en het kind mag opnieuw kiezen (alle wagons blijven, geen pijl)",
-  kaart: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat van de kaart; een rood rondje om de gekozen kaart zolang Bliepo hem noemt (nooit om het antwoord); dan de hint met de vraag erachter en het kind mag opnieuw kiezen (alle 3 kaarten blijven, geen pijl)",
-  sleep: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de kaart schuift terug naar beneden; een rood rondje om die kaart zolang Bliepo hem noemt; de hint is de nieuwe opdrachtzin (geen pijl)",
+  wagon: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat van de wagon; de gekozen wagon wordt even groter met een witte rand zolang Bliepo hem noemt (nooit het antwoord; 15.73); dan de hint met de vraag erachter en het kind mag opnieuw kiezen (alle wagons blijven, geen pijl)",
+  kaart: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat van de kaart; de gekozen kaart wordt even groter met een witte rand zolang Bliepo hem noemt (nooit het antwoord; 15.73); dan de hint met de vraag erachter en het kind mag opnieuw kiezen (alle 3 kaarten blijven, geen pijl)",
+  sleep: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de kaart schuift terug naar beneden; die kaart wordt even groter met een witte rand zolang Bliepo hem noemt (15.73); de hint is de nieuwe opdrachtzin (geen pijl)",
 };
 
 /** Welke denkfout bij een fout antwoord hoort (vaste regel, zodat het script elke combinatie kan nalopen). */
@@ -403,18 +403,18 @@ const HINT = {
      zelf met de opdracht; daar komt niets meer achter. */
   tik: (d: number) => [
     "Lees de bordjes vanaf maandag, vooraan.",
-    `De week begint vooraan met maandag. Zeg de dagen op tot ${naam(d)}. Tik dan op die wagon.`,
+    `De week begint vooraan met maandag. Noem de dagen tot ${naam(d)}. Tik dan op die wagon.`,
     "Lees de bordjes van voor naar achter.",
     "De wagons staan op volgorde van de week.",
   ],
   /* Welke dag komt na …? Geen dagnaam: de vraag erachter noemt de dag al. */
-  na: ["Na is de dag die erachter komt.", "Zeg de dagen op, vanaf het begin van de week.", "De dag erna hoort op de lege plek.", "De lege plek is de wagon erachter."],
-  naZondag: ["Na de laatste dag begint de week opnieuw.", "Na het weekend begint een nieuwe week.", "Zeg de dagen op tot het eind. Dan begint de week weer."],
-  voor: ["Voor is de dag die ervoor komt.", "Zeg de dagen op, vanaf het begin van de week.", "De dag ervoor hoort op de lege plek.", "De lege plek is de wagon ervoor."],
-  voorMaandag: ["Ervoor was de vorige week.", "Zeg de dagen van de week op, tot het eind.", "Denk aan het eind van de vorige week."],
+  na: ["We zoeken de dag erachter.", "Noem de dagen, vanaf het begin van de week.", "De dag erna hoort op de lege plek.", "De lege plek is de wagon erachter."],
+  naZondag: ["Na de laatste dag begint de week opnieuw.", "Na het weekend begint een nieuwe week.", "Noem de dagen tot het eind. Dan begint de week weer."],
+  voor: ["We zoeken de dag ervoor.", "Noem de dagen, vanaf het begin van de week.", "De dag ervoor hoort op de lege plek.", "De lege plek is de wagon ervoor."],
+  voorMaandag: ["De dag ervoor hoort nog bij de vorige week.", "Noem de dagen van de week, tot het eind.", "Denk aan het eind van de vorige week."],
   /* Er mist een dag: de hint is de nieuwe opdracht (sleep). */
-  mist: ["Kijk naar de wagons naast de lege plek. Sleep de dag die daartussen hoort.", "Zeg de dagen op vanaf maandag. Sleep de dag die mist.", "Welke dag hangt er niet in de trein? Sleep die naar de lege plek.", "Lees de bordjes naast de lege plek. Sleep de dag die daar hoort."],
-  mistVooraan: ["Kijk naar de wagon achter de lege plek. Sleep de dag die daarvoor komt.", "Zeg de dagen op vanaf het begin van de week. Sleep de dag die mist.", "Welke dag hangt er niet in de trein? Sleep die naar de lege plek."],
+  mist: ["Kijk naar de wagons naast de lege plek. Sleep de dag die daartussen hoort.", "Noem de dagen vanaf maandag. Sleep de dag die ontbreekt.", "Welke dag hangt er niet in de trein? Sleep die naar de lege plek.", "Lees de bordjes naast de lege plek. Sleep de dag die daar hoort."],
+  mistVooraan: ["Kijk naar de wagon achter de lege plek. Sleep de dag die daarvoor komt.", "Noem de dagen vanaf het begin van de week. Sleep de dag die ontbreekt.", "Welke dag hangt er niet in de trein? Sleep die naar de lege plek."],
   gisteren: ["Gisteren is de dag voor vandaag.", "Gisteren is al voorbij.", "Gisteren is de wagon voor vandaag.", "Bij de pijl is het vandaag."],
   morgen: ["Morgen is de dag na vandaag.", "Morgen moet nog komen.", "Morgen is de wagon achter vandaag.", "Bij de pijl is het vandaag."],
   maandag: ["Gisteren was nog de vorige week.", "Maandag is de eerste dag. Gisteren was de dag daarvoor.", "Denk aan het eind van de vorige week."],
@@ -423,24 +423,24 @@ const HINT = {
 };
 const UITLEG = {
   tik: ["Maandag staat vooraan. Daarna komen de andere dagen, op volgorde.", "Elke dag heeft een eigen wagon, met de naam op het bordje.", "De trein rijdt met de dagen op volgorde, net als de week."],
-  na: (d: number) => [`Na ${naam(d)} komt de dag die er direct achter hangt.`, "Na is altijd de dag erachter in de week.", "De dag erna hangt direct achter de andere."],
+  na: (d: number) => [`Na ${naam(d)} komt de dag die er direct achter hangt.`, "Je kijkt altijd naar de wagon erachter.", "De dag erna hangt direct achter de andere."],
   naZondag: ["Na zondag begint de week weer vooraan in de trein.", `Een week heeft ${g(7)} dagen. Daarna begint de week opnieuw.`, "Na de laatste dag begint een nieuwe week."],
-  voor: (d: number) => [`Voor ${naam(d)} komt de dag die er direct voor hangt.`, "Voor is altijd de dag ervoor in de week.", "De dag ervoor hangt direct voor de andere."],
+  voor: (d: number) => [`Voor ${naam(d)} komt de dag die er direct voor hangt.`, "Je kijkt altijd naar de wagon ervoor.", "De dag ervoor hangt direct voor de andere."],
   voorMaandag: ["Een week eindigt met zondag. Daarna begint een nieuwe week met maandag.", "Voor de eerste dag komt het eind van de vorige week.", "De vorige week eindigde met de laatste dag."],
-  mist: [`Elke dag hangt ${g(1)} keer in de trein, op volgorde.`, "Op de lege plek hoort de dag die nog mist.", `Een week heeft ${g(7)} dagen. Er rijden er nu ${g(6)} mee.`],
+  mist: [`Elke dag hangt ${g(1)} keer in de trein, op volgorde.`, "Op de lege plek hoort de dag die nog ontbreekt.", `Een week heeft ${g(7)} dagen. Er rijden er nu ${g(6)} mee.`],
   gisteren: ["Gisteren is de dag voor vandaag, de wagon ervoor.", "Gisteren is de dag die net voorbij is.", "Eerst was het gisteren, nu is het vandaag."],
   morgen: ["Morgen is de dag na vandaag, de wagon erachter.", "Morgen is de dag die nu nog komt.", "Eerst is het vandaag, daarna morgen."],
-  maandag: ["Voor maandag komt de laatste dag van de vorige week.", "Gisteren hoort bij de vorige week.", "De vorige week eindigde gisteren."],
+  maandag: ["Voor maandag komt de laatste dag van de vorige week.", "Gisteren hoort bij de vorige week.", "Gisteren was de laatste dag van de vorige week."],
   weekend1: ["Het weekend is zaterdag en zondag.", "Van maandag tot en met vrijdag is er school.", "In het weekend ga je niet naar school."],
   weekend2: ["Zaterdag en zondag horen samen bij het weekend.", `Het weekend heeft ${g(2)} dagen, achteraan in de week.`, "Op een schooldag ga je naar school. In het weekend niet."],
 };
 /** Dezelfde denkfout 2 keer: op een andere manier uitleggen dan UITLEG (15.9 punt 2), zonder opdracht. */
 const ANDERS = {
   naast: [`Elke wagon is ${g(1)} dag. Ze staan op volgorde.`, "De dagen staan in de trein op volgorde van de week."],
-  na: ["Na is de dag erachter, niet de dag ervoor.", "Na kijk je vooruit in de week, niet terug."],
-  naVer: ["Na is de dag die er direct achter komt.", "De dag erna hangt meteen erachter, niet verder."],
-  voor: ["Voor is de dag ervoor, niet de dag erachter.", "Voor kijk je terug in de week, niet vooruit."],
-  voorVer: ["Voor is de dag die er direct voor komt.", "De dag ervoor hangt meteen ervoor, niet verder."],
+  na: ["We zoeken de dag erachter, niet de dag ervoor.", "We kijken vooruit in de week, niet terug."],
+  naVer: ["We zoeken de dag die er direct achter komt.", "De dag erna hangt meteen erachter, niet verder."],
+  voor: ["We zoeken de dag ervoor, niet de dag erachter.", "We kijken terug in de week, niet vooruit."],
+  voorVer: ["We zoeken de dag die er direct voor komt.", "De dag ervoor hangt meteen ervoor, niet verder."],
   mist: [`Elke dag hangt maar ${g(1)} keer in de trein.`, "Wat al in de trein hangt, hoort niet op de lege plek.", "Elke wagon heeft een andere dag."],
   vandaag: ["Vandaag is de dag van de pijl.", "De pijl wijst naar vandaag. We zoeken een andere dag."],
   gm: ["Gisteren is voorbij, morgen moet nog komen.", "Gisteren was de dag ervoor. Morgen is de dag erna."],

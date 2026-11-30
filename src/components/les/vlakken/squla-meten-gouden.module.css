@@ -220,7 +220,8 @@
   .vinkje,
   .merk,
   .label,
-  .rondje {
+  .rondje,
+  .rand {
     animation: none;
   }
 }
@@ -255,6 +256,21 @@
 /* Bliepo leest een schilderij-kaartje voor: het plaatje zelf licht op langs zijn eigen rand (7.9), geen vak eromheen. */
 .oplicht .kaartTekening {
   filter: drop-shadow(0 0 5px #ffd36e) drop-shadow(0 0 10px #ffc53d);
+}
+/* Bliepo leest een kaartje voor (30 nov 2026, Sara, BOUWREGELS 15.61): alleen een felle gele rand langs de tekening zelf;
+   de tekening houdt haar eigen kleur. (.oplicht en .kaartRondje hieronder worden niet meer gebruikt; ze blijven staan.) */
+.sterk .kaartTekening {
+  filter: drop-shadow(2px 0 0 #fff23a) drop-shadow(-2px 0 0 #fff23a) drop-shadow(0 2px 0 #fff23a) drop-shadow(0 -2px 0 #fff23a) drop-shadow(0 0 6px #ffd400);
+}
+/* Wat Bliepo op de tekening noemt (een rij, een mat, een schilderij): een felle gele rand er strak omheen, geen vulling. */
+.rand {
+  position: absolute;
+  pointer-events: none;
+  z-index: 5;
+  border: 4px solid #fff23a;
+  border-radius: 10px;
+  box-shadow: 0 0 12px #ffd400, inset 0 0 6px rgba(255, 212, 0, 0.55);
+  animation: plop 0.24s ease-out both;
 }
 /* Bliepo leest een ander kaartje voor: het rode rondje (7.8). */
 .kaartRondje {

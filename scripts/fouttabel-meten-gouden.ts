@@ -439,6 +439,7 @@ Gemaakt op 10 november 2026, bijgewerkt op 18 november 2026 (Bliepo als warme ju
 | \`hoog-lijkt-groter\` | vindt de hogere mat groter | draaiboek §7 \`groot-vierkant-lijkt-groter\` (gezien) |
 | \`lang-lijkt-groter\` | vindt de langere mat groter | draaiboek §7 (gezien) |
 | \`volgorde-omgedraaid\` | legde ze van groot naar klein | eigen invulling |
+| \`twee-andersom\` | legde 2 plaatjes andersom (de rest lag goed) | eigen invulling (BOUWREGELS 15.64) |
 | \`kleinste-niet-vooraan\` | legde vooraan niet het kleinste | eigen invulling |
 | \`kleiner-erna\` | legde na een plaatje een kleiner plaatje | eigen invulling |
 | \`overgeslagen\` | sloeg een plaatje over | eigen invulling |

@@ -148,6 +148,12 @@ export type GeldProps = {
   gekozen?: string[];
   /** Wat in `licht` staat (en wat Bliepo telt) krijgt een rood, getekend rondje in plaats van een gloed. */
   rondje?: boolean;
+  /**
+   * Opt-in, alleen de gouden les (BOUWREGELS 15.61, Sara 30 november 2026): samen met `rondje` krijgt wat Bliepo noemt
+   * GEEN rondje meer, maar alleen een felle gele RAND om precies die munt of dat briefje (1 keer gebakken, HARDE REGEL 7).
+   * Het geld zelf houdt zijn eigen kleur; niets eroverheen, niets gedimd. De oude les zet dit niet aan.
+   */
+  randLicht?: boolean;
   verbind?: GVerbind | null;
   /** `vanaf`: Bliepo telt verder vanaf dit bedrag (het geld van iemand anders erbij). */
   geteld?: { id: string; tot: number; vanaf?: number } | null;
@@ -847,7 +853,11 @@ function maakScene(Phaser: typeof import("phaser"), rustig: boolean) {
       if (p.rondje) {
         for (const id of p.licht ?? []) {
           const d = this.dingen.get(id);
-          if (d && !p.goed?.includes(id) && !p.fout?.includes(id) && d.soort !== "links" && d.soort !== "rechts") wens.set(`ding:${id}`, { box: d.box, stukken: d.stukken });
+          if (d && !p.goed?.includes(id) && !p.fout?.includes(id) && d.soort !== "links" && d.soort !== "rechts") {
+            /* Gouden les: een rand om elk stuk geld apart (geen rondje om het groepje). */
+            if (p.randLicht) d.stukken.forEach((st, k) => wens.set(`ding:${id}:${k}`, { box: d.box, stukken: [st] }));
+            else wens.set(`ding:${id}`, { box: d.box, stukken: d.stukken });
+          }
         }
         const t = p.geteld;
         const d = t ? this.dingen.get(t.id) : undefined;
@@ -869,6 +879,25 @@ function maakScene(Phaser: typeof import("phaser"), rustig: boolean) {
         this.rondjes.delete(sl);
       }
       if (!wens.size) return;
+      if (p.randLicht) {
+        /* 15.61: een felle gele rand om precies dat stuk geld, achter het plaatje (het geld zelf blijft zoals het is). */
+        for (const [sl, w] of wens) {
+          if (this.rondjes.has(sl)) continue;
+          const st = w.stukken[0];
+          if (!st?.im.active) continue;
+          const im = this.add.image(st.im.x, st.im.y, this.texRand(st.tex)).setScale(st.im.scaleX, st.im.scaleY);
+          w.box.addAt(im, w.box.getIndex(st.gloed ?? st.im));
+          this.rondjes.set(sl, { im, box: w.box });
+          const doel = w.zacht ? 0.45 : 1;
+          if (this.rustig) {
+            im.setAlpha(doel);
+            continue;
+          }
+          im.setAlpha(0);
+          this.tweens.add({ targets: im, alpha: doel, duration: 180 });
+        }
+        return;
+      }
       const tex = this.rondjeTex();
       if (!tex) return;
       for (const [sl, w] of wens) {
@@ -889,6 +918,40 @@ function maakScene(Phaser: typeof import("phaser"), rustig: boolean) {
         im.setAlpha(0);
         this.tweens.add({ targets: im, alpha: doel, scaleX: { from: sx * 0.9, to: sx }, scaleY: { from: sy * 0.9, to: sy }, duration: 240, ease: "Back.easeOut" });
       }
+    }
+
+    /**
+     * Sterk oplichten (15.61, opt-in `randLicht`; zoals texRand in squla-splitsen-vlak.tsx): hetzelfde plaatje met een felle
+     * gele rand en een gloed erbuiten, 1 keer gebakken (HARDE REGEL 7). Zelfde midden; de rand valt buiten het plaatje.
+     */
+    texRand(basis: string) {
+      const naam = `${basis}-rand`;
+      if (this.textures.exists(naam)) return naam;
+      const bron = this.textures.get(basis).getSourceImage() as HTMLCanvasElement;
+      const w = bron.width;
+      const h = bron.height;
+      const m = Math.min(w, h);
+      const dik = Math.max(3, m * 0.045);
+      const pad = Math.ceil(m * 0.22);
+      const doek = document.createElement("canvas");
+      doek.width = w + 2 * pad;
+      doek.height = h + 2 * pad;
+      const c = doek.getContext("2d")!;
+      const vorm = document.createElement("canvas");
+      vorm.width = w;
+      vorm.height = h;
+      const v = vorm.getContext("2d")!;
+      v.drawImage(bron, 0, 0);
+      v.globalCompositeOperation = "source-in";
+      v.fillStyle = "#fff23a";
+      v.fillRect(0, 0, w, h);
+      c.shadowColor = "#ffd400";
+      c.shadowBlur = m * 0.14;
+      for (let i = 0; i < 16; i++) c.drawImage(vorm, pad + Math.cos((i / 16) * 2 * Math.PI) * dik, pad + Math.sin((i / 16) * 2 * Math.PI) * dik);
+      c.shadowBlur = 0;
+      c.drawImage(bron, pad, pad);
+      this.textures.addCanvas(naam, doek);
+      return naam;
     }
 
     /** Bliepo telt: wat hij nu telt licht op, en erboven staat het bedrag tot nu toe. */
@@ -1168,7 +1231,7 @@ export function SqulaGeldVlak(props: GeldProps & Vlakbasis) {
     return () => window.removeEventListener("resize", meet);
   }, []);
   const midden = paneel ? (staand ? VLAK_B / 2 : 640) : undefined;
-  const stand = JSON.stringify({ nr, groot, kaarten, kaartenActief, zweven, uit, goed, fout, licht, gekozen, rondje, verbind, geteld, vooraf, paneel, midden, getekendeMunten, vakken, sfeer, herstelBriefje: props.herstelBriefje, zonderPaneelVak: props.zonderPaneelVak });
+  const stand = JSON.stringify({ nr, groot, kaarten, kaartenActief, zweven, uit, goed, fout, licht, gekozen, rondje, randLicht: props.randLicht, verbind, geteld, vooraf, paneel, midden, getekendeMunten, vakken, sfeer, herstelBriefje: props.herstelBriefje, zonderPaneelVak: props.zonderPaneelVak });
   useEffect(() => {
     if (scene) scene.zet(JSON.parse(stand) as GeldProps);
   }, [scene, stand]);

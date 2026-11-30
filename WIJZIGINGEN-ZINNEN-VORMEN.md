@@ -149,3 +149,9 @@ Opdracht van Sara: het woord "nagekeken" (en "nakijken") komt niet meer voor in 
 | squla-vormen-patronen-1-gouden | nagekeken weg | Nagekeken: de puzzel is af. | Zie je, er is geen gat meer. |
 | squla-vormen-patronen-1-gouden | nagekeken weg | Nagekeken: het patroon klopt. | Zie je, met ${n.de(v.goed)} loopt het patroon door. |
 | squla-vormen-patronen-1-gouden | DEEL A | Je koos ${X}. ${DIE} komt pas na ${veel}. / ${H(X)}? Daarvoor komen eerst ${veel}. / In dit patroon komt ${n.noem(x)} pas na ${veel}. | Je koos ${X}. Kijk hoe vaak ${elk} achter elkaar komt. / ${H(X)}? Tel hoe vaak ${elk} achter elkaar komt. / In dit patroon komt ${n.noem(x)} hier nog niet. |
+
+## 30 november 2026 — helper B (het rode rondje is een felle gele rand geworden; BOUWREGELS 15.61)
+- oud: "Nu jij! Tik op de keuze in het rondje." → nieuw: "Nu jij! Tik op de keuze met de gele rand."
+- oud: "Tik op de keuze in het rondje." / "Tik maar op de keuze in het rondje." → nieuw: "Tik op de keuze met de gele rand." / "Tik maar op de keuze met de gele rand."
+- oud: "Dit stukje hoort in het rondje." / "Kijk, dit stukje past in het rondje." → nieuw: "Dit stukje hoort op de plek met de gele rand." / "Kijk, dit stukje past op de plek met de gele rand."
+- oud: "Sleep jij het naar het rondje?" / "Nu jij! Sleep het stukje naar het rondje." → nieuw: "Sleep jij het naar de plek met de gele rand?" / "Nu jij! Sleep het stukje naar de plek met de gele rand."

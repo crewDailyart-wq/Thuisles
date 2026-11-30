@@ -71,7 +71,7 @@ Na deze uitleg volgt altijd "Kom, we tellen ze samen." (of een andere versie) en
 | 1. 7 appels | 8 (`te-veel`) | Bijna! 8 is iets te veel. Er is 1 appel 2 keer geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 2. 10 ballen | 9 (`te-weinig`) | 9? Ik zie er nog meer. Je hebt 1 bal niet geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 2. 10 ballen | 11 (`te-veel`) | Je zit er dichtbij, maar 11 is te veel. Je telde 1 bal te veel. | — (1e keer was een andere denkfout: dan de uitleg links) |
-| 3. 6 potloden | 5 (`te-weinig`) | Je zit er dichtbij met 5. Je hebt ze nog niet allemaal geteld. Er mist nog 1 potlood. | — (1e keer was een andere denkfout: dan de uitleg links) |
+| 3. 6 potloden | 5 (`te-weinig`) | Je zit er dichtbij met 5. Je hebt ze nog niet allemaal geteld. Er ontbreekt nog 1 potlood. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 3. 6 potloden | 7 (`te-veel`) | Je tikte op 7. Zo veel liggen er niet. Je hebt 1 potlood 2 keer geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 4. 9 auto's | 8 (`te-weinig`) | 8 auto's? Er liggen er nog meer, kijk maar. Er ligt nog 1 auto meer. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 4. 9 auto's | 10 (`te-veel`) | Zoveel auto's? 10 is te veel. Er is 1 auto 2 keer geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
@@ -79,7 +79,7 @@ Na deze uitleg volgt altijd "Kom, we tellen ze samen." (of een andere versie) en
 | 5. 12 bloemen | 13 (`te-veel`) | Je koos 13. Dat zijn er iets te veel. Je telde 1 bloem te veel. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 6. 5 knikkers | 4 (`te-weinig`) | Je koos 4. Je hebt ze nog niet allemaal geteld. Je hebt 1 knikker niet geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 6. 5 knikkers | 6 (`te-veel`) | 6? Dat zijn er iets te veel. Je hebt 1 knikker 2 keer geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
-| 7. 10 ballen | 7 (`te-weinig`) | Je koos 7. Er liggen er nog meer. Er missen nog een paar ballen. | — (1e keer was een andere denkfout: dan de uitleg links) |
+| 7. 10 ballen | 7 (`te-weinig`) | Je koos 7. Er liggen er nog meer. Er ontbreken nog een paar ballen. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 7. 10 ballen | 11 (`te-veel`) | Bijna! 11 is iets te veel. Er is 1 bal 2 keer geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 8. 11 appels | 10 (`te-weinig`) | 10? Ik zie er nog meer. Er ligt nog 1 appel meer. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 8. 11 appels | 12 (`te-veel`) | Je zit er dichtbij, maar 12 is te veel. Je telde 1 appel te veel. | — (1e keer was een andere denkfout: dan de uitleg links) |
@@ -87,7 +87,7 @@ Na deze uitleg volgt altijd "Kom, we tellen ze samen." (of een andere versie) en
 | 9. 8 auto's | 9 (`te-veel`) | Je tikte op 9. Zo veel liggen er niet. Je hebt 1 auto 2 keer geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 10. 8 potloden | 5 (`te-weinig`) | 5 potloden? Er liggen er nog meer, kijk maar. Je hebt een paar potloden niet geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 10. 8 potloden | 9 (`te-veel`) | Zoveel potloden? 9 is te veel. Er is 1 potlood 2 keer geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
-| 11. 12 bloemen | 11 (`te-weinig`) | Je koos 11. Er liggen er nog meer. Er mist nog 1 bloem. | — (1e keer was een andere denkfout: dan de uitleg links) |
+| 11. 12 bloemen | 11 (`te-weinig`) | Je koos 11. Er liggen er nog meer. Er ontbreekt nog 1 bloem. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 11. 12 bloemen | 13 (`te-veel`) | Je koos 13. Dat zijn er iets te veel. Je telde 1 bloem te veel. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 12. 11 sterren | 10 (`te-weinig`) | Je koos 10. Je hebt ze nog niet allemaal geteld. Er ligt nog 1 ster meer. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 12. 11 sterren | 12 (`te-veel`) | 12? Dat zijn er iets te veel. Je hebt 1 ster 2 keer geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
@@ -95,7 +95,7 @@ Na deze uitleg volgt altijd "Kom, we tellen ze samen." (of een andere versie) en
 | 13. 9 appels | 10 (`te-veel`) | Bijna! 10 is iets te veel. Er is 1 appel 2 keer geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 14. 10 ballen | 7 (`te-weinig`) | 7 ballen? Er liggen er nog meer, kijk maar. Je hebt een paar ballen niet geteld. | — (1e keer zei Bliepo alleen dat het dichtbij was: dan de uitleg links) |
 | 14. 10 ballen | 9 (`te-weinig`) | Je koos 9. Je zit er dichtbij. Je hebt 1 bal niet geteld. | Weer iets te weinig, zie ik. Elke bal krijgt 1 nummer. Dan sla je er geen over. |
-| 15. 8 auto's | 7 (`te-weinig`) | Je zit er dichtbij met 7. Je hebt ze nog niet allemaal geteld. Er mist nog 1 auto. | — (1e keer was een andere denkfout: dan de uitleg links) |
+| 15. 8 auto's | 7 (`te-weinig`) | Je zit er dichtbij met 7. Je hebt ze nog niet allemaal geteld. Er ontbreekt nog 1 auto. | — (1e keer was een andere denkfout: dan de uitleg links) |
 | 15. 8 auto's | 9 (`te-veel`) | Je tikte op 9. Zo veel liggen er niet. Je hebt 1 auto 2 keer geteld. | — (1e keer was een andere denkfout: dan de uitleg links) |
 
 ## 4. Goed (zoals de gouden les Tellen)
@@ -107,7 +107,7 @@ Na deze uitleg volgt altijd "Kom, we tellen ze samen." (of een andere versie) en
 
 ## 5. Controles van het script
 
-Inhoud gelijk aan squla-rekenmix-mix1-1; 30 foute antwoorden met een vaste denkfout; verklapcontrole over 697 combinaties van eerste zin en hint (er blijven altijd minstens 2 keuzes over, het goede er altijd bij; zonder richting ook geen richtingwoord); waarheidscontrole (772 beweringen, alle varianten: "dichtbij", "bijna" en "iets" alleen bij hooguit 2 verschil, "rij voor rij" alleen bij rijen enzovoort); geen opdracht bij de 2e keer; 948 paren van 1e en 2e keer (nooit 2 keer "dichtbij" of dezelfde eerste zin bij 1 vraag); de kiezer 32012 reacties nagespeeld met de functies van de les (nooit 2 keer dezelfde zin achter elkaar, geen getal 2 keer in 1 stuk, geen stuk 2 keer in 1 reactie, na de hint altijd een vraag of opdracht, 100060 stukken passen in het tekstvak); 1122 zinnen zonder woord van de niet-lijst, zonder "fout" of "vinkje", zonder kaal cijfer en hooguit 14 woorden.
+Inhoud gelijk aan squla-rekenmix-mix1-1; 30 foute antwoorden met een vaste denkfout; verklapcontrole over 697 combinaties van eerste zin en hint (er blijven altijd minstens 2 keuzes over, het goede er altijd bij; zonder richting ook geen richtingwoord); waarheidscontrole (772 beweringen, alle varianten: "dichtbij", "bijna" en "iets" alleen bij hooguit 2 verschil, "rij voor rij" alleen bij rijen enzovoort); geen opdracht bij de 2e keer; 948 paren van 1e en 2e keer (nooit 2 keer "dichtbij" of dezelfde eerste zin bij 1 vraag); de kiezer 31959 reacties nagespeeld met de functies van de les (nooit 2 keer dezelfde zin achter elkaar, geen getal 2 keer in 1 stuk, geen stuk 2 keer in 1 reactie, na de hint altijd een vraag of opdracht, 99795 stukken passen in het tekstvak); 1122 zinnen zonder woord van de niet-lijst, zonder "fout" of "vinkje", zonder kaal cijfer en hooguit 14 woorden.
 
 ## 6. Alle varianten (18 november 2026)
 
@@ -123,8 +123,8 @@ De les kiest uit elk rijtje steeds een andere zin dan de vorige keer. "Je koos 7
 | Hint, zonder richting | Begin bovenaan en tel opnieuw. Wijs elke bal aan. / Tel nog eens, rij voor rij. Wijs elke bal aan. / Tel ze nog eens rustig. Wijs elke bal aan en zeg het getal. / Probeer het nog eens. Tel hardop en wijs elke bal aan. / Kijk nog eens goed en tel de ballen opnieuw. |
 | Hint, te weinig | Tel nog eens, rij voor rij. Sla geen bal over. / Tel ze nog eens rustig. Wijs elke bal aan. / Begin bovenaan en tel opnieuw. Wijs elke bal aan. / Probeer het nog eens. Tel elke bal mee, ook de laatste. |
 | Hint, te veel | Tel nog eens, rij voor rij. Elke bal tel je maar 1 keer. / Tel ze opnieuw. Wijs elke bal maar 1 keer aan. / Begin bovenaan en tel rustig. Elke bal telt 1 keer mee. / Probeer het nog eens. Tel geen bal 2 keer. |
-| Uitleg 2e keer, 1 te weinig | Er ligt nog 1 bal meer. / Je hebt 1 bal overgeslagen. / Je hebt 1 bal niet geteld. / Er mist nog 1 bal. |
-| Uitleg 2e keer, een paar te weinig | Er liggen nog een paar ballen meer. / Je hebt een paar ballen overgeslagen. / Je hebt een paar ballen niet geteld. / Er missen nog een paar ballen. |
+| Uitleg 2e keer, 1 te weinig | Er ligt nog 1 bal meer. / Je hebt 1 bal overgeslagen. / Je hebt 1 bal niet geteld. / Er ontbreekt nog 1 bal. |
+| Uitleg 2e keer, een paar te weinig | Er liggen nog een paar ballen meer. / Je hebt een paar ballen overgeslagen. / Je hebt een paar ballen niet geteld. / Er ontbreken nog een paar ballen. |
 | Uitleg 2e keer, 1 te veel | Je hebt 1 bal 2 keer geteld. / Er is 1 bal 2 keer geteld. / Je telde 1 bal te veel. |
 | Uitleg 2e keer, een paar te veel | Je hebt een paar ballen 2 keer geteld. / Er zijn een paar ballen 2 keer geteld. / Je telde een paar ballen te veel. |
 | Weer te weinig | Je telde er weer te weinig. / Het zijn er weer iets te weinig. / Weer iets te weinig, zie ik. / Je hebt er weer te weinig geteld. |

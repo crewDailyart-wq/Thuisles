@@ -500,15 +500,16 @@ function tienOpbouw(v: TienVraag) {
   const beeld = (klaar: boolean): Beeld => ({
     id: `gouden-${v.id}`,
     delen: [
-      { s: "tienvak", id: "doos", x: 490, y: 205, vw: "pingpongbal", n: v.zicht, doek: rest, kl: KA, kl2: KB },
-      { s: "tekst", id: "lv", t: klaar ? String(rest) : "?", x: 490, y: 520, grootte: 48, kleur: KLEUR[KB] },
+      { s: "tienvak", id: "doos", x: 490, y: 205, vw: "ei", n: v.zicht, doek: rest, eierdoos: true },
+      { s: "tekst", id: "lv", t: klaar ? String(rest) : "?", x: 490, y: 520, grootte: 48, kleur: "#ffffff" },
     ],
   });
   const zones: S1Zone[] = [{ id: "onder", x: 490, y: 412, b: 470, h: 164, kl: KB, per: 5, dia: 70 }];
   const spec = (): S1Spec =>
     nieuw({
       soort: "dingen" as const,
-      vw: "pingpongbal",
+      vw: "ei",
+      echt: true,
       kleur: KB,
       n: 10,
       tray: { x: 490, y: 594, per: 5, dia: 70, stap: 80 },
@@ -692,6 +693,40 @@ function foutZinnen(l: Lesgids, f: Fout, poging: 1 | 2, eerder: Fout | null, o: 
   return [eerste, variant("uitleg", f.v.uitleg, anders(eerste))];
 }
 
+/**
+ * Per zin licht precies op waar Bliepo dan over praat (29 november 2026, Sara: geen rondje om het hele voorwerp, maar
+ * sterk oplichten van het deel zelf: de ballen, de doek, het getal).
+ */
+async function zegEnWijs(l: Lesgids, fz: string[], doel: (zin: string) => string[]) {
+  for (const z of fz) {
+    zet(l, { licht: doel(z) });
+    await zegInStukken(l, [z]);
+  }
+  zet(l, { licht: [] });
+}
+
+/** Bij het huisje: de dingen in het genoemde vak en het getal onder het paarse vak. */
+const wijsHuis = (z: string): string[] => {
+  /* Gaat de zin over het getal onder het vak, dan licht alleen dat getal op. */
+  if (/onder het paarse vak|getal eronder/i.test(z)) return ["la"];
+  const uit: string[] = [];
+  if (/paarse vak/i.test(z)) uit.push("s1zone.0");
+  if (/oranje vak|de zak/i.test(z)) uit.push("s1zone.1");
+  return uit;
+};
+
+/** Bij de doos: de doek, de ballen die je ziet, of de ballen die het kind in het vak legde. */
+const wijsTien = (z: string, zicht: number): string[] => {
+  const zien = Array.from({ length: zicht }, (_, i) => `doos.${i}`);
+  const doek = ["doos-doek"];
+  const uit: string[] = [];
+  if (/doek|niet ziet|niet zie|ontbreken/i.test(z)) uit.push(...doek);
+  if (/zie je al|je al ziet|al ziet|die je ziet|je ziet\b|als je ziet|Wat je ziet/i.test(z) && !/niet ziet/i.test(z)) uit.push(...zien);
+  if (!uit.length && /doos|passen/i.test(z)) uit.push(...zien, ...doek);
+  if (!uit.length && /legde|in het vak|\bbal(len)?\?|Ik tel|^Bijna|^\{/i.test(z)) uit.push("s1zone.0");
+  return uit;
+};
+
 function foutMoment(l: Lesgids, vraag: string, antwoord: string, f: Fout, poging: number) {
   const s = st(l);
   /* Geen fout-geluidje en geen rood op de keuze; alleen Bliepo's scherm kleurt rood (5.3). De dingen schudden even. */
@@ -853,11 +888,8 @@ async function huisVraag(l: Lesgids, v: HuisVraag, eersteVraag: boolean, proef: 
     const fz = foutZinnen(l, f, poging, eerder, { zelfdeAntwoord: p === eersteP, weer: weerGelegd(p, v.vw), eersteZin }).filter(Boolean);
     log(l, "reactie", { soort: `fout${poging}`, vraag: v.id, x: x.tel, denkfout: f.code, zin: fz.join(" ") });
     if (poging === 1) {
-      /* Het getal onder het paarse vak krijgt een rondje zolang Bliepo erover praat (7.8): het is de opdracht, niet het antwoord. */
-      if (/onder het paarse vak|getal eronder/i.test(fz.join(" "))) zet(l, { licht: ["la"] });
       /* Vanzelf door (15.27); het draaiboek wacht hier op de pijl, 15.27 gaat voor. */
-      await zegInStukken(l, fz);
-      zet(l, { licht: [] });
+      await zegEnWijs(l, fz, wijsHuis);
       eerder = f;
       eersteP = p;
       eersteZin = fz[0];
@@ -871,7 +903,7 @@ async function huisVraag(l: Lesgids, v: HuisVraag, eersteVraag: boolean, proef: 
       continue;
     }
     /* 2e fout (15.11): uitleg bij de denkfout, dan samen voordoen; de les gaat door. */
-    await zegInStukken(l, fz);
+    await zegEnWijs(l, fz, wijsHuis);
     await samenHuis(l, v, b);
     return noteer(l, v.id, "samen");
   }
@@ -886,10 +918,13 @@ async function samenHuis(l: Lesgids, v: HuisVraag, b: ReturnType<typeof huisOpbo
   await legZelf(l, spec, 1, v.deel);
   log(l, "samen", { vraag: v.id });
   await zegDoor(l, variant("samenDeel", ZIN.samenHuisDeel(v)));
+  /* Nu is alleen het andere vak nog open (29 nov 2026, Sara: anders kon het kind er een pion bij doen en kwam toch "goed"). */
+  const slot = { ...spec, auto: v.deel, hulp: { dicht: [0], vast: v.deel } };
+  zet(l, { s1: slot });
   const z = zegOpdracht(l, variant("samenRest", ZIN.samenHuisRest(v)));
   const vn = vangnetKlok(l);
   const x = await wachtSleep(l, {
-    spec: { ...spec, auto: v.deel },
+    spec: slot,
     klaar: (q) => q.los === 0,
     hand: (q) => (q && q.los === 0 ? null : { van: hoopVan(spec, v.tot - 1), naar: { x: b.zones[1].x, y: b.zones[1].y }, sleutel: `samen-${v.id}-${q?.los ?? ""}` }),
     handZin: ZIN.handRest(v),
@@ -943,10 +978,8 @@ async function parenVraag(l: Lesgids, v: ParenVraag): Promise<Uitkomst> {
     const fz = foutZinnen(l, f, poging, mis === eersteMis ? eerder : null, { zelfdeAntwoord: false, weer: [], eersteZin }).filter(Boolean);
     log(l, "reactie", { soort: `fout${poging}`, vraag: v.id, x: x.tel, denkfout: f.code, zin: fz.join(" ") });
     if (poging === 1) {
-      /* Het huisje waar Bliepo over praat krijgt een rondje (7.8). */
-      zet(l, { licht: [`h${mis}`] });
-      await zegInStukken(l, fz);
-      zet(l, { licht: [] });
+      /* Wat Bliepo noemt licht op: het huisje en de ballen die het kind erin legde (7.8). */
+      await zegEnWijs(l, fz, () => [`h${mis}`, `s1zone.${mis}`]);
       eerder = f;
       eersteMis = mis;
       eersteZin = fz[0];
@@ -955,9 +988,8 @@ async function parenVraag(l: Lesgids, v: ParenVraag): Promise<Uitkomst> {
       zinnen = [opnieuw(v, variant("opnieuw", OPNIEUW_BEGIN))];
       continue;
     }
-    /* Ook nu krijgt het huisje waar Bliepo over praat een rondje ("dit huisje"; 7.8). */
-    zet(l, { licht: [`h${mis}`] });
-    await zegInStukken(l, fz);
+    /* Ook nu licht het huisje op waar Bliepo over praat ("dit huisje"; 7.8). */
+    await zegEnWijs(l, fz, () => [`h${mis}`, `s1zone.${mis}`]);
     await samenParen(l, v, b);
     return noteer(l, v.id, "samen");
   }
@@ -981,9 +1013,11 @@ async function samenParen(l: Lesgids, v: ParenVraag, b: ReturnType<typeof parenO
   zet(l, { licht: [] });
   const z = zegOpdracht(l, variant("samenRest", ZIN.samenParenRest));
   const laatste = b.zones[b.zones.length - 1];
+  const slot = { ...spec, auto: b.n - 1, hulp: { dicht: b.zones.slice(0, -1).map((_, i) => i), vast: b.n - 1 } };
+  zet(l, { s1: slot });
   const vn = vangnetKlok(l);
   const x = await wachtSleep(l, {
-    spec: { ...spec, auto: b.n - 1 },
+    spec: slot,
     klaar: (q) => q.los === 0,
     hand: (q) => (q && q.los === 0 ? null : { van: hoopVan(spec, b.n - 1), naar: { x: laatste.x, y: laatste.y }, sleutel: `samen-${v.id}` }),
     handZin: ZIN.samenParenHand,
@@ -1030,7 +1064,9 @@ async function tienVraag(l: Lesgids, v: TienVraag): Promise<Uitkomst> {
     if (n === b.rest) {
       goedMoment(l, { beeld: b.beeld(true), uit: ["doos-doek"], goedIds: b.onder });
       if (poging === 1) {
-        const lof = lofZinnen(l, SPLITSREACTIE_WARM(10, v.zicht, b.rest), SPLITSREACTIE_JA, SPLITSREACTIE_ROBOT, false);
+        /* Bij de eierdoos zijn de getallen wit, zoals de eieren (15.62). */
+        const warm = SPLITSREACTIE_WARM(10, v.zicht, b.rest);
+        const lof = lofZinnen(l, { ...warm, zinnen: warm.zinnen.map((z) => z.replace(/:(paars|oranje)\}/g, ":wit}")) }, SPLITSREACTIE_JA, SPLITSREACTIE_ROBOT, false);
         log(l, "reactie", { soort: "goed", vraag: v.id, zin: lof.join(" ") });
         await zegDoor(l, lof.join(" "));
         return noteer(l, v.id, "goed");
@@ -1047,10 +1083,7 @@ async function tienVraag(l: Lesgids, v: TienVraag): Promise<Uitkomst> {
     const fz = foutZinnen(l, f, poging, eerder, { zelfdeAntwoord: n === eersteN, weer: weerGelegdTien(n), eersteZin }).filter(Boolean);
     log(l, "reactie", { soort: `fout${poging}`, vraag: v.id, x: n, denkfout: f.code, zin: fz.join(" ") });
     if (poging === 1) {
-      /* De doos krijgt een rondje als Bliepo over de doek of de doos praat (7.8). */
-      if (/doek|doos/.test(fz.join(" "))) zet(l, { licht: ["doos"] });
-      await zegInStukken(l, fz);
-      zet(l, { licht: [] });
+      await zegEnWijs(l, fz, (z) => wijsTien(z, v.zicht));
       eerder = f;
       eersteN = n;
       eersteZin = fz[0];
@@ -1059,7 +1092,7 @@ async function tienVraag(l: Lesgids, v: TienVraag): Promise<Uitkomst> {
       zinnen = [opnieuw(v, variant("opnieuw", OPNIEUW_BEGIN))];
       continue;
     }
-    await zegInStukken(l, fz);
+    await zegEnWijs(l, fz, (z) => wijsTien(z, v.zicht));
     await samenTien(l, v, b);
     return noteer(l, v.id, "samen");
   }
@@ -1075,13 +1108,15 @@ async function samenTien(l: Lesgids, v: TienVraag, b: ReturnType<typeof tienOpbo
   zet(l, { uit: ["doos-doek"], goedIds: b.onder });
   await zegDoor(l, variant("samenDeel", ZIN.samenTienDoek(v)));
   await legZelf(l, spec, 1, b.rest - 1);
-  const z = zegOpdracht(l, b.rest === 1 ? "Sleep jij de bal naar het vak." : variant("samenRest", ZIN.samenTienRest));
+  const z = zegOpdracht(l, b.rest === 1 ? "Sleep jij het ei naar het vak." : variant("samenRest", ZIN.samenTienRest));
+  const slot = { ...spec, auto: b.rest - 1, hulp: { dicht: [], vast: b.rest - 1 } };
+  zet(l, { s1: slot });
   const vn = vangnetKlok(l);
   const x = await wachtSleep(l, {
-    spec: { ...spec, auto: b.rest - 1 },
+    spec: slot,
     klaar: (q) => q.tel[0] >= b.rest,
     hand: (q) => ((q?.tel[0] ?? b.rest - 1) >= b.rest ? null : { van: hoopVan(spec, b.rest - 1), naar: { x: b.zones[0].x, y: b.zones[0].y }, sleutel: `samen-${v.id}` }),
-    handZin: b.rest === 1 ? "Sleep de bal naar het vak." : ZIN.samenTienHand,
+    handZin: b.rest === 1 ? "Sleep het ei naar het vak." : ZIN.samenTienHand,
     zin: z,
     wat: "samen",
     stop: vn.stop,
@@ -1111,7 +1146,10 @@ async function uitlegRoute(l: Lesgids) {
   /* Voortgangsbalk: de uitleg heeft 4 stappen voor het kind (2 keer slepen, "hoeveel samen?", een andere manier). */
   s.uitlegTotaal += 4;
   await l.wacht(150);
+  /* 15.61/15.67 (30 nov 2026): bij elke uitlegzin licht op waar Bliepo het over heeft (eerst de 2 lege vakken). */
+  zet(l, { licht: ["s1zone.0", "s1zone.1"] });
   await zegDoor(l, ZIN.uitlegHuis);
+  zet(l, { licht: [] });
 
   /*
    * Stap voor stap (draaiboek stap 7: de tutor wijst steeds 1 handeling aan). Slepen kan niet "stoppen bij het doel" zoals
@@ -1176,26 +1214,35 @@ async function uitlegRoute(l: Lesgids) {
   };
   const oranjeTerug = (q: S1St) => ({ zin: ZIN.uitlegAlInOranje(q.tel[1]), kort: ZIN.handTerugOranje, hand: { van: midden(1), naar: null, sleutel: `terug-oranje-${q.tel.join("")}` } });
   const paarsTerug = (q: S1St) => ({ zin: ZIN.uitlegTeVeelPaars, kort: ZIN.handTerugPaars, hand: { van: midden(0), naar: null, sleutel: `terug-paars-${q.tel.join("")}` } });
-  /* Stap a: 1 pion naar het paarse vak. */
+  /* Stap a: 1 pion naar het paarse vak (het paarse vak licht op: Bliepo noemt het). */
+  zet(l, { licht: ["s1zone.0"] });
   await stap(ZIN.uitlegEen, [1, 0], ZIN.uitlegEen, (q) => (q.tel[1] > 0 ? oranjeTerug(q) : q.tel[0] > 1 ? paarsTerug(q) : null));
-  zet(l, { beeld: uitlegBeeld({ la: "1" }) });
+  zet(l, { beeld: uitlegBeeld({ la: "1" }), licht: ["s1zone.0", "la"] });
   uitlegStap(l);
   await zegDoor(l, ZIN.uitlegEenKlaar);
+  zet(l, { licht: ["s1zone.1"] });
   /* Stap b: de andere pionnen naar het oranje vak. Het paarse vak blijft 1 (ook 2 en 3, of 0 en 5, worden opgevangen). */
   await stap(ZIN.uitlegRest, [1, 4], ZIN.uitlegRest, (q) =>
     q.tel[0] > 1 ? paarsTerug(q) : q.tel[0] === 0 ? { zin: ZIN.uitlegPaarsLeeg, kort: ZIN.handNaarPaars, hand: { van: q.los > 0 ? hoopVan(spec, 0) : midden(1), naar: midden(0), sleutel: `paars-leeg-${q.tel.join("")}` } } : null,
   );
+  zet(l, { licht: [] });
   goedMoment(l, { beeld: uitlegBeeld({ la: "1", lb: "4" }) });
   uitlegStap(l);
+  zet(l, { licht: ["la", "lb"] });
   await zegDoor(l, ZIN.uitlegRestKlaar);
+  zet(l, { licht: [] });
 
   /* Stap 7 (slot) en 8: "Hoeveel pionnen zijn er samen?" (keuzevraag, 2 pogingen), dan: het totaal staat boven. */
   await totaalVraag(l);
   uitlegStap(l);
   zet(l, { beeld: uitlegBeeld({ la: "1", lb: "4", top: "5" }) });
   /* In 2 stukken, zodat elk stuk in het vaste tekstvak past (15.30; geleerd bij Meten). */
+  /* "De 2 delen zijn 1 en 4. Samen maken ze 5." en daarna "Dat staat boven in het dak.": steeds dat getal (15.67). */
+  zet(l, { licht: ["la", "lb", "huis-t"] });
   await zegDoor(l, ZIN.totaalUitleg[0]);
+  zet(l, { licht: ["huis-t"] });
   await zegDoor(l, ZIN.totaalUitleg[1]);
+  zet(l, { licht: [] });
 
   /* Stap 10: kun je 5 ook anders splitsen? Het kind zoekt zelf 2 delen (elk juist antwoord is goed, 14.30). */
   await andersSplitsen(l);
@@ -1280,12 +1327,18 @@ async function andersSplitsen(l: Lesgids) {
     }
     /* Na 2 keer zonder nieuwe manier: Bliepo legt 3 pionnen in het paarse vak (draaiboek §3 E, de hulp na Nee). */
     const spec = b.spec({ oplossing: [2, 3], fout: [1, 4], route });
-    toonBeeld(l, vrij("?", "?"), hulp ? { ...spec, auto: 3 } : spec, ronde === 0);
+    /* Met hulp: het paarse vak is klaar en dicht; doet het kind niets, dan maakt Bliepo het na een tijdje af. */
+    const metHulp = { ...spec, oplossing: [3, 2], auto: 3, hulp: { dicht: [0], vast: 3 } };
+    toonBeeld(l, vrij("?", "?"), hulp ? metHulp : spec, ronde === 0);
     if (hulp) zin = ZIN.andersHelp;
     /* Eindigde de vorige zin al met de opdracht ("Probeer een andere manier."), dan niet nog eens (kind-test punt 10). */
     const z = zin ? opdrachtZin(l, [zin]) : Promise.resolve();
-    const x = await wachtSleep(l, { spec: hulp ? { ...spec, auto: 3 } : spec, begin: hulp ? stand([3, 0], 2) : undefined, klaar: (q) => q.los === 0, hand: (q) => handNaarLeeg(spec, q, `anders-${ronde}`), handZin: () => variant("hand", ZIN.hand("pion")), zin: z, wat: "anders", poging: ronde + 1 });
+    const vn = hulp ? vangnetKlok(l) : null;
+    const x = await wachtSleep(l, { spec: hulp ? metHulp : spec, begin: hulp ? stand([3, 0], 2) : undefined, klaar: (q) => q.los === 0, hand: (q) => handNaarLeeg(spec, q, `anders-${ronde}`), handZin: () => variant("hand", ZIN.hand("pion")), zin: z, wat: "anders", poging: ronde + 1, stop: vn?.stop, bijStand: () => vn?.opnieuw() });
+    vn?.weg();
     const [a, c] = x.tel;
+    /* Deed het kind bij de hulp niets: naar de volgende ronde, daar maakt Bliepo het zelf af. */
+    if (hulp && x.tel[0] + x.tel[1] < 5) continue;
     log(l, "anders", { tel: x.tel });
     /* Deze zinnen horen bij de opdracht (het kind probeert het meteen opnieuw): geen pijl; ze zijn de opdrachtzin van de
        volgende ronde, zodat slepen tijdens de zin al telt (15.27). */
@@ -1325,7 +1378,7 @@ const gouden: Lesdraaiboek = {
   stemHeelUitpraten: true,
   /* Elk woord licht op als Bliepo het zegt, ook met de browserstem (BOUWREGELS 3.7; lib/stem.ts woordenMee). */
   woordenMeeMetStem: true,
-  voorwerpen: ["pion", "voetbal", "zak", "pingpongbal", "doek", "tennisbal"],
+  voorwerpen: ["pion", "voetbal", "zak", "pingpongbal", "ei", "doek", "tennisbal"],
   /* Het nieuwe eindscherm (15.55, EINDSCHERM-INBOUW.md). De oude kaart (KaartSplitsenGouden) blijft in
      squla-splitsen-gouden-vlak.tsx staan; deze les gebruikt hem niet meer. */
   eindscherm: true,
@@ -1343,7 +1396,7 @@ const gouden: Lesdraaiboek = {
     const b0 = huisOpbouw(v0);
     const s0 = b0.spec();
     st(l).huidig = b0.beeld().id;
-    l.vlak<GoudenSplitsProps>(GoudenSplitsVlak, { beeld: b0.beeld(), s1: s0, rondje: true, actief: false, hand: null });
+    l.vlak<GoudenSplitsProps>(GoudenSplitsVlak, { beeld: b0.beeld(), s1: s0, rondje: false, sterk: true, actief: false, hand: null });
     speelLesgeluid("verschijn");
     await l.wacht(600);
     st(l).naamKeer = 1;
@@ -1475,7 +1528,7 @@ async function snelNaarEinde(l: Lesgids) {
   const n = l.snelEinde === "alles" ? 5 : l.snelEinde === "moeite" ? 1 : 3;
   const b0 = huisOpbouw(VRAGEN[0] as HuisVraag);
   st(l).huidig = b0.beeld().id;
-  l.vlak<GoudenSplitsProps>(GoudenSplitsVlak, { beeld: b0.beeld(), s1: b0.spec(), rondje: true, actief: false, hand: null });
+  l.vlak<GoudenSplitsProps>(GoudenSplitsVlak, { beeld: b0.beeld(), s1: b0.spec(), rondje: false, sterk: true, actief: false, hand: null });
   /* Eerst de groet: bij een geplakte link komt dan de afspeelknop (15.38) en mag er daarna geluid klinken. */
   await zeg(l, NAAM_GROET);
   await l.wacht(300);

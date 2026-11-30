@@ -264,7 +264,7 @@ export function telFout(x: number, v: Rmvraag): Fout {
   if (x < goed) {
     const basis = { code: "te-weinig" as const, soort: "te-weinig", denkfout: "telde er te weinig (sloeg er een over)", scherm: SCHERM };
     /* Uitleg zonder woorden uit de eerste zin (geen woord 2 keer in 1 reactie; LESRECEPT, geleerd bij Rekentaal). */
-    const uitleg = verschil === 1 ? `Er mist nog ${gk(1, d)} ${d.een}.` : `Er missen nog een paar ${d.naam}.`;
+    const uitleg = verschil === 1 ? `Er ontbreekt nog ${gk(1, d)} ${d.een}.` : `Er ontbreken nog een paar ${d.naam}.`;
     const weer = ["Je telde er weer te weinig.", `${Hoofd(d.elk)} ${d.een} krijgt ${w(1)} nummer. Dan sla je er geen over.`];
     return verklapt ? { ...basis, eerste: DICHTBIJ[n](X), hint: HINT.neutraal[v.vorm][i](d), uitleg, weer, noot } : { ...basis, eerste: WEINIG[versie(v.nr, verschil)](X), hint: HINT.weinig[v.vorm][i](d), uitleg, weer };
   }
@@ -422,8 +422,8 @@ const VEEL_RM: ZX[] = [(X) => `Je koos ${X}. Dat zijn er iets te veel.`, (X) => 
 export const BIJNA_RM = /dichtbij|bijna|scheelt|net niet|\biets\b|klein beetje/i;
 
 /* De uitleg (2e keer): uitleg, geen opdracht; meteen daarna tellen we samen. De oude zinnen zijn er 1 van. */
-const UITLEG_WEINIG_1_RM: Z[] = [(d) => `Er ligt nog ${gk(1, d)} ${d.een} meer.`, (d) => `Je hebt ${gk(1, d)} ${d.een} overgeslagen.`, (d) => `Je hebt ${gk(1, d)} ${d.een} niet geteld.`, (d) => `Er mist nog ${gk(1, d)} ${d.een}.`];
-const UITLEG_WEINIG_PAAR_RM: Z[] = [(d) => `Er liggen nog een paar ${d.naam} meer.`, (d) => `Je hebt een paar ${d.naam} overgeslagen.`, (d) => `Je hebt een paar ${d.naam} niet geteld.`, (d) => `Er missen nog een paar ${d.naam}.`];
+const UITLEG_WEINIG_1_RM: Z[] = [(d) => `Er ligt nog ${gk(1, d)} ${d.een} meer.`, (d) => `Je hebt ${gk(1, d)} ${d.een} overgeslagen.`, (d) => `Je hebt ${gk(1, d)} ${d.een} niet geteld.`, (d) => `Er ontbreekt nog ${gk(1, d)} ${d.een}.`];
+const UITLEG_WEINIG_PAAR_RM: Z[] = [(d) => `Er liggen nog een paar ${d.naam} meer.`, (d) => `Je hebt een paar ${d.naam} overgeslagen.`, (d) => `Je hebt een paar ${d.naam} niet geteld.`, (d) => `Er ontbreken nog een paar ${d.naam}.`];
 const UITLEG_VEEL_1_RM: Z[] = [(d) => `Je hebt ${gk(1, d)} ${d.een} ${w(2)} keer geteld.`, (d) => `Er is ${gk(1, d)} ${d.een} ${w(2)} keer geteld.`, (d) => `Je telde ${gk(1, d)} ${d.een} te veel.`];
 const UITLEG_VEEL_PAAR_RM: Z[] = [(d) => `Je hebt een paar ${d.naam} ${w(2)} keer geteld.`, (d) => `Er zijn een paar ${d.naam} ${w(2)} keer geteld.`, (d) => `Je telde een paar ${d.naam} te veel.`];
 

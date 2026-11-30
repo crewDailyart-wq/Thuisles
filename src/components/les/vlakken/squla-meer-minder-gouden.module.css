@@ -141,3 +141,21 @@
     animation: none;
   }
 }
+
+/* Uitleg bij de koekjes (29 nov 2026, Sara): alleen de rand van elk koekje licht fel op. */
+.rand {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 3px solid #fff23a;
+  box-shadow: 0 0 8px 2px #ffd400;
+  pointer-events: none;
+  z-index: 3;
+}
+/* "10 + 4 = 14" boven een kaart: kleiner dan 1 getal, op 1 regel. */
+.som {
+  font-size: 40px;
+  white-space: nowrap;
+  min-width: 220px;
+  margin-left: -110px;
+}

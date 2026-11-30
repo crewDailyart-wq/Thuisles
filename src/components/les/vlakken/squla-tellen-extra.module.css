@@ -258,3 +258,10 @@
     animation-duration: 1ms;
   }
 }
+
+/* Sterk oplichten van wat Bliepo noemt (Sara, 29/30 nov 2026, BOUWREGELS 15.61; zoals squla-splitsen): alleen een felle
+   gele rand om het fruit zelf. Het fruit houdt zijn kleur, er ligt niets overheen en de rest wordt niet zachter. Een vaste
+   filter zonder beweging: 1 keer getekend (HARDE REGEL 7). */
+.rand {
+  filter: drop-shadow(2px 0 0 #fff23a) drop-shadow(-2px 0 0 #fff23a) drop-shadow(0 2px 0 #fff23a) drop-shadow(0 -2px 0 #fff23a) drop-shadow(0 0 6px #ffd400);
+}

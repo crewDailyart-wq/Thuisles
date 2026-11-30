@@ -300,7 +300,34 @@ const alle = (v: Rmvraag) => {
   return a;
 };
 /** Het vlak van een vraag: de dingen, het splitsbeen en wat er in de doos zit (verborgen). */
-const beeldVan = (v: Rmvraag): Partial<GoudenRekenmixProps> => ({ opgave: opgaveVan(v), nummers: [], kleur: v.ding.kleur, tikbaar: false, tikbaarOp: undefined, hand: null, verborgen: binnenIdx(v), splitsbeen: { tot: v.tot, deel: v.buiten, kleur: v.ding.kleur } });
+const beeldVan = (v: Rmvraag): Partial<GoudenRekenmixProps> => ({ opgave: opgaveVan(v), nummers: [], kleur: v.ding.kleur, tikbaar: false, tikbaarOp: undefined, hand: null, licht: [], lichtBeen: [], verborgen: binnenIdx(v), splitsbeen: { tot: v.tot, deel: v.buiten, kleur: v.ding.kleur } });
+
+/**
+ * Oplichten wat Bliepo noemt (Sara, 29/30 nov 2026, BOUWREGELS 15.61 en 15.67): de dingen buiten de doos, de doos zelf, of
+ * een rondje van het splitsbeen (het totaal, het deel dat je ziet, het vraagteken) krijgt alleen een felle gele rand.
+ */
+function lichtVan(v: Rmvraag, zin: string): Partial<GoudenRekenmixProps> {
+  const licht: number[] = [];
+  const been: ("tot" | "deel" | "vraag")[] = [];
+  if (/vraagteken/i.test(zin)) been.push("vraag");
+  if (/buiten|zie je al|ernaast/i.test(zin)) {
+    licht.push(...buitenIdx(v));
+    been.push("deel");
+  } else if (/verstopt|niet ziet|\bin (de|het) /i.test(zin)) {
+    licht.push(0);
+    if (!been.includes("vraag")) been.push("vraag");
+  }
+  if (/allemaal|alle .* samen|zijn er samen|tot \{?\d/i.test(zin)) been.push("tot");
+  return { licht, lichtBeen: been };
+}
+/** Zinnen na elkaar; bij elke zin licht op wat hij noemt (het licht verhuist mee). */
+async function zegMetLicht(l: Lesgids, v: Rmvraag, zinnen: string[]) {
+  for (const z of zinnen.filter(Boolean)) {
+    zet(l, lichtVan(v, z));
+    await zegDoor(l, z);
+  }
+  zet(l, { licht: [], lichtBeen: [] });
+}
 
 /**
  * Draaiboek Tellen §3 A.1 (b): Bliepo telt zelf hardop, bij elk ding komt om de beurt een nummer (± 1,15 s per nummer).
@@ -317,7 +344,8 @@ async function natellen(l: Lesgids, v: Rmvraag) {
   const binnen = binnenIdx(v);
   for (let i = 0; i < v.binnen && !getikt; i++) {
     nummers[binnen[i]] = v.buiten + i + 1;
-    zet(l, { nummers: [...nummers] });
+    /* 15.67: het ding dat Bliepo nu telt, licht op. */
+    zet(l, { nummers: [...nummers], licht: [binnen[i]] });
     log(l, "natel", { n: v.buiten + i + 1 });
     /* Het laatste getal (het totaal) zegt Bliepo in de zin hierna ("En 6! …"): zo klinkt het maar 1 keer (18 nov 2026). */
     if (i === v.binnen - 1) break;
@@ -328,6 +356,7 @@ async function natellen(l: Lesgids, v: Rmvraag) {
     log(l, "pijl-getikt");
     zet(l, { nummers: alle(v) });
   }
+  zet(l, { licht: [] });
   log(l, "nageteld", { n: v.binnen });
   await zegDoor(l, getikt ? variant("natellenKlaarSnel", RM3.natellenKlaarSnel(v)) : variant("natellenKlaar", RM3.natellenKlaar(v)));
 }
@@ -343,10 +372,12 @@ async function samenTellen(l: Lesgids, v: Rmvraag) {
   let handGezegd = false;
   const doel = binnenIdx(v);
   /* Bliepo telt wat buiten ligt; dan komen de dingen uit de doos. */
-  zet(l, { nummers: [...nummers], hand: null });
+  /* 15.67: eerst lichten de dingen buiten op, dan de doos waar de rest uit komt. */
+  zet(l, { nummers: [...nummers], hand: null, licht: buitenIdx(v), lichtBeen: ["deel"] });
   await zegDoorVraag(l, "samenBuiten", RM3.samenBuiten(v));
+  zet(l, { licht: [0], lichtBeen: [] });
   await zegDoorVraag(l, "samenKomen", RM3.samenKomen(v));
-  zet(l, { verborgen: [], tikbaar: true, tikbaarOp: doel });
+  zet(l, { verborgen: [], tikbaar: true, tikbaarOp: doel, licht: [] });
   await l.wacht(400);
   const volgende = () => doel.find((d) => nummers[d] === 0) ?? -1;
   zetTestAntwoord(`tel-${volgende()}`);
@@ -386,7 +417,8 @@ async function samenTellen(l: Lesgids, v: Rmvraag) {
       sinds = Date.now();
       geteld++;
       nummers[t.index] = v.buiten + geteld;
-      zet(l, { nummers: [...nummers], hand: null, ...(geteld === v.binnen ? { tikbaar: false } : {}) });
+      /* 15.68: wat het kind aantikt, licht op (tot de volgende tik). */
+      zet(l, { nummers: [...nummers], hand: null, licht: [t.index], ...(geteld === v.binnen ? { tikbaar: false } : {}) });
       speelLesgeluid("tik");
       log(l, "tel-tik", { i: t.index, n: geteld });
       if (geteld < v.binnen) {
@@ -398,7 +430,7 @@ async function samenTellen(l: Lesgids, v: Rmvraag) {
     }
   } finally {
     clearTimeout(klok);
-    zet(l, { tikbaar: false, hand: null });
+    zet(l, { tikbaar: false, hand: null, licht: [] });
     haak(l, null);
     zetTestAntwoord(null);
   }
@@ -443,7 +475,10 @@ async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<U
   for (let poging = 1 as 1 | 2; poging <= 2; poging++) {
     zetTestAntwoord(goed);
     haak(l, { soort: "kies", opties, goed, poging, vraag: v.id, fout: v.keuzes.filter((k) => k !== v.binnen).map(String) });
+    /* De hint noemt iets (de dingen buiten, de doos, het vraagteken): dat licht op zolang de vraag er staat (15.61). */
+    zet(l, poging === 2 ? lichtVan(v, zinnen.slice(0, -1).join(" ") || zinnen.join(" ")) : { licht: [], lichtBeen: [] });
     const x = await vraagMetKnoppen(l, opties, zinnen);
+    zet(l, { licht: [], lichtBeen: [] });
     haak(l, null);
     await l.wacht(DENK_MS);
     if (x === goed) {
@@ -478,7 +513,7 @@ async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<U
     if (poging === 1) {
       /* 1e fout (draaiboek Tellen §3 A.2): de vraag verdwijnt; de eerste zin (vanzelf door), dan komen de knoppen terug
          met de hint (een vraag: geen pijl). */
-      await zegDoor(l, fz[0]);
+      await zegMetLicht(l, v, [fz[0]]);
       /* Na de hint komt de vraag terug, zodat het kind weet wat het moet doen (F16, BOUWREGELS 15.37); niet als de hint zelf een vraag is. */
       zinnen = [...fz.slice(1), opnieuw3(variant, v, fz[0], fz.slice(1).join(" "))].filter(Boolean);
       eerder = f;
@@ -486,7 +521,7 @@ async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<U
       eersteZin = fz[0];
     } else {
       /* 2e fout (draaiboek Tellen §3 A.3, 15.11): uitleg, samen tellen, door. */
-      await zegDoor(l, ...fz);
+      await zegMetLicht(l, v, fz);
       await zegDoorVraag(l, "samenHelp", RM3.samenHelp(v));
       await samenTellen(l, v);
       return noteer(l, v.id, "samen");

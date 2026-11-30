@@ -12,7 +12,10 @@
  *   - `huizen`: de rij van links naar rechts. Een getal = huis met dat nummer, "?" = vraagteken op het bordje,
  *     null = lege plek (stippellijn). Een nieuw `beeld` = Bliepo tovert de straat tevoorschijn; verandert alleen het gat
  *     (het nummer komt erop), dan wipt dat huis even op.
- *   - `licht`: het ROODE RONDJE om het huis dat Bliepo noemt (7.8; alleen als hij het noemt). Nooit om het antwoord.
+ *   - `licht`: het huis dat Bliepo noemt (alleen als hij het noemt; nooit het antwoord). BOUWREGELS 15.73, keuze B van Sara
+ *     (30 november 2026): de gewone gloed van de andere huizen blijft aan; het genoemde huis wordt even groter en krijgt
+ *     een dikke witte rand (1 keer gebakken, HARDE REGEL 7). Geen rondje meer. De huizen ernaast schuiven een klein stukje
+ *     opzij, zodat het grotere huis nergens overheen valt (15.70).
  *   - `typ`: een ECHT invulvak op het bordje van het gat (HARDE REGEL 5: geen getekend toetsenbord; inputMode numeric
  *     én pattern; het vak schuift mee met het toetsenbord via useInBeeld). Meldt `{ soort: "typVol", vol }` als het vak
  *     leeg of niet leeg wordt, en `{ soort: "typKlaar" }` bij Enter. Elke wijziging gaat naar `zetWaarde`.
@@ -66,6 +69,10 @@ const PLAATJES = [
   { naam: "houseAlt1", b: 335, h: 448 },
   { naam: "house2", b: 562, h: 434 },
 ];
+/** Oplichten (15.73): zoveel groter, zo dik de witte rand (punten van het plaatje) en zoveel schuiven de buren opzij. */
+const GROTER = 1.1;
+const WIT_DIK = 16;
+const OPZIJ = 10;
 const plaatjeVan = (n: number | "?") => PLAATJES[n === "?" ? 0 : ((n % 4) + 4) % 4];
 const hoogVan = (n: number | "?") => {
   const p = plaatjeVan(n);
@@ -117,7 +124,6 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     typ = false;
     losse: { doos: Box; n: number; thuis: Punt }[] = [];
     losBeeld = "";
-    rondje!: Img;
     /** De stoep onder de losse huizen (Sara 20 nov 2026, 15.34: de huizen om te slepen stonden in de lucht). */
     losGrond!: Img;
     lichtI: number | null = null;
@@ -129,7 +135,6 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
 
     preload() {
       for (const p of PLAATJES) this.load.image(`hn-${p.naam}`, `/squla/huizen-2d/${p.naam}.png`);
-      this.load.image("hn-rondje", "/rondje/rondje-rood-2.png");
     }
 
     maak() {
@@ -209,7 +214,6 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
         c.fill();
       });
       this.losGrond = this.plaats("hn-losgrond", 14, LOSGROND).setOrigin(0, 0).setDepth(1).setAlpha(0).setVisible(false);
-      this.rondje = this.add.image(0, 0, "hn-rondje").setVisible(false).setDepth(5);
     }
 
     /** Het bordje met een nummer (1 keer getekend per nummer). Leeg = een leeg bordje (daar staat het invulvak op). */
@@ -239,16 +243,26 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       const sc = W / p.b;
       const hoog = p.h * sc;
       const doos = this.add.container(0, 0);
+      /* Alles in een binnendoos: die wordt groter (en schuift opzij) als Bliepo het huis noemt (15.73). */
+      const binnen = this.add.container(0, 0);
       const beeld = this.add.image(0, GLOED * sc, `hn-${p.naam}`).setOrigin(0.5, 1).setDisplaySize((p.b + 2 * GLOED) * sc, (p.h + 2 * GLOED) * sc);
       if (n === "?") beeld.setTint(0xa9aec2);
-      doos.add(beeld);
-      doos.add(this.plaats(this.bord(leegBord ? "" : String(n)), 0, -hoog * 0.52));
+      binnen.add(beeld);
+      binnen.add(this.plaats(this.bord(leegBord ? "" : String(n)), 0, -hoog * 0.52));
+      doos.add(binnen);
+      doos.setData("binnen", binnen);
+      doos.setData("beeld", beeld);
+      doos.setData("plaatje", p.naam);
+      doos.setData("grijs", n === "?");
       return doos;
     }
 
     maakLeeg(): Box {
       const doos = this.add.container(0, 0);
-      doos.add(this.plaats("hn-leeg", 0, -115));
+      const binnen = this.add.container(0, 0);
+      binnen.add(this.plaats("hn-leeg", 0, -115));
+      doos.add(binnen);
+      doos.setData("binnen", binnen);
       doos.setData("leeg", true);
       return doos;
     }
@@ -328,7 +342,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     leegAan(aan: boolean) {
       const g = this.gat >= 0 ? this.huizen[this.gat] : null;
       if (!g || !g.doos.getData("leeg")) return;
-      const img = g.doos.list[0] as Img;
+      const img = (g.doos.getData("binnen") as Box).list[0] as Img;
       img.setTexture(aan ? "hn-leeg-aan" : "hn-leeg");
     }
 
@@ -362,22 +376,69 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       }
     }
 
+    /**
+     * Het huis zonder zijn gele gloed (alleen de dichte pixels), met een dikke witte rand en een zachte witte gloed erbuiten.
+     * 1 keer gebakken per plaatje (HARDE REGEL 7); zelfde maat en zelfde plek als het gloeiende plaatje.
+     */
+    texWit(plaatje: string) {
+      const sl = `hn-wit-${plaatje}`;
+      if (this.textures.exists(sl)) return sl;
+      const bron = this.textures.get(`hn-${plaatje}`).getSourceImage() as HTMLImageElement;
+      const w = bron.width;
+      const h = bron.height;
+      const lijf = document.createElement("canvas");
+      lijf.width = w;
+      lijf.height = h;
+      const lc = lijf.getContext("2d")!;
+      lc.drawImage(bron, 0, 0);
+      const px = lc.getImageData(0, 0, w, h);
+      /* De gloed in het plaatje is doorschijnend; het huis zelf is dicht. */
+      for (let k = 3; k < px.data.length; k += 4) px.data[k] = px.data[k] > 235 ? 255 : 0;
+      lc.putImageData(px, 0, 0);
+      const vorm = document.createElement("canvas");
+      vorm.width = w;
+      vorm.height = h;
+      const v = vorm.getContext("2d")!;
+      v.drawImage(lijf, 0, 0);
+      v.globalCompositeOperation = "source-in";
+      v.fillStyle = "#ffffff";
+      v.fillRect(0, 0, w, h);
+      const doek = document.createElement("canvas");
+      doek.width = w;
+      doek.height = h;
+      const c = doek.getContext("2d")!;
+      c.shadowColor = "rgba(255,255,255,0.9)";
+      c.shadowBlur = 24;
+      for (let k = 0; k < 20; k++) c.drawImage(vorm, Math.cos((k / 20) * 2 * Math.PI) * WIT_DIK, Math.sin((k / 20) * 2 * Math.PI) * WIT_DIK);
+      c.shadowBlur = 0;
+      c.drawImage(lijf, 0, 0);
+      this.textures.addCanvas(sl, doek);
+      return sl;
+    }
+
+    /** Een huis genoemd of niet: groter met de witte rand, of gewoon met de eigen gloed. `dx`: een stukje opzij. */
+    zetGenoemd(doos: Box, aan: boolean, dx: number) {
+      const binnen = doos.getData("binnen") as Box | undefined;
+      if (!binnen) return;
+      const beeld = doos.getData("beeld") as Img | undefined;
+      const plaatje = doos.getData("plaatje") as string | undefined;
+      if (beeld && plaatje) {
+        const w = beeld.displayWidth;
+        const h = beeld.displayHeight;
+        beeld.setTexture(aan ? this.texWit(plaatje) : `hn-${plaatje}`).setDisplaySize(w, h);
+        if (aan) beeld.clearTint();
+        else if (doos.getData("grijs")) beeld.setTint(0xa9aec2);
+      }
+      const schaal = aan ? GROTER : 1;
+      if (Math.abs(binnen.scale - schaal) < 0.001 && Math.abs(binnen.x - dx) < 0.5) return;
+      this.tweens.killTweensOf(binnen);
+      this.tweens.add({ targets: binnen, scale: schaal, x: dx, duration: this.rustig ? 1 : 200, ease: "Back.easeOut" });
+    }
+
     zetLicht(i: number | null) {
       this.lichtI = i;
-      const h = i === null ? null : this.huizen[i];
-      if (!h || i === null) {
-        this.rondje.setVisible(false);
-        return;
-      }
-      const waarde = this.rij[i];
-      const hoog = hoogVan(waarde === null ? "?" : waarde);
-      const cx = huisX(this.rij.length, i) + W / 2;
-      this.rondje
-        .setPosition(cx, GROND - hoog / 2)
-        .setDisplaySize(W * 1.15 + 44, hoog * 1.4 + 50)
-        .setRotation(-0.026)
-        .setAlpha(1)
-        .setVisible(true);
+      const aan = i !== null && i >= 0 && i < this.huizen.length ? i : -1;
+      this.huizen.forEach((h, j) => this.zetGenoemd(h.doos, j === aan, aan < 0 || j === aan ? 0 : j < aan ? -OPZIJ : OPZIJ));
     }
 
     golf() {
@@ -385,7 +446,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       super.golf(huisX(this.rij.length, this.gat) + W / 2, GROND - 80);
     }
 
-    /** Voor `npm run vloeiend`: steeds opnieuw de straat tevoorschijn toveren, het rondje laten lopen en een lichtgolf. */
+    /** Voor `npm run vloeiend`: steeds opnieuw de straat tevoorschijn toveren, het oplichten laten lopen en een lichtgolf. */
     demo(ms: number) {
       const eind = performance.now() + ms;
       const rij = this.rij.length ? this.rij : [6, 7, "?" as const];

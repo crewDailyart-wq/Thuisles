@@ -263,12 +263,15 @@ function zegOpdracht(l: Lesgids, zin: string): Promise<void> {
 }
 
 /** De keuzeknoppen tegelijk met de zinnen (de vraag, of bij de 2e poging de hint). Een tik tijdens de zin telt. */
-async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[]): Promise<string> {
+async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[], licht: number[] = []): Promise<string> {
   const p = l.kies(opties, { direct: true, weetniet: false });
   log(l, "vraag", { zin: zinnen.join(" "), opties });
   /* De vraag is 1 uiting: tikt het kind al tijdens de 1e zin, dan begint Bliepo niet alsnog aan de 2e. */
+  zet(l, { licht });
   const z = zeg(l, zinnen.join(" "));
   z.catch(() => {});
+  /* 15.61: het licht staat zolang Bliepo praat; daarna (of na een tik) weer uit. */
+  if (licht.length) void Promise.race([z, p]).finally(() => zet(l, { licht: [] })).catch(() => {});
   const eerst = await Promise.race([z.then(() => "gezegd" as const), p.then(() => "getikt" as const)]);
   const klaar = eerst === "gezegd" ? performance.now() : null;
   if (klaar) log(l, "vraag-klaar");
@@ -295,6 +298,46 @@ const alle = (v: Rmvraag) => {
   return a;
 };
 
+/** De rijen van de dingen die meetellen (van boven naar beneden), voor het oplichten van "de bovenste rij". */
+function rijenVan(v: Rmvraag): number[][] {
+  const p = plekken(v);
+  const rijen: number[][] = [];
+  for (const i of doelVan(v)) {
+    const rij = rijen.find((r) => Math.abs(p[r[0]].y - p[i].y) < p[i].m * 0.5);
+    if (rij) rij.push(i);
+    else rijen.push([i]);
+  }
+  return rijen.sort((a, b) => p[a[0]].y - p[b[0]].y);
+}
+/**
+ * Oplichten wat Bliepo noemt (Sara, 29/30 nov 2026, BOUWREGELS 15.61 en 15.67): "alleen de raketjes" = de raketjes;
+ * "de bovenste rij" / "de onderste" = die rij; "maar een deel" = de rij die het kind telde; "de andere rij" = de rij die
+ * het vergat; "allebei de rijen" = beide. Anders niets.
+ */
+function lichtVan(v: Rmvraag, zin: string, x?: string): number[] {
+  const rijen = rijenVan(v);
+  if (v.soort === "druk") return /alleen/i.test(zin) ? doelVan(v) : [];
+  if (v.soort === "samen") {
+    const geteld = x !== undefined && v.delen ? v.delen.indexOf(Number(x)) : -1;
+    if (/maar een deel/i.test(zin) && geteld >= 0) return rijen[geteld] ?? [];
+    if (/andere rij/i.test(zin) && geteld >= 0) return rijen[1 - geteld] ?? [];
+    if (/allebei|bovenste.*onderste/i.test(zin)) return doelVan(v);
+    if (/bovenste/i.test(zin)) return rijen[0] ?? [];
+    if (/onderste/i.test(zin)) return rijen.at(-1) ?? [];
+    return [];
+  }
+  if (v.vorm === "rijen" && /bovenaan/i.test(zin)) return rijen[0] ?? [];
+  return [];
+}
+/** Zinnen na elkaar; bij elke zin licht op wat hij noemt (het licht verhuist mee). */
+async function zegMetLicht(l: Lesgids, v: Rmvraag, zinnen: string[], x?: string) {
+  for (const z of zinnen.filter(Boolean)) {
+    zet(l, { licht: lichtVan(v, z, x) });
+    await zegDoor(l, z);
+  }
+  zet(l, { licht: [] });
+}
+
 /**
  * Draaiboek Tellen §3 A.1 (b): Bliepo telt zelf hardop, bij elk ding komt om de beurt een nummer (± 1,15 s per nummer).
  * Tekst van Bliepo, geen opdracht: de pijl staat erbij als snelkoppeling (15.27); een tik zet alle nummers er meteen bij.
@@ -309,7 +352,8 @@ async function natellen(l: Lesgids, v: Rmvraag) {
   const doel = doelVan(v);
   for (let i = 0; i < v.n && !getikt; i++) {
     nummers[doel[i]] = i + 1;
-    zet(l, { nummers: [...nummers] });
+    /* 15.67: het ding dat Bliepo nu telt, licht op. */
+    zet(l, { nummers: [...nummers], licht: [doel[i]] });
     log(l, "natel", { n: i + 1 });
     /* Het laatste getal zegt Bliepo in de zin hierna ("En 8! …"): zo klinkt het maar 1 keer (18 nov 2026). */
     if (i === v.n - 1) break;
@@ -320,6 +364,7 @@ async function natellen(l: Lesgids, v: Rmvraag) {
     log(l, "pijl-getikt");
     zet(l, { nummers: alle(v) });
   }
+  zet(l, { licht: [] });
   log(l, "nageteld", { n: v.n });
   await zegDoor(l, getikt ? variant("natellenKlaarSnel", RM4.natellenKlaarSnel(v.n, v.ding)) : variant("natellenKlaar", RM4.natellenKlaar(v.n, v.ding)));
 }
@@ -373,7 +418,8 @@ async function samenTellen(l: Lesgids, v: Rmvraag) {
       sinds = Date.now();
       geteld++;
       nummers[t.index] = geteld;
-      zet(l, { nummers: [...nummers], hand: null, ...(geteld === v.n ? { tikbaar: false } : {}) });
+      /* 15.68: wat het kind aantikt, licht op (tot de volgende tik). */
+      zet(l, { nummers: [...nummers], hand: null, licht: [t.index], ...(geteld === v.n ? { tikbaar: false } : {}) });
       speelLesgeluid("tik");
       log(l, "tel-tik", { i: t.index, n: geteld });
       if (geteld < v.n) {
@@ -385,7 +431,7 @@ async function samenTellen(l: Lesgids, v: Rmvraag) {
     }
   } finally {
     clearTimeout(klok);
-    zet(l, { tikbaar: false, hand: null });
+    zet(l, { tikbaar: false, hand: null, licht: [] });
     haak(l, null);
     zetTestAntwoord(null);
   }
@@ -419,7 +465,7 @@ async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<U
   const goed = String(v.n);
   /* De zin van de vorige vraag weg zodra de nieuwe dingen komen. */
   if (!eersteVraag) void l.zeg().catch(() => {});
-  zet(l, { opgave: opgaveVan(v), nummers: [], kleur: v.ding.kleur, tikbaar: false, hand: null });
+  zet(l, { opgave: opgaveVan(v), nummers: [], kleur: v.ding.kleur, tikbaar: false, hand: null, licht: [] });
   if (!eersteVraag) speelLesgeluid("verschijn");
   await l.wacht(150);
   let eerder: Fout | null = null;
@@ -432,7 +478,8 @@ async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<U
   for (let poging = 1 as 1 | 2; poging <= 2; poging++) {
     zetTestAntwoord(goed);
     haak(l, { soort: "kies", opties, goed, poging, vraag: v.id, fout: v.keuzes.filter((k) => k !== v.n).map(String) });
-    const x = await vraagMetKnoppen(l, opties, zinnen);
+    /* De vraag of de hint noemt iets ("Tel alleen de raketjes", "de bovenste rij"): dat licht op zolang Bliepo praat (15.61). */
+    const x = await vraagMetKnoppen(l, opties, zinnen, lichtVan(v, zinnen.join(" "), poging === 2 ? eersteX : undefined));
     haak(l, null);
     await l.wacht(DENK_MS);
     if (x === goed) {
@@ -466,7 +513,7 @@ async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<U
     if (poging === 1) {
       /* 1e fout (draaiboek Tellen §3 A.2): de vraag verdwijnt; de eerste zin (vanzelf door), dan komen de knoppen terug
          met de hint (een vraag: geen pijl). */
-      await zegDoor(l, fz[0]);
+      await zegMetLicht(l, v, [fz[0]], x);
       /* Na de hint komt de vraag terug in andere woorden (15.37, F16), tenzij de hint zelf al een vraag of "Tik …" is. */
       zinnen = [...fz.slice(1), opnieuw4(variant, v, fz[0], fz.slice(1).join(" "))].filter(Boolean);
       eerder = f;
@@ -474,7 +521,7 @@ async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<U
       eersteZin = fz[0];
     } else {
       /* 2e fout (draaiboek Tellen §3 A.3, 15.11): uitleg, samen tellen, door. */
-      await zegDoor(l, ...fz);
+      await zegMetLicht(l, v, fz, x);
       await zegDoor(l, variant("samenHelp", RM4.samenHelp));
       await samenTellen(l, v);
       return noteer(l, v.id, "samen");

@@ -383,7 +383,8 @@ async function samenTellen(l: Lesgids, v: Rmvraag) {
       sinds = Date.now();
       geteld++;
       nummers[t.index] = geteld;
-      zet(l, { nummers: [...nummers], hand: null, ...(geteld === v.n ? { tikbaar: false } : {}) });
+      /* 15.61/15.68 (Sara, 30 nov 2026): wat het kind net aantikte, krijgt een felle rand (opt-in `licht` van het vlak). */
+      zet(l, { nummers: [...nummers], hand: null, licht: [t.index], ...(geteld === v.n ? { tikbaar: false } : {}) });
       speelLesgeluid("tik");
       log(l, "tel-tik", { i: t.index, n: geteld });
       if (geteld < v.n) {
@@ -395,7 +396,7 @@ async function samenTellen(l: Lesgids, v: Rmvraag) {
     }
   } finally {
     clearTimeout(klok);
-    zet(l, { tikbaar: false, hand: null });
+    zet(l, { tikbaar: false, hand: null, licht: [] });
     haak(l, null);
     zetTestAntwoord(null);
   }

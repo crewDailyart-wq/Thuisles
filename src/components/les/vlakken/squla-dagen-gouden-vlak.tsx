@@ -17,8 +17,10 @@
  *     plek ligt (slepen).
  *   - `vandaag`: de gele pijl met het bordje "vandaag" boven die wagon (FOUTEN-VOORBEELDEN F3).
  *   - `weekend`: de gele haak onder zaterdag en zondag.
- *   - `licht`: het RODE RONDJE om wat Bliepo noemt (7.8): "w3" = de wagon van donderdag, "k3" = de kaart van donderdag.
- *     Wagons naast elkaar krijgen samen 1 rondje (zoals de oude les).
+ *   - `licht`: wat Bliepo noemt (BOUWREGELS 15.73, keuze B van Sara, 30 november 2026): "w3" = de wagon van donderdag,
+ *     "k3" = de kaart van donderdag. De gewone gloed van de andere wagons blijft aan; de genoemde wagon wordt even groter
+ *     en krijgt een dikke witte rand (1 keer gebakken, HARDE REGEL 7). Geen rondje meer. Zodat hij nergens overheen valt
+ *     (15.70), schuiven de wagons ernaast een klein stukje opzij.
  *   - `kies`: wat het kind nu kan aantikken. Een tik op een wagon of kaart zet er een VINKJE op (6.5; nog een tik haalt het
  *     weg) en meldt `{ soort: "dagKies", dag }`. Bij `soort: "sleep"` sleept het kind een kaart naar de lege plek (tikken
  *     werkt ook) en meldt `{ soort: "gelegd", dag }`; een tik op de kaart in de lege plek meldt `{ soort: "terug", dag }`.
@@ -67,6 +69,13 @@ const KK = W / 108;
 /** De wagon zelf (zonder gloed) is 324 × 163 in het plaatje, met 80 rondom voor de gloed. */
 const BEELD_H = (W * 163) / 324;
 const GLOED = 80 / 324;
+
+/** Oplichten (15.73): de genoemde wagon wordt zoveel groter, de witte rand is zo dik (in punten van het plaatje van
+ *  324 breed, dus ± 5 punten op het scherm) en de wagons ernaast schuiven zoveel opzij. */
+const GROTER = 1.12;
+const WIT_DIK = 15;
+const WIT_PAD = 40;
+const OPZIJ = 9;
 
 const breedte = (n: number) => LOC + n * (W + TUS);
 const x0 = (n: number) => Math.round(MIDDEN - breedte(n) / 2);
@@ -119,7 +128,6 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     /** Het korte spoor onder de losse wagons (keuring 20 november 2026, 15.34: een wagon staat op rails, niet in de lucht). */
     zijspoor: Img | null = null;
     weekend = false;
-    rondjes: Img[] = [];
     licht: string[] = [];
 
     constructor() {
@@ -133,7 +141,8 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     preload() {
       for (const d of DAGEN) this.load.image(`dg-${d.naam}`, `/squla/trein-glow/${d.naam}.png`);
       this.load.image("dg-loc", "/squla/trein-glow/locomotief.png");
-      this.load.image("dg-rondje", "/rondje/rondje-rood-2.png");
+      /* De wagons zonder gloed: daaruit wordt de witte rand gebakken als Bliepo een wagon noemt (15.73). */
+      for (const d of DAGEN) this.load.image(`dg-vorm-${d.naam}`, `/squla/trein/${d.naam}.png`);
     }
 
     maak() {
@@ -252,25 +261,38 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     maakWagon(dag: number, koppeling: boolean): Box {
       const d = DAGEN[dag];
       const doos = this.add.container(0, 0);
-      if (koppeling) doos.add(this.plaats("dg-kop", -W / 2 - TUS / 2, -18 * KK));
+      /* Alles zit in een binnendoos: die wordt groter (en schuift opzij) als Bliepo de wagon noemt (15.73), zonder dat
+         de buitenste doos (verschijnen, slepen, de kaartmaat) wordt geraakt. */
+      const binnen = this.add.container(0, 0);
+      if (koppeling) binnen.add(this.plaats("dg-kop", -W / 2 - TUS / 2, -18 * KK));
       const beeld = this.add.image(0, -2 - BEELD_H / 2, `dg-${d.naam}`).setDisplaySize(W * (1 + 2 * GLOED), BEELD_H + 2 * W * GLOED);
-      doos.add(beeld);
+      binnen.add(beeld);
       /* Het bordje met de naam, op de zijkant (iets groter dan in de oude les als verhouding, zodat het te lezen is). */
-      doos.add(this.plaats(this.bordje(d.naam, d.hex, dag === 3 ? 15.5 : 16.5), 0, -2 - BEELD_H * 0.62));
+      binnen.add(this.plaats(this.bordje(d.naam, d.hex, dag === 3 ? 15.5 : 16.5), 0, -2 - BEELD_H * 0.62));
+      doos.add(binnen);
+      doos.setData("binnen", binnen);
+      doos.setData("beeld", beeld);
+      doos.setData("dag", dag);
       return doos;
     }
 
     maakLeeg(): Box {
       const doos = this.add.container(0, 0);
-      doos.add(this.plaats("dg-leeg", 0, -4 - 26));
+      const binnen = this.add.container(0, 0);
+      binnen.add(this.plaats("dg-leeg", 0, -4 - 26));
+      doos.add(binnen);
+      doos.setData("binnen", binnen);
       doos.setData("leeg", true);
       return doos;
     }
 
     maakLoc(): Box {
       const doos = this.add.container(0, 0);
+      const binnen = this.add.container(0, 0);
       const bh = (LOC * 207) / 324;
-      doos.add(this.add.image(0, -2 - bh / 2, "dg-loc").setDisplaySize(LOC * (1 + 2 * GLOED), bh + 2 * LOC * GLOED));
+      binnen.add(this.add.image(0, -2 - bh / 2, "dg-loc").setDisplaySize(LOC * (1 + 2 * GLOED), bh + 2 * LOC * GLOED));
+      doos.add(binnen);
+      doos.setData("binnen", binnen);
       return doos;
     }
 
@@ -394,7 +416,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       const i = this.rij.indexOf(null);
       const doos = i < 0 ? null : this.dozen[i];
       if (!doos || !doos.getData("leeg")) return;
-      (doos.list[0] as Img).setTexture(aan ? "dg-leeg-aan" : "dg-leeg");
+      ((doos.getData("binnen") as Box).list[0] as Img).setTexture(aan ? "dg-leeg-aan" : "dg-leeg");
     }
 
     /** Slepen: de kaart volgt de vinger (punten van het vlak, onderkant midden). Geeft terug of hij boven de lege plek hangt. */
@@ -440,37 +462,76 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       return { x: k.thuis.x, y: KBODEM - 32, b: WK, h: 60 };
     }
 
+    /**
+     * De wagon zonder gloed met een dikke witte rand en een zachte witte gloed erbuiten, 1 keer gebakken per dag
+     * (HARDE REGEL 7). Zelfde midden en zelfde maat van de wagon als het gloeiende plaatje.
+     */
+    texWit(dag: number) {
+      const naam = DAGEN[dag].naam;
+      const sl = `dg-wit-${naam}`;
+      if (this.textures.exists(sl)) return sl;
+      const bron = this.textures.get(`dg-vorm-${naam}`).getSourceImage() as HTMLImageElement;
+      const w = bron.width;
+      const h = bron.height;
+      const doek = document.createElement("canvas");
+      doek.width = w + 2 * WIT_PAD;
+      doek.height = h + 2 * WIT_PAD;
+      const c = doek.getContext("2d")!;
+      const vorm = document.createElement("canvas");
+      vorm.width = w;
+      vorm.height = h;
+      const v = vorm.getContext("2d")!;
+      v.drawImage(bron, 0, 0);
+      v.globalCompositeOperation = "source-in";
+      v.fillStyle = "#ffffff";
+      v.fillRect(0, 0, w, h);
+      c.shadowColor = "rgba(255,255,255,0.9)";
+      c.shadowBlur = 22;
+      for (let i = 0; i < 20; i++) c.drawImage(vorm, WIT_PAD + Math.cos((i / 20) * 2 * Math.PI) * WIT_DIK, WIT_PAD + Math.sin((i / 20) * 2 * Math.PI) * WIT_DIK);
+      c.shadowBlur = 0;
+      c.drawImage(bron, WIT_PAD, WIT_PAD);
+      this.textures.addCanvas(sl, doek);
+      return sl;
+    }
+
+    /** Een wagon (of kaart) genoemd of niet: groter met de witte rand, of gewoon met de eigen gloed. `dx`: een stukje opzij. */
+    zetGenoemd(doos: Box, aan: boolean, dx: number) {
+      const binnen = doos.getData("binnen") as Box | undefined;
+      if (!binnen) return;
+      const beeld = doos.getData("beeld") as Img | undefined;
+      const dag = doos.getData("dag") as number | undefined;
+      if (beeld && dag !== undefined) {
+        if (aan) beeld.setTexture(this.texWit(dag)).setDisplaySize(W * (1 + (2 * WIT_PAD) / 324), BEELD_H * (1 + (2 * WIT_PAD) / 163));
+        else beeld.setTexture(`dg-${DAGEN[dag].naam}`).setDisplaySize(W * (1 + 2 * GLOED), BEELD_H + 2 * W * GLOED);
+      }
+      const schaal = aan ? GROTER : 1;
+      if (Math.abs(binnen.scale - schaal) < 0.001 && Math.abs(binnen.x - dx) < 0.5) return;
+      this.tweens.killTweensOf(binnen);
+      this.tweens.add({ targets: binnen, scale: schaal, x: dx, duration: this.rustig ? 1 : 200, ease: "Back.easeOut" });
+    }
+
     zetLicht(ids: string[]) {
       this.licht = [...ids];
-      /* Wagons naast elkaar in de trein: samen 1 rondje (zoals de oude les). */
-      const plekken = ids.filter((x) => x[0] === "w").map((x) => this.rij.indexOf(Number(x.slice(1)))).filter((i) => i >= 0).sort((a, b) => a - b);
-      const vakken: { x: number; y: number; b: number; h: number }[] = [];
-      let start = 0;
-      for (let k = 0; k < plekken.length; k++) {
-        if (k + 1 < plekken.length && plekken[k + 1] === plekken[k] + 1) continue;
-        const a = plekken[start];
-        const b = plekken[k];
-        const bb = (b - a) * (W + TUS) + W;
-        vakken.push({ x: plekX(this.rij.length, a) + bb / 2, y: RAIL_Y - 29 * KK, b: bb, h: 56 * KK });
-        start = k + 1;
-      }
-      for (const id of ids.filter((x) => x[0] !== "w")) {
-        const p = this.plekVan(id);
-        if (p) vakken.push(p);
-      }
-      while (this.rondjes.length < vakken.length) this.rondjes.push(this.add.image(0, 0, "dg-rondje").setDepth(7).setVisible(false));
-      this.rondjes.forEach((r, i) => {
-        const v = vakken[i];
-        if (!v) {
-          r.setVisible(false);
-          return;
-        }
-        r.setPosition(v.x, v.y)
-          .setDisplaySize(v.b * 1.12 + 36, v.h * 1.4 + 50)
-          .setRotation((((i * 7) % 5) - 2) * 0.017)
-          .setAlpha(1)
-          .setVisible(true);
+      /* 15.73 (keuze B): de genoemde wagons in de trein worden groter met een witte rand; de wagons ernaast schuiven een
+         stukje opzij, zodat de grotere wagon nergens overheen valt (15.70). */
+      const aanW = new Set(ids.filter((x) => x[0] === "w").map((x) => Number(x.slice(1))));
+      const plekken = this.rij.map((d, i) => (d !== null && aanW.has(d) ? i : -1)).filter((i) => i >= 0);
+      /* Staat de locomotief al bijna tegen de linkerkant, dan schuift alles samen iets naar rechts (niets uit beeld). */
+      const rest = Math.max(0, 4 - (x0(this.rij.length) - OPZIJ * plekken.length));
+      this.dozen.forEach((doos, i) => {
+        const dx = rest + OPZIJ * (plekken.filter((j) => j < i).length - plekken.filter((j) => j > i).length);
+        this.zetGenoemd(doos, plekken.includes(i), dx);
       });
+      if (this.loc) this.zetGenoemd(this.loc, false, rest - OPZIJ * plekken.length);
+      const pijl = this.pijl;
+      if (pijl && this.vandaag !== null) {
+        const i = this.rij.indexOf(this.vandaag);
+        const dx = rest + OPZIJ * (plekken.filter((j) => j < i).length - plekken.filter((j) => j > i).length);
+        pijl.setX(plekX(this.rij.length, i) + W / 2 + dx);
+      }
+      /* De kaarten (losse wagons onder de trein): ruim uit elkaar, dus alleen groter met de witte rand. */
+      const aanK = new Set(ids.filter((x) => x[0] === "k").map((x) => Number(x.slice(1))));
+      for (const k of this.kaarten) this.zetGenoemd(k.doos, aanK.has(k.dag), 0);
     }
 
     golfBij(id: string) {
@@ -478,7 +539,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       if (p) this.golf(p.x, p.y);
     }
 
-    /** Voor `npm run vloeiend`: steeds opnieuw de trein tevoorschijn toveren, het rondje laten lopen en een lichtgolf. */
+    /** Voor `npm run vloeiend`: steeds opnieuw de trein tevoorschijn toveren, het oplichten laten lopen en een lichtgolf. */
     demo(ms: number) {
       const eind = performance.now() + ms;
       let k = 0;
@@ -486,7 +547,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
         if (performance.now() > eind) return;
         this.zetTrein([0, 1, 2, 3, 4, 5, 6], `demo-${k++}`);
         this.zetKaarten([4, 2, 0], `demo-${k}`, null);
-        [0, 1, 2, 3].forEach((i) => this.time.delayedCall(300 + i * 160, () => this.zetLicht([`w${i}`])));
+        [0, 1, 2, 3].forEach((i) => this.time.delayedCall(300 + i * 160, () => this.zetLicht([`w${i}`, `k${[4, 2, 0][i % 3]}`])));
         this.time.delayedCall(300 + 4 * 160, () => {
           this.zetLicht([]);
           this.golfBij("w3");
@@ -612,7 +673,7 @@ export function DagenGoudenVlak({ beeld, wagons, kaarten = [], inGat = null, lic
           meld({ soort: "dagKies", dag });
         }}
       >
-        {vinkje && <Vinkje />}
+        {vinkje && <Vinkje boven={soort === "wagon"} />}
       </button>
     );
   };
@@ -657,9 +718,10 @@ export function DagenGoudenVlak({ beeld, wagons, kaarten = [], inGat = null, lic
   );
 }
 
-function Vinkje() {
+/** `boven` (Sara, 29 nov 2026): bij een wagon staat het vinkje midden erboven; in de hoek lag het over de volgende wagon. */
+function Vinkje({ boven = false }: { boven?: boolean }) {
   return (
-    <span className={s.vinkje} aria-hidden data-vinkje="">
+    <span className={`${s.vinkje} ${boven ? s.vinkjeBoven : ""}`} aria-hidden data-vinkje="">
       <svg viewBox="0 0 24 24">
         <path d="M5 12.5l4.5 4.5L19 7.5" />
       </svg>

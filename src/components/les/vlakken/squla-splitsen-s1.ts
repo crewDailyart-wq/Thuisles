@@ -71,6 +71,11 @@ export type S1Spec = {
   voorbak?: number[];
   /** Zoveel stappen van `route` doet het vlak zelf (uitleg en hulp); de rest ligt in het hoopje. */
   auto?: number;
+  /**
+   * Samen doen na een fout (29 november 2026, Sara): in de vakken van `dicht` kan niets meer bij, en de eerste `vast`
+   * stappen van `route` (wat Bliepo legde) kunnen niet opgepakt worden. Zo kan het kind het niet verkeerd afmaken.
+   */
+  hulp?: { dicht: number[]; vast: number } | null;
 };
 
 /** Wat het vlak meldt na elke verandering. */
@@ -109,6 +114,8 @@ export function maakS1(sc: Holo, dep: Dep) {
     licht: Gfx[];
     groen: Gfx[];
     leeg: (Txt | null)[];
+    /** Sterk oplichten van een LEEG vak (30 nov 2026, 15.61): een felle gele rand om het vak zelf (alleen via `randOp`). */
+    rand: Gfx[];
   };
 
   let st: S1Staat | null = null;
@@ -397,6 +404,7 @@ export function maakS1(sc: Holo, dep: Dep) {
     const licht: Gfx[] = [];
     const groen: Gfx[] = [];
     const leeg: (Txt | null)[] = [];
+    const rand: Gfx[] = [];
     spec.zones.forEach((z) => {
       const hex = hexVan(z.kl);
       const kleur = hex ? parseInt(hex.slice(1), 16) : 0xcfe3ff;
@@ -431,6 +439,13 @@ export function maakS1(sc: Holo, dep: Dep) {
       gr.fillRoundedRect(z.x - z.b / 2, z.y - z.h / 2, z.b, z.h, 24);
       laagVak.add(gr);
       groen.push(gr);
+      const rd = sc.add.graphics().setAlpha(0);
+      rd.lineStyle(14, 0xffd400, 0.35);
+      rd.strokeRoundedRect(z.x - z.b / 2 - 2, z.y - z.h / 2 - 2, z.b + 4, z.h + 4, 26);
+      rd.lineStyle(6, 0xfff23a, 1);
+      rd.strokeRoundedRect(z.x - z.b / 2 - 2, z.y - z.h / 2 - 2, z.b + 4, z.h + 4, 26);
+      laagVak.add(rd);
+      rand.push(rd);
       if (z.leeg) {
         const t = sc.add
           .text(z.x, z.y, z.leeg, { fontFamily: '"Work Sans", system-ui, sans-serif', fontSize: `${Math.round(Math.min(z.h * 0.55, 70))}px`, fontStyle: "800", color: hex ?? "#ffffff" })
@@ -472,7 +487,7 @@ export function maakS1(sc: Holo, dep: Dep) {
       laagDeco.add(deco);
     }
     const kistDeel = spec.kist ? bouwKist(spec, dingen, laagDing) : null;
-    const staat: S1Staat = { sleutel, spec, dingen, inhoud: spec.zones.map(() => []), deco, kist: kistDeel?.kist ?? null, land: kistDeel?.land ?? null, box, laagDing, laagSleep, licht, groen, leeg };
+    const staat: S1Staat = { sleutel, spec, dingen, inhoud: spec.zones.map(() => []), deco, kist: kistDeel?.kist ?? null, land: kistDeel?.land ?? null, box, laagDing, laagSleep, licht, groen, leeg, rand };
     st = staat;
 
     /* Zacht wiebelen van wat in het hoopje ligt, en af en toe een glinstering (één keer per beeld bijgewerkt, geen filters). */
@@ -632,12 +647,16 @@ export function maakS1(sc: Holo, dep: Dep) {
     return best;
   }
 
+  /** Ligt dit ding vast (door Bliepo gelegd)? En is dit vak dicht? Zie `hulp` in S1Spec. */
+  const ligtVast = (i: number) => !!st?.spec.hulp && st.spec.route.slice(0, st.spec.hulp.vast).some(([d]) => d === i);
+  const isDicht = (j: number) => !!st?.spec.hulp?.dicht.includes(j);
+
   function neer(p: Ptr) {
     if (!st || !actief || st.spec.vast) return;
     const w = waar(p);
     const i = raak(w.x, w.y);
     if (i < 0) return;
-    if (st.dingen[i].vlucht) return;
+    if (st.dingen[i].vlucht || ligtVast(i)) return;
     const im = st.dingen[i].im;
     druk = { i, x0: w.x, y0: w.y, dx: im.x - w.x, dy: im.y - w.y, sleept: false };
   }
@@ -677,7 +696,8 @@ export function maakS1(sc: Holo, dep: Dep) {
     }
     if (d.sleept) {
       s.dingen[d.i].im.setPosition(w.x + d.dx, w.y + d.dy);
-      lichtOp(vakBij(w.x + d.dx, w.y + d.dy));
+      const boven = vakBij(w.x + d.dx, w.y + d.dy);
+      lichtOp(isDicht(boven) ? -1 : boven);
       if (schaduw) {
         const im = s.dingen[d.i].im;
         schaduw.clear().fillStyle(0x020a24, 0.28).fillEllipse(im.x + 5, im.y + im.displayHeight * 0.5 + 6, im.displayWidth * 0.8, im.displayHeight * 0.22);
@@ -701,8 +721,10 @@ export function maakS1(sc: Holo, dep: Dep) {
       /* Tikken werkt ook: in het hoopje = naar het vak met de minste, in een vak = terug. */
       if (!actief) return;
       if (q.zone === -1) {
-        let j = 0;
+        let j = s.inhoud.findIndex((_, x) => !isDicht(x));
+        if (j < 0) return;
         s.inhoud.forEach((l, x) => {
+          if (isDicht(x)) return;
           const vol = s.spec.zones[x].max !== undefined && l.length >= s.spec.zones[x].max!;
           const volJ = s.spec.zones[j].max !== undefined && s.inhoud[j].length >= s.spec.zones[j].max!;
           if ((volJ && !vol) || (!vol && l.length < s.inhoud[j].length)) j = x;
@@ -720,7 +742,9 @@ export function maakS1(sc: Holo, dep: Dep) {
     }
     /* Loslaten: bij een vak = erin; anders terug naar het hoopje. */
     const w = waar(p);
-    const j = vakBij(w.x + d.dx, w.y + d.dy);
+    const bij = vakBij(w.x + d.dx, w.y + d.dy);
+    /* Een dicht vak: het ding glijdt terug naar het hoopje. */
+    const j = isDicht(bij) ? -1 : bij;
     plaats(d.i, j);
     speelLesgeluid(j >= 0 ? "s1Leg" : "s1Terug", Math.max(0, totaal() - 1));
     neerIdx = j >= 0 ? d.i : -1;
@@ -790,6 +814,8 @@ export function maakS1(sc: Holo, dep: Dep) {
         weg();
         bouw(spec, sleutel);
       }
+      /* Dezelfde opdracht, maar nu samen doen: alleen het slot aanpassen, niets opnieuw opbouwen. */
+      if (st) st.spec = { ...st.spec, hulp: spec.hulp ?? null };
       if (st && spec.auto !== undefined && spec.auto !== laatsteAuto) auto(spec.auto);
     },
     neer,
@@ -833,6 +859,21 @@ export function maakS1(sc: Holo, dep: Dep) {
       return true;
     },
     /** Het rondje (BOUWREGELS 7.8): waar ligt ding `i` in het hoopje? In de coordinaten van de pagina; null als het er niet (meer) ligt. */
+    /** De vakjes (punten van het vlak) om elk ding dat nu in vak `j` ligt, voor het sterke oplichten. */
+    /** Sterk oplichten: de dingen in de genoemde vakken krijgen een felle rand; de andere weer hun gewone plaatje. */
+    randOp(vakken: number[], metRand: (basis: string) => string) {
+      st?.dingen.forEach((d) => {
+        const basis = (d.im.getData("basis") as string | undefined) ?? d.im.texture.key;
+        d.im.setData("basis", basis);
+        const doel = vakken.includes(d.zone) ? metRand(basis) : basis;
+        if (d.im.texture.key !== doel) d.im.setTexture(doel);
+      });
+      /* Een genoemd vak waar (nog) niets in ligt: dan krijgt het vak zelf de felle rand (anders zie je niets oplichten). */
+      st?.rand?.forEach((g, j) => {
+        const aan = vakken.includes(j) && !(st?.inhoud[j]?.length ?? 0);
+        if (g.alpha !== (aan ? 1 : 0)) g.setAlpha(aan ? 1 : 0);
+      });
+    },
     rondjeVak(i: number) {
       const d = st?.dingen[i];
       if (!st || !d || d.zone >= 0) return null;

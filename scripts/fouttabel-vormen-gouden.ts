@@ -192,7 +192,7 @@ function waarZin(c: C, z: string): string | null {
     return n.meer(L) === m[2] && max === k && (m[3] !== "er een nieuwe kleur" || v.wat === "kraal") ? null : "klopt niet";
   }
   if ((m = z.match(/^Aan het eind ligt nog maar (\d+) (.+)\.$/))) return lees(v, m[2]) === L && reeks === Number(m[1]) ? null : "klopt niet met het eind";
-  if ((m = z.match(/^Aan het eind ligt (.+) nog alleen\.$/))) return lees(v, m[1]) === L && reeks === 1 ? null : "klopt niet met het eind";
+  if ((m = z.match(/^Aan het eind ligt (.+) alleen\.$/))) return lees(v, m[1]) === L && reeks === 1 ? null : "klopt niet met het eind";
   return `onbekende zin (niet na te lopen): "${z}"`;
 }
 function waarKetting(c: C, z: string): string | null {
@@ -238,14 +238,14 @@ function waarHint(c: C, h: string): string | null {
     const g = c.gelegd!;
     const i = g.findIndex((k, p) => k !== v.doel[p]);
     const ervoor = i === 0 ? v.rij.at(-1)! : v.doel[i - 1];
-    if ((m = h.match(/^Zoek eerder in de ketting een (\w+) kraal\. Kijk wat daarna komt\.$/))) return KLEURVAN[m[1]] === ervoor && v.rij.includes(ervoor) && naVan(v.eenheid, ervoor).size === 1 ? null : "klopt niet";
-    if (/^Kijk naar de laatste kraal\. Zoek die kleur eerder en kijk wat daarna komt\.$/.test(h)) return i === 0 && v.rij.slice(0, -1).includes(ervoor) && naVan(v.eenheid, ervoor).size === 1 ? null : "klopt niet";
+    if ((m = h.match(/^Zoek in de ketting nog een (\w+) kraal\. Kijk wat daarna komt\.$/))) return KLEURVAN[m[1]] === ervoor && v.rij.includes(ervoor) && naVan(v.eenheid, ervoor).size === 1 ? null : "klopt niet";
+    if (/^Kijk naar de laatste kraal\. Zoek die kleur nog een keer en kijk wat daarna komt\.$/.test(h)) return i === 0 && v.rij.slice(0, -1).includes(ervoor) && naVan(v.eenheid, ervoor).size === 1 ? null : "klopt niet";
     return `onbekende hint: "${h}"`;
   }
   const kv = v as Keuzevraag;
   const gat = kv.vorm === "gat";
   const plekW = kv.wat === "ding" ? "de pijl" : "de lege plek";
-  if ((m = h.match(/^Zoek eerder in de (ketting|rij) (.+)\. Kijk wat (daarna|ervoor) komt\.$/))) {
+  if ((m = h.match(/^Zoek in de (ketting|rij) nog (.+)\. Kijk wat (daarna|ervoor) komt\.$/))) {
     const a = lees(kv, m[2]);
     if (m[1] !== woord || !a) return "klopt niet";
     if (gat) {
@@ -258,14 +258,14 @@ function waarHint(c: C, h: string): string | null {
     const voor = voorPlek(kv);
     return m[3] === "daarna" && a === voor.at(-1) && voor.slice(0, -1).includes(a) && naVan(kv.eenheid, a).size === 1 ? null : "klopt niet";
   }
-  if ((m = h.match(/^Kijk (links|rechts) van (de lege plek|de pijl)\. Zoek (die kraal|dat) eerder en kijk wat (daarna|ervoor) komt\.$/))) {
+  if ((m = h.match(/^Kijk (links|rechts) van (de lege plek|de pijl)\. Zoek (die kraal|dat) nog een keer en kijk wat (daarna|ervoor) komt\.$/))) {
     if (!gat || m[2] !== plekW || (m[3] === "die kraal") !== (kv.wat === "kraal") || (m[1] === "links") !== (m[4] === "daarna")) return "klopt niet";
     const a = m[1] === "links" ? kv.rij[kv.plek - 1] : kv.rij[kv.plek + 1];
     if (!a) return "daar ligt niets";
     const eerder = m[1] === "links" ? kv.rij.slice(0, kv.plek - 1).includes(a) : kv.rij.slice(1, kv.plek).some((e, i) => e === a && kv.rij[i] !== null);
     return eerder && (m[1] === "links" ? naVan(kv.eenheid, a) : voorVan(kv.eenheid, a)).size === 1 ? null : "klopt niet";
   }
-  if ((m = h.match(/^Kijk naar de laatste (kraal|vorm|ding)\. Zoek (die kleur|die vorm|dat) eerder en kijk wat daarna komt\.$/))) {
+  if ((m = h.match(/^Kijk naar de laatste (kraal|vorm|ding)\. Zoek (die kleur|die vorm|dat) nog een keer en kijk wat daarna komt\.$/))) {
     const voor = voorPlek(kv);
     const a = voor.at(-1)!;
     const ok = !gat && m[1] === (kv.wat === "kraal" ? "kraal" : kv.wat) && m[2] === (kv.wat === "kraal" ? "die kleur" : kv.wat === "vorm" ? "die vorm" : "dat");

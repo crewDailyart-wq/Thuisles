@@ -60,6 +60,12 @@ export type MMProps = {
   actief?: boolean;
   /** `samen`: Bliepo noemt het totaal tot nu toe; alle getelde voorwerpen krijgen dan 1 fel rondje. Anders: het voorwerp dat hij nu telt is fel en het vorige totaal blijft zacht. */
   tel?: { vak: number; geteld: number; samen?: boolean; stil?: boolean } | null;
+  /**
+   * Opt-in, alleen de gouden les (BOUWREGELS 15.61, Sara 30 november 2026): bij het tellen geen rood rondje en geen
+   * vage (zachtere) voorwerpen meer; wat geteld is krijgt alleen een felle gele RAND om elk voorwerp zelf (1 keer
+   * gebakken, HARDE REGEL 7). De oude les zet dit niet aan.
+   */
+  randLicht?: boolean;
   bordjes?: (number | null)[] | null;
   goed?: { vak: number; keer: number } | null;
   fout?: { vak: number; keer: number } | null;
@@ -257,7 +263,7 @@ type Melder = (g: Vlakgebeurtenis) => void;
 interface MMScene {
   verbind(m: Melder): void;
   zetOpgave(o: MMOpgave | null): void;
-  zetTel(t: { vak: number; geteld: number; samen?: boolean; stil?: boolean } | null): void;
+  zetTel(t: { vak: number; geteld: number; samen?: boolean; stil?: boolean; rand?: boolean } | null): void;
   zetActief(aan: boolean): void;
   goed(vak: number): void;
   fout(vak: number): void;
@@ -368,6 +374,43 @@ function maakScene(Phaser: PhaserModule, rustig: boolean, vooraf: MMOpgave[]) {
       const sl = `mm-vw-${soort}`;
       this.canvasPlaatje(sl, MM_MAAT, MM_MAAT, (c) => mmTeken(c, soort));
       return sl;
+    }
+
+    /** Opt-in `randLicht` (15.61): staat het tellen met een rand aan. */
+    randAan = false;
+
+    /**
+     * Sterk oplichten (15.61, opt-in `randLicht`; zoals texRand in squla-splitsen-vlak.tsx): hetzelfde plaatje met een felle
+     * gele rand en een gloed erbuiten, 1 keer gebakken (HARDE REGEL 7). Zelfde midden; de rand valt buiten het plaatje.
+     */
+    texRand(basis: string) {
+      const naam = `${basis}-rand`;
+      if (this.textures.exists(naam)) return naam;
+      const bron = this.textures.get(basis).getSourceImage() as HTMLCanvasElement;
+      const w = bron.width;
+      const h = bron.height;
+      const m = Math.min(w, h);
+      const dik = Math.max(3, m * 0.045);
+      const pad = Math.ceil(m * 0.22);
+      const doek = document.createElement("canvas");
+      doek.width = w + 2 * pad;
+      doek.height = h + 2 * pad;
+      const c = doek.getContext("2d")!;
+      const vorm = document.createElement("canvas");
+      vorm.width = w;
+      vorm.height = h;
+      const v = vorm.getContext("2d")!;
+      v.drawImage(bron, 0, 0);
+      v.globalCompositeOperation = "source-in";
+      v.fillStyle = "#fff23a";
+      v.fillRect(0, 0, w, h);
+      c.shadowColor = "#ffd400";
+      c.shadowBlur = m * 0.14;
+      for (let i = 0; i < 16; i++) c.drawImage(vorm, pad + Math.cos((i / 16) * 2 * Math.PI) * dik, pad + Math.sin((i / 16) * 2 * Math.PI) * dik);
+      c.shadowBlur = 0;
+      c.drawImage(bron, pad, pad);
+      this.textures.addCanvas(naam, doek);
+      return naam;
     }
 
     /** Hetzelfde plaatje mét gebakken gloed: alleen even, op het moment dat het geteld wordt. */
@@ -528,7 +571,28 @@ function maakScene(Phaser: PhaserModule, rustig: boolean, vooraf: MMOpgave[]) {
       speelLesgeluid("verschijn");
     }
 
-    zetTel(t: { vak: number; geteld: number; samen?: boolean; stil?: boolean } | null) {
+    zetTel(t: { vak: number; geteld: number; samen?: boolean; stil?: boolean; rand?: boolean } | null) {
+      if (t?.rand || this.randAan) {
+        /* Gouden les (15.61): niets vaag, geen rondje; wat geteld is krijgt een felle rand om elk voorwerp. */
+        this.randAan = !!t?.rand;
+        this.stukken.forEach((st, i) => {
+          st.items.forEach((img, k) => {
+            img.setAlpha(1);
+            const aan = !!t?.rand && t.vak === i && k < t.geteld;
+            const soort = img.getData("soort") as MMSoort | undefined;
+            if (soort && img.active && !!img.getData("rand") !== aan) {
+              img.setData("rand", aan);
+              img.setTexture(aan ? this.texRand(this.voorwerp(soort)) : this.voorwerp(soort));
+            }
+            if (t && t.vak === i && k === t.geteld - 1 && !this.rustig) {
+              const sx = img.scaleX;
+              this.tweens.add({ targets: img, scaleX: sx * 1.18, scaleY: sx * 1.18, duration: 110, yoyo: true, onComplete: () => img.setScale(sx) });
+            }
+          });
+          this.rondjes.get(st.box)?.zet(new Map());
+        });
+        return;
+      }
       this.stukken.forEach((st, i) => {
         st.items.forEach((img, k) => {
           const aan = !t || t.vak !== i || k < t.geteld;
@@ -970,6 +1034,7 @@ export function SqulaMeerMinder({
   opgave,
   actief = false,
   tel = null,
+  randLicht = false,
   bordjes = null,
   goed = null,
   fout = null,
@@ -1010,8 +1075,8 @@ export function SqulaMeerMinder({
   const telSamen = !!tel?.samen;
   const telStil = !!tel?.stil;
   useEffect(() => {
-    scene?.zetTel(telVak < 0 ? null : { vak: telVak, geteld: telGeteld, samen: telSamen, stil: telStil });
-  }, [scene, telVak, telGeteld, telSamen, telStil, sleutel]);
+    scene?.zetTel(telVak < 0 ? null : { vak: telVak, geteld: telGeteld, samen: telSamen, stil: telStil, rand: randLicht });
+  }, [scene, telVak, telGeteld, telSamen, telStil, sleutel, randLicht]);
 
   useEffect(() => {
     scene?.zetActief(actief);

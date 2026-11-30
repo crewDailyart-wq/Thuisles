@@ -46,7 +46,7 @@ export type Hand = { plek: Punt; sleutel: string };
  * in `kleur`, en de plusknop (`plus`: "aan" = tikbaar, "dof" = er mag nu niet op getikt worden). De teller is `teller`.
  */
 export type Erbij = { n: number; kleur: string; plus: "aan" | "dof" };
-/** Het rode rondje (alleen als Bliepo het noemt): om de teller of om de plusknop. */
+/** Wat Bliepo noemt (alleen dan): de teller of de plusknop krijgt een felle gele rand (15.61; was een rood rondje). */
 export type Ring = "teller" | "plus" | null;
 
 export type GoudenMinProps = MinVlakProps & {
@@ -100,27 +100,30 @@ export function GoudenMinVlak({ kaleSom = null, machineRondje = false, weg = nul
         <div className={`${s.som} ${s[kaleSom.plek]}`} aria-hidden data-kalesom={`${kaleSom.a}-${kaleSom.b}`}>
           <span style={{ color: kaleSom.kleuren[0] }}>{kaleSom.a}</span>
           <span>−</span>
-          <span className={kaleSom.rondjeB ? s.rondjeOm : undefined} style={{ color: kaleSom.kleuren[1] }} data-rondje={kaleSom.rondjeB ? "" : undefined}>
+          {/* 15.61 (Sara, 30 nov 2026): geen rondje meer, alleen een felle gele rand om het getal zelf (eigen kleur blijft). */}
+          <span className={kaleSom.rondjeB ? s.sterk : undefined} style={{ color: kaleSom.kleuren[1] }} data-rondje={kaleSom.rondjeB ? "" : undefined}>
             {kaleSom.b}
           </span>
           <span>=</span>
           {kaleSom.uitkomst === null ? <span className={s.vak}>?</span> : <span style={{ color: kaleSom.kleuren[0] }}>{kaleSom.uitkomst}</span>}
         </div>
       )}
-      {machineRondje && <div className={s.rondje} style={{ left: MACHINE_GETAL.x, top: MACHINE_GETAL.y }} aria-hidden data-rondje="" />}
+      {/* 15.61: een felle gele rand om het bordje met "− 3" op de machine (geen rondje). */}
+      {machineRondje && <div className={s.randMachine} style={{ left: MACHINE_GETAL.x, top: MACHINE_GETAL.y }} aria-hidden data-rondje="" />}
       {erbij && (
         <>
           {ERBIJ_PLEK.slice(0, erbij.n).map((p, i) => (
             <div key={i} className={`${s.stip} ${s.nieuw}`} style={{ left: p.x, top: p.y, ["--stip" as string]: erbij.kleur }} aria-hidden data-erbijstip="" />
           ))}
-          <button type="button" className={s.plus} style={{ left: PLUS_PLEK.x, top: PLUS_PLEK.y }} disabled={erbij.plus === "dof"} aria-label="doe er een stip bij" data-ding="plus" onClick={() => rest.meld({ soort: "plusTik" })}>
+          <button type="button" className={`${s.plus} ${ring === "plus" ? s.plusSterk : ""}`} style={{ left: PLUS_PLEK.x, top: PLUS_PLEK.y }} disabled={erbij.plus === "dof"} aria-label="doe er een stip bij" data-ding="plus" onClick={() => rest.meld({ soort: "plusTik" })}>
             +
           </button>
         </>
       )}
-      {ring && <div className={s.rondje} style={ring === "teller" ? { left: 490, top: 196, width: 150, height: 130 } : { left: PLUS_PLEK.x, top: PLUS_PLEK.y, width: 150, height: 130 }} aria-hidden data-rondje={ring} />}
+      {/* 15.61: wat Bliepo noemt (de teller of de plusknop) krijgt alleen een felle gele rand, geen rondje. */}
+      {ring && <span hidden data-rondje={ring} />}
       {teller && (
-        <div className={s.teller} style={{ color: teller.kleur }} aria-hidden data-teller={teller.n}>
+        <div className={`${s.teller} ${ring === "teller" ? s.sterk : ""}`} style={{ color: teller.kleur }} aria-hidden data-teller={teller.n}>
           {teller.n}
         </div>
       )}

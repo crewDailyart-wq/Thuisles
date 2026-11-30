@@ -59,7 +59,7 @@ const NAAM: Record<string, [string, string]> = {
   pingpongbal: ["pingpongbal", "pingpongballen"],
 };
 /** De woorden die per vraag wisselen (voor de kiezer: "Pak een pion …" en "Pak een bal …" zijn dezelfde zin). */
-export const WISSELWOORDEN = ["pingpongballen", "pingpongbal", "pionnen", "pion", "ballen", "bal"];
+export const WISSELWOORDEN = ["eieren", "pingpongballen", "pingpongbal", "pionnen", "pion", "ballen", "bal"];
 /** "{3} pionnen", "{1} pion". */
 export const aantal = (n: number, vw: string, k = "wit") => `${g(n, k)} ${n === 1 ? NAAM[vw][0] : NAAM[vw][1]}`;
 export const meervoud = (vw: string) => NAAM[vw][1];
@@ -130,8 +130,8 @@ export function opdracht(v: Sleepvraag, keer = 0): string[] {
     return [[`Nu ${T}. Sleep er ${g(v.deel, KA)} naar het paarse vak, ${rest}.`, `Kijk, ${T}. Sleep er ${g(v.deel, KA)} naar het paarse vak, ${rest}.`, `Deze keer zijn er ${T}. Sleep er ${g(v.deel, KA)} naar het paarse vak en ${rest}.`][keer % 3]];
   }
   if (v.soort === "paren") return ["Elk huisje heeft nog een leeg vakje.", "Sleep in elk leeg vakje de ballen die nog ontbreken."];
-  if (keer === 0) return [`In de doos liggen ${g(10)} pingpongballen.`, `Je ziet er ${g(v.zicht, KA)}.`, "De andere liggen onder de doek.", "Sleep net zoveel ballen naar het vak."];
-  return [[`Nu zie je er ${g(v.zicht, KA)}. De rest ligt onder de doek. Sleep net zoveel ballen naar het vak.`, `Je ziet er ${g(v.zicht, KA)}. Hoeveel liggen er onder de doek? Sleep zoveel ballen naar het vak.`][keer % 2]];
+  if (keer === 0) return [`In de eierdoos liggen ${g(10)} eieren.`, `Je ziet er ${g(v.zicht)}.`, "De andere liggen onder de doek.", "Hoeveel zijn dat? Sleep zoveel eieren naar het vak."];
+  return [[`Nu zie je er ${g(v.zicht)}. De rest ligt onder de doek. Hoeveel zijn dat? Sleep zoveel eieren naar het vak.`, `Je ziet er ${g(v.zicht)}. Hoeveel liggen er onder de doek? Sleep zoveel eieren naar het vak.`][keer % 2]];
 }
 /** Het begin van de opdracht na de 1e fout, in varianten (de kiezer neemt nooit 2 keer dezelfde). */
 export const OPNIEUW_BEGIN = ["Probeer het nog eens.", "Nog 1 keer.", "Kom, nog 1 keer.", "Toe maar, nog 1 keer."];
@@ -144,7 +144,7 @@ export function opnieuw(v: Sleepvraag, begin: number | string): string {
   /* Bij 1 over (vraag 7): "De rest gaat …" (enkelvoud, en niet "de andere" die verklapt dat het 1 is; keuring 11 nov 2026). */
   if (v.soort === "huis") return `${b} Sleep ${aantal(v.deel, v.vw, KA)} naar het paarse vak. ${v.tot - v.deel === 1 ? "De rest gaat" : "De andere gaan"} ${v.zak ? "in de zak" : "naar het oranje vak"}.`;
   if (v.soort === "paren") return `${b} Sleep in elk leeg vakje de ballen die nog ontbreken.`;
-  return `${b} Hoeveel liggen er onder de doek? Sleep zoveel ballen naar het vak.`;
+  return `${b} Hoeveel liggen er onder de doek? Sleep zoveel eieren naar het vak.`;
 }
 
 /* ---------- vaste zinnen van het verloop (draaiboek Splitsen §2; eigen woorden) ---------- */
@@ -161,7 +161,7 @@ export const ZIN = {
   proefGoed: "Je kunt het al. We gaan verder oefenen.",
   /** Stap 2a: 2 fouten in de proef → de hele les (draaiboek §3 A.4; het antwoord wordt niet gezegd). */
   /** Na de 1e fout in de proef blijven de dingen liggen (draaiboek §3 A.2): het kind schuift ze zelf goed. */
-  proefOpnieuw: (v: HuisVraag) => `In het paarse vak horen ${aantal(v.deel, v.vw, KA)}. Schuif de ${meervoud(v.vw)} maar naar het goede vak.`,
+  proefOpnieuw: (v: HuisVraag) => `In het paarse vak horen ${aantal(v.deel, v.vw, KA)}. Sleep de ${meervoud(v.vw)} maar naar het goede vak.`,
   proefLastig: "Dit is nog lastig. Geeft niks! We kijken eerst samen hoe splitsen gaat.",
   /** Stap 2b: Nee. */
   /* Was "Dat geeft niet, we komen er wel. …" (vertaald uit Synthesis, Part Part Whole); sinds 19 nov 2026 een eigen zin (15.41). */
@@ -204,10 +204,10 @@ export const ZIN = {
 
   /* Hulphandje (15.19): 1 korte zin, de eerste keer per opdracht, met een aanmoediging ervoor. Varianten. */
   hand: (vw: string) => [`Pak een ${enkel(vw)} en sleep hem naar een vak.`, `Sleep een ${enkel(vw)} naar een vak.`, `Kies een ${enkel(vw)} en sleep hem naar een vak.`],
-  handTien: ["Pak een bal en sleep hem naar het vak.", "Sleep een bal naar het vak."],
+  handTien: ["Pak een ei en sleep het naar het vak.", "Sleep een ei naar het vak."],
   /** Proef na een fout: de dingen liggen nog in de vakken; het handje wijst van het vak met te veel naar het andere vak. */
-  schuifNaarAnder: (v: HuisVraag) => `Schuif een ${enkel(v.vw)} uit het paarse vak naar ${tweedeVak(v)}.`,
-  schuifNaarPaars: (v: HuisVraag) => `Schuif een ${enkel(v.vw)} naar het paarse vak.`,
+  schuifNaarAnder: (v: HuisVraag) => `Sleep een ${enkel(v.vw)} uit het paarse vak naar ${tweedeVak(v)}.`,
+  schuifNaarPaars: (v: HuisVraag) => `Sleep een ${enkel(v.vw)} naar het paarse vak.`,
   /* Bij 1 over (samen voordoen, het antwoord mag dan in beeld): "de laatste bal" (enkelvoud; keuring 11 nov 2026). */
   handRest: (v: HuisVraag) => (v.tot - v.deel === 1 ? `Sleep de laatste ${enkel(v.vw)} naar ${tweedeVak(v)}.` : `Sleep de andere ${meervoud(v.vw)} naar ${tweedeVak(v)}.`),
 
@@ -225,14 +225,14 @@ export const ZIN = {
      "Kijk, …", geen "Ja" en geen "samen" (keuring Meer-minder). */
   samenHuisZelf: (v: HuisVraag) => [`Kijk, ik leg de rest erbij. ${g(v.tot)} is ${g(v.deel, KA)} en ${g(v.tot - v.deel, KB)}.`, `Kijk, de rest leg ik in ${tweedeVak(v)}. ${g(v.tot)} is ${g(v.deel, KA)} en ${g(v.tot - v.deel, KB)}.`],
   samenTienDoek: (v: TienVraag) => {
-    const wat = `${ligt(10 - v.zicht, KB).replace(" er ", " ")} ${10 - v.zicht === 1 ? "bal" : "ballen"}`;
+    const wat = `${ligt(10 - v.zicht, "wit").replace(" er ", " ")} ${10 - v.zicht === 1 ? "ei" : "eieren"}`;
     return [`Ik til de doek op. Daaronder ${wat}.`, `De doek gaat weg. Daaronder ${wat}.`];
   },
-  samenTienRest: ["Ik leg ze bijna allemaal in het vak. Sleep jij de laatste erbij.", "Ik leg ze alvast in het vak. De laatste bal is voor jou. Sleep hem erbij."],
+  samenTienRest: ["Ik leg ze bijna allemaal in het vak. Sleep jij het laatste erbij.", "Ik leg ze alvast in het vak. Het laatste ei is voor jou. Sleep het erbij."],
   /** Bij het hulphandje tijdens het samen voordoen: kort, niet nog eens de hele zin (18 nov 2026). */
-  samenTienHand: "Sleep de laatste bal naar het vak.",
-  samenTienKlaar: (v: TienVraag) => [`Samen hebben we het gevonden: ${g(10)} is ${g(v.zicht, KA)} en ${g(10 - v.zicht, KB)}.`, `Kijk, ${g(10)} is ${g(v.zicht, KA)} en ${g(10 - v.zicht, KB)}. Dat hebben we samen gedaan.`],
-  samenTienZelf: (v: TienVraag) => [`Kijk, ik leg de laatste erbij. ${g(10)} is ${g(v.zicht, KA)} en ${g(10 - v.zicht, KB)}.`, `Kijk, de laatste bal leg ik in het vak. ${g(10)} is ${g(v.zicht, KA)} en ${g(10 - v.zicht, KB)}.`],
+  samenTienHand: "Sleep het laatste ei naar het vak.",
+  samenTienKlaar: (v: TienVraag) => [`Samen hebben we het gevonden: ${g(10)} is ${g(v.zicht)} en ${g(10 - v.zicht)}.`, `Kijk, ${g(10)} is ${g(v.zicht)} en ${g(10 - v.zicht)}. Dat hebben we samen gedaan.`],
+  samenTienZelf: (v: TienVraag) => [`Kijk, ik leg het laatste erbij. ${g(10)} is ${g(v.zicht)} en ${g(10 - v.zicht)}.`, `Kijk, het laatste ei leg ik in het vak. ${g(10)} is ${g(v.zicht)} en ${g(10 - v.zicht)}.`],
   /** 3 huisjes na elkaar: 3 versies, zodat Bliepo niet 3 keer dezelfde zin zegt. */
   samenParenHuis: (t: number, d: number) => [`In dit huisje staat ${g(t)} in het dak. In het vakje staat al ${g(d, KA)}.`, `Dit huisje heeft ${g(t)} in het dak en ${g(d, KA)} in het vakje ernaast.`, `Nu dit huisje: ${g(t)} in het dak, en ${g(d, KA)} staat er al.`],
   samenParenRest: ["Sleep jij de laatste bal erbij.", "De laatste bal is voor jou. Sleep hem erbij."],
@@ -355,18 +355,22 @@ export function huisFout(v: HuisVraag, p: number): Fout {
       scherm: SCHERM_HUIS,
     });
   }
-  if (p === rest && rest !== deel)
+  /* 29 nov 2026 (Sara): Bliepo zegt duidelijk dat het andersom is (was: alleen wat er in het paarse vak lag). */
+  if (p === rest && rest !== deel) {
+    const horen = deel === 1 ? "hoort" : "horen";
+    const daar = `In het paarse vak ${horen} ${aantal(deel, vw, KA)}.`;
+    const restZin = v.zak ? "De rest gaat in de zak." : "De rest gaat naar het oranje vak.";
     return maak(v.nr, {
       code: "omgedraaid",
       denkfout: "de 2 delen omgedraaid (het getal van het paarse vak in het andere vak)",
-      eerste: [`In het paarse vak ${ligtDing(p, vw, KA)}.`, `Je legde ${aantal(p, vw, KA)} in het paarse vak.`, `Ik tel ${aantal(p, vw, KA)} in het paarse vak.`],
-      hint: hints,
-      uitleg: [`Het getal onder het paarse vak hoort bij het paarse vak. Daar horen ${aantal(deel, vw, KA)} in.`, `Onder het paarse vak staat ${g(deel, KA)}. Zoveel ${mv} horen daar.`],
-      weerEerste: [],
-      weerUitleg: [],
+      eerste: [`Je hebt het andersom gedaan. In het paarse vak ${ligtDing(p, vw, KA)}.`, `Het is precies andersom. Je hebt ${aantal(p, vw, KA)} in het paarse vak gelegd.`, `Oei, andersom! Ik tel ${aantal(p, vw, KA)} in het paarse vak.`],
+      hint: [`${daar} ${restZin}`, v.zak ? `Het paarse vak krijgt ${aantal(deel, vw, KA)}. ${restZin}` : `Wissel ze om. ${daar}`],
+      uitleg: [`Het getal onder het paarse vak hoort daarbij. Daar ${horen} dus ${aantal(deel, vw, KA)} in.`, `Onder het paarse vak staat ${g(deel, KA)}. Daar ${horen} dus ${aantal(deel, vw, KA)} in.`],
+      weerEerste: ["Het is weer andersom.", "Het ligt weer andersom."],
+      weerUitleg: [`Het paarse vak krijgt ${aantal(deel, vw, KA)}.`, `${daar} ${restZin}`],
       scherm: SCHERM_HUIS,
-      noot: "Bliepo zegt niet dat de delen omgedraaid zijn: dan weet het kind meteen wat er in het andere vak moet",
     });
+  }
   const meer = p > deel;
   const een = Math.abs(p - deel) === 1;
   const teVeel = meer ? "veel" : "weinig";
@@ -405,9 +409,9 @@ export const SCHERM_PROEF_NOOT = SCHERM_PROEF;
  * kaal). Geen richting: "1 te veel" of "1 te weinig" verklapt het antwoord (15.17). Waar voor elk antwoord dat precies 1
  * naast het goede ligt.
  */
-const DICHTBIJ = [(N: string) => `Je legde er ${N}. Je zit er dichtbij.`, (N: string) => `Je legde er ${N}. Dat scheelt niet veel.`, (N: string) => `Bijna! ${N} is het net niet.`, (N: string) => `${N} ballen? Dat is heel dichtbij.`, (N: string) => `Je legde er ${N}. Het is bijna goed.`];
+const DICHTBIJ = [(N: string) => `Je legde er ${N}. Je zit er dichtbij.`, (N: string) => `Je legde er ${N}. Dat scheelt niet veel.`, (N: string) => `Bijna! ${N} is het net niet.`, (N: string) => `${N} eieren? Dat is heel dichtbij.`, (N: string) => `Je legde er ${N}. Het is bijna goed.`];
 /** De uitleg bij de 2e fout bij de doos, in 3 versies (het getal 10 staat er 1 keer). */
-const UITLEG_DOEK = [`In de doos passen er ${g(10)}. Onder de doek liggen de ballen die nog ontbreken.`, `Een volle doos heeft ${g(10)} ballen. Onder de doek liggen de ballen die je niet ziet.`, `De ballen die je ziet en de ballen onder de doek zijn samen ${g(10)}.`];
+const UITLEG_DOEK = [`In de doos passen er ${g(10)}. Onder de doek liggen de eieren die nog ontbreken.`, `Een volle doos heeft ${g(10)} eieren. Onder de doek liggen de eieren die je niet ziet.`, `De eieren die je ziet en de eieren onder de doek zijn samen ${g(10)}.`];
 /** Woorden waarmee Bliepo zegt dat het bijna goed was. Bij 1 vraag komt zo'n woord hooguit 1 keer (keuring 11 nov). */
 const KERN = /dichtbij|bijna|scheelt/gi;
 export const zelfdeKern = (a: string, b: string) => {
@@ -430,55 +434,55 @@ export const dichtbijAnders = (n: number, v: TienVraag) => {
   return tweedeEerste(f, f.eerste)[0];
 };
 /** Hetzelfde aantal 2 keer bij de doos. */
-export const weerGelegdTien = (n: number) => [`Je legde er weer ${g(n, KB)}.`, `Weer ${g(n, KB)} ${n === 1 ? "bal" : "ballen"}, zie ik.`, `Er ${n === 1 ? "ligt" : "liggen"} weer ${g(n, KB)} ${n === 1 ? "bal" : "ballen"} in het vak.`];
+export const weerGelegdTien = (n: number) => [`Je legde er weer ${g(n)}.`, `Weer ${g(n)} ${n === 1 ? "ei" : "eieren"}, zie ik.`, `Er ${n === 1 ? "ligt" : "liggen"} weer ${g(n)} ${n === 1 ? "ei" : "eieren"} in het vak.`];
 
 /**
- * De fouttabel van het tienvak (vraag 11 t/m 15): hoeveel ballen legde het kind in het vak (`n`)? EIGEN INVULLING, NIET
+ * De fouttabel van het tienvak (vraag 11 t/m 15): hoeveel eieren legde het kind in het vak (`n`)? EIGEN INVULLING, NIET
  * VAN SYNTHESIS (Part Part Whole heeft geen doos met een doek). Het antwoord is het aantal onder de doek: "1 te veel"
  * of "1 te weinig" zou dat verklappen, dus dan zegt Bliepo alleen dat het dichtbij is (zoals de gouden les Tellen).
  */
 export function tienFout(v: TienVraag, n: number): Fout {
   const z = v.zicht;
   const r = 10 - z;
-  const N = g(n, KB);
-  const ballen = n === 1 ? "bal" : "ballen";
-  const SCHERM = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de ballen schudden even; daarna gaat het vak leeg en zegt Bliepo de opdracht kort opnieuw";
+  const N = g(n);
+  const eieren = n === 1 ? "ei" : "eieren";
+  const SCHERM = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de eieren schudden even; daarna gaat het vak leeg en zegt Bliepo de opdracht kort opnieuw";
   /* De doek is 1 lap: de plekken eronder zie je niet apart. Daarom: aanvullen tot 10 (zonder het antwoord).
      "Tel door vanaf 9 tot 10" (1 of 2 onder de doek) en "2 rijen van 5" (5 onder de doek) zouden het antwoord geven. */
-  const DOOR = `In de doos passen er ${g(10)}. Tel door vanaf ${g(z, KA)}.`;
-  const ZIE = `Tel de ballen die je ziet. Tel dan door tot ${g(10)}.`;
-  const RIJEN = `Een volle doos heeft 2 rijen van ${g(5)}. Hoeveel ballen zie je niet?`;
-  const ERBIJ = `Tel eerst de ballen die je ziet. Hoeveel komen er nog bij tot ${g(10)}?`;
+  const DOOR = `In de doos passen er ${g(10)}. Tel door vanaf ${g(z)}.`;
+  const ZIE = `Tel de eieren die je ziet. Tel dan door tot ${g(10)}.`;
+  const RIJEN = `Een volle doos heeft 2 rijen van ${g(5)}. Hoeveel eieren zie je niet?`;
+  const ERBIJ = `Tel eerst de eieren die je ziet. Hoeveel komen er nog bij tot ${g(10)}?`;
   const tel = r === 5 ? [DOOR, ZIE, ERBIJ] : r <= 2 ? [ZIE, ERBIJ] : [DOOR, ZIE, RIJEN, ERBIJ];
   const basis = { scherm: SCHERM, eigen: true as const };
   if (n === 10)
     return maak(v.nr, {
       ...basis,
       code: "totaal-als-deel",
-      denkfout: "legde alle 10 ballen (het totaal) in plaats van alleen de ballen onder de doek",
-      eerste: [`Je legde er ${N}. Zoveel passen er in de hele doos.`, `${N} ballen? Zoveel passen er in de hele doos.`, `Je legde er ${N}. Dat is de hele doos vol.`],
-      hint: ["Een paar ballen zie je al. Wij zoeken alleen de ballen onder de doek.", "Kijk naar de doos. Een paar ballen zie je al. Hoeveel liggen er onder de doek?"],
-      uitleg: [`In de doos passen er ${g(10)}. ${g(z, KA)} zie je al. Het vak is alleen voor de ballen onder de doek.`, `De hele doos heeft ${g(10)} ballen. ${g(z, KA)} zie je al. De rest ligt onder de doek.`],
-      weerEerste: ["Dat is weer de hele doos.", "Weer de hele doos, zie ik.", "Je legde weer alle ballen in het vak."],
-      weerUitleg: [`${g(z, KA)} ballen zie je al. In het vak horen alleen de ballen die nog ontbreken tot ${g(10)}.`, `${g(z, KA)} ballen zie je al. Met de ballen onder de doek zijn het er samen ${g(10)}.`],
+      denkfout: "legde alle 10 eieren (het totaal) in plaats van alleen de eieren onder de doek",
+      eerste: [`Je legde er ${N}. Zoveel passen er in de hele doos.`, `${N} eieren? Zoveel passen er in de hele doos.`, `Je legde er ${N}. Dat is de hele doos vol.`],
+      hint: ["Een paar eieren zie je al. Wij zoeken alleen de eieren onder de doek.", "Kijk naar de doos. Een paar eieren zie je al. Hoeveel liggen er onder de doek?"],
+      uitleg: [`In de doos passen er ${g(10)}. ${g(z)} zie je al. Het vak is alleen voor de eieren onder de doek.`, `De hele doos heeft ${g(10)} eieren. ${g(z)} zie je al. De rest ligt onder de doek.`],
+      weerEerste: ["Dat is weer de hele doos.", "Weer de hele doos, zie ik.", "Je legde weer alle eieren in het vak."],
+      weerUitleg: [`${g(z)} eieren zie je al. In het vak horen alleen de eieren die nog ontbreken tot ${g(10)}.`, `${g(z)} eieren zie je al. Met de eieren onder de doek zijn het er samen ${g(10)}.`],
     });
   if (n === z)
     return maak(v.nr, {
       ...basis,
       code: "zichtbaar-gelegd",
-      denkfout: "legde net zoveel als hij al zag (de ballen boven de doek)",
-      eerste: [`Je legde er ${N}. Zoveel ballen zie je al in de doos.`, `${N} ${ballen}? Zoveel zie je er al in de doos.`, `Je legde er ${N}. Dat zijn de ballen die je al ziet.`],
-      hint: ["Wij zoeken de ballen die je niet ziet. Die liggen onder de doek.", "Kijk naar de doek. Daaronder liggen de ballen die we zoeken."],
-      uitleg: ["De ballen die je ziet, liggen al in de doos. Het vak is voor de ballen onder de doek.", "Wat je ziet, ligt al in de doos. In het vak komen net zoveel ballen als onder de doek."],
-      weerEerste: ["Weer net zoveel als je ziet.", "Dat zijn weer de ballen die je al ziet.", "Je legde er weer net zoveel als je ziet."],
-      weerUitleg: [`Onder de doek liggen de ballen die nog ontbreken tot ${g(10)}.`, `Met de ballen onder de doek zijn het er samen ${g(10)}.`],
+      denkfout: "legde net zoveel als hij al zag (de eieren boven de doek)",
+      eerste: [`Je legde er ${N}. Zoveel eieren zie je al in de doos.`, `${N} ${eieren}? Zoveel zie je er al in de doos.`, `Je legde er ${N}. Dat zijn de eieren die je al ziet.`],
+      hint: ["Wij zoeken de eieren die je niet ziet. Die liggen onder de doek.", "Kijk naar de doek. Daaronder liggen de eieren die we zoeken."],
+      uitleg: ["De eieren die je ziet, liggen al in de doos. Het vak is voor de eieren onder de doek.", "Wat je ziet, ligt al in de doos. In het vak komen net zoveel eieren als onder de doek."],
+      weerEerste: ["Weer net zoveel als je ziet.", "Dat zijn weer de eieren die je al ziet.", "Je legde er weer net zoveel als je ziet."],
+      weerUitleg: [`Onder de doek liggen de eieren die nog ontbreken tot ${g(10)}.`, `Met de eieren onder de doek zijn het er samen ${g(10)}.`],
     });
   if (Math.abs(n - r) === 1)
     return maak(v.nr, {
       ...basis,
       code: n > r ? "een-te-veel" : "een-te-weinig",
       denkfout: `1 bal ${n > r ? "te veel" : "te weinig"} (de plekken onder de doek verkeerd geteld)`,
-      eerste: DICHTBIJ.map((d) => d(N)).filter((s) => n !== 1 || !/ballen\?/.test(s)),
+      eerste: DICHTBIJ.map((d) => d(N)).filter((s) => n !== 1 || !/eieren\?/.test(s)),
       hint: tel,
       uitleg: UITLEG_DOEK,
       weerEerste: [],
@@ -488,19 +492,19 @@ export function tienFout(v: TienVraag, n: number): Fout {
   const meer = n > r;
   const eerste =
     n === 1 /* enkelvoud bij 1 bal (keuring 11 nov 2026) */
-      ? [`Je legde er ${N}. Dat is te weinig.`, `${N} bal? Dat is te weinig.`, `Je legde ${N} bal in het vak. Onder de doek liggen er meer.`]
+      ? [`Je legde er ${N}. Dat is te weinig.`, `${N} ei? Dat is te weinig.`, `Je legde ${N} ei in het vak. Onder de doek liggen er meer.`]
       : meer
-        ? [`Je legde er ${N}. Dat zijn er te veel.`, `${N} ballen? Dat zijn er te veel.`, `Je legde ${N} ballen in het vak. Dat zijn er te veel.`, `Ik tel ${N} ballen in het vak. Zo veel liggen er niet onder de doek.`]
-        : [`Je legde er ${N}. Dat zijn er te weinig.`, `${N} ballen? Dat zijn er te weinig.`, `Je legde ${N} ballen in het vak. Dat zijn er te weinig.`, `Ik tel ${N} ballen in het vak. Onder de doek liggen er meer.`];
+        ? [`Je legde er ${N}. Dat zijn er te veel.`, `${N} eieren? Dat zijn er te veel.`, `Je legde ${N} eieren in het vak. Dat zijn er te veel.`, `Ik tel ${N} eieren in het vak. Zo veel liggen er niet onder de doek.`]
+        : [`Je legde er ${N}. Dat zijn er te weinig.`, `${N} eieren? Dat zijn er te weinig.`, `Je legde ${N} eieren in het vak. Dat zijn er te weinig.`, `Ik tel ${N} eieren in het vak. Onder de doek liggen er meer.`];
   return maak(v.nr, {
     ...basis,
     code: meer ? "te-veel" : "te-weinig",
-    denkfout: `${meer ? "te veel" : "te weinig"} ballen in het vak`,
+    denkfout: `${meer ? "te veel" : "te weinig"} eieren in het vak`,
     eerste,
     hint: tel,
     uitleg: UITLEG_DOEK,
     weerEerste: [`Het zijn er weer te ${meer ? "veel" : "weinig"}.`, `Weer te ${meer ? "veel" : "weinig"}, zie ik.`, `Je legde er weer te ${meer ? "veel" : "weinig"}.`],
-    weerUitleg: [`Je ziet er ${g(z, KA)}. Onder de doek liggen de ballen die nog ontbreken tot ${g(10)}.`, `Je ziet er ${g(z, KA)}. Met de ballen onder de doek zijn het er samen ${g(10)}.`],
+    weerUitleg: [`Je ziet er ${g(z)}. Onder de doek liggen de eieren die nog ontbreken tot ${g(10)}.`, `Je ziet er ${g(z)}. Met de eieren onder de doek zijn het er samen ${g(10)}.`],
   });
 }
 
@@ -521,11 +525,11 @@ export function parenFout(v: ParenVraag, tel: number[]): Fout {
       c === 0
         ? [`In het huisje met ${g(t)} is het vakje nog leeg.`, `Het huisje met ${g(t)} heeft nog een leeg vakje.`]
         : [`Bij het huisje met ${g(t)}: ${g(d, KA)} en ${g(c, KB)} is samen ${g(d + c)}. We zoeken ${g(t)}.`, `Tel dit huisje na: ${g(d, KA)} en ${g(c, KB)} maakt ${g(d + c)}, niet ${g(t)}.`, `In dit huisje is ${g(d, KA)} en ${g(c, KB)} samen ${g(d + c)}. In het dak staat ${g(t)}.`],
-    hint: ["Kijk ook naar de andere huisjes. Tel bij elk huisje door tot het getal in het dak.", "Begin bij het getal in het vakje ernaast en tel door tot het getal in het dak.", "Doe het huisje voor huisje. Het getal ernaast en de ballen zijn samen het getal in het dak."],
-    uitleg: ["In elk huisje zijn het getal ernaast en de ballen samen het getal in het dak.", "Het getal in het vakje en de ballen ernaast zijn samen het getal in het dak."],
+    hint: ["Kijk ook naar de andere huisjes. Tel bij elk huisje door tot het getal in het dak.", "Begin bij het getal in het vakje ernaast en tel door tot het getal in het dak.", "Begin bij het getal in het vakje. Tel de ballen erbij. Dan kom je op het getal in het dak."],
+    uitleg: ["Met de ballen erbij kom je in elk huisje op het getal in het dak.", "Je begint bij het getal in het vakje. Met de ballen erbij kom je op het getal in het dak."],
     weerEerste: [`Bij het huisje met ${g(t)} klopt het weer niet.`, `Het huisje met ${g(t)} klopt weer niet.`],
     /* Het getal van het dak staat al in de zin ervoor: hier niet nog een keer (was: "… moeten 6 zijn."). */
-    weerUitleg: ["Het getal ernaast en de ballen moeten samen het getal in het dak zijn.", "Het getal in het vakje en de ballen zijn samen het getal in het dak."],
+    weerUitleg: ["Met de ballen erbij moet je precies op het getal in het dak komen.", "Bij het getal in het vakje komen de ballen erbij. Samen is dat het getal in het dak."],
     scherm: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de ballen schudden even; daarna gaan de vakjes leeg en zegt Bliepo de opdracht kort opnieuw",
   });
 }

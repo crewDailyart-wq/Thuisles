@@ -233,9 +233,9 @@ export function somFout(x: string, p: number, q: number): FoutV {
       /* Was "Kijk goed naar het teken.": dat is een opdracht, geen reactie op wat het kind koos. */
       eerste: ["Je koos een som met een min.", "In deze som staat een min.", "Je tikte op de som met een min."],
       hint: ["We doen de tegels bij elkaar. Kies de som met een plus.", "De tegels komen bij elkaar. Zoek een som met een plus.", "Bij een min gaat er iets weg. Hier komt er iets bij. Welke som hoort erbij?"],
-      uitleg: ["Bij elkaar doen is een plus.", "Bij een min gaat er iets weg. Hier komt er een tegel bij."],
+      uitleg: ["Als je ze bij elkaar doet, schrijf je een plus.", "Bij een min gaat er iets weg. Hier komt er een tegel bij."],
       weerEerste: ["Je koos weer een min.", "Dat is weer de som met een min.", "Weer de min, zie ik."],
-      weerUitleg: ["Bij elkaar doen is een plus.", "Erbij schrijf je met een plus."],
+      weerUitleg: ["Als je ze bij elkaar doet, schrijf je een plus.", "Bij een plussom komt er iets bij."],
     });
   return OND_FOUT("Je doet de tegels bij elkaar. Kies de som met een plus.", ZIN.somUitleg);
 }

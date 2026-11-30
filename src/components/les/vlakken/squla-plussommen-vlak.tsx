@@ -98,6 +98,12 @@ export type PlusProps = {
   licht?: number[];
   /** Welke van `licht` al genoemd zijn en bij dezelfde som horen: zacht rondje (de rest is fel; Sara 8 november 2026, besluit 4). */
   lichtZacht?: number[];
+  /**
+   * Opt-in, alleen de gouden les (BOUWREGELS 15.61, Sara 30 november 2026): wat Bliepo NU noemt krijgt geen rood rondje
+   * meer, maar alleen een felle gele RAND om elk plaatje zelf (1 keer gebakken, HARDE REGEL 7). Wat al eerder genoemd is
+   * (`lichtZacht`) krijgt niets meer: het licht verhuist mee met de zin. De oude les zet dit niet aan.
+   */
+  randLicht?: boolean;
   rek?: Rek | null;
   busLicht?: boolean;
   busTel?: number;
@@ -282,6 +288,7 @@ type Staat = {
   busLicht: boolean;
   busTel: number;
   dim: boolean;
+  randLicht?: boolean;
 };
 
 interface PlusScene {
@@ -324,6 +331,8 @@ function maakPlusScene(Phaser: PhaserModule, rustig: boolean) {
     /* Het rode rondje (Sara, 6 november 2026): wat Bliepo aanwijst of telt, geen gloed meer. */
     rondjes: ReturnType<typeof maakRondjes> | null = null;
     rekRondjes: ReturnType<typeof maakRondjes> | null = null;
+    /** Opt-in `randLicht` (15.61): de stippen in het rek die nu een felle rand hebben. */
+    rekRand: Img[] = [];
     /** De stippen die nu een rondje hebben (elke stip houdt zijn eigen 700 ms, zoals het oude oplichten). */
     rekVakken = new Map<string, RondjeVak>();
     rekTok = new Map<string, number>();
@@ -362,6 +371,50 @@ function maakPlusScene(Phaser: PhaserModule, rustig: boolean) {
       const naam = `${basis}-g${kleur.toString(16)}`;
       this.bak(basis, naam, kleur);
       return naam;
+    }
+
+    /**
+     * Sterk oplichten (15.61, opt-in `randLicht`; zoals texRand in squla-splitsen-vlak.tsx): hetzelfde plaatje met een felle
+     * gele rand en een gloed erbuiten, 1 keer gebakken (HARDE REGEL 7). Zelfde midden; de rand valt buiten het plaatje.
+     */
+    texRand(basis: string) {
+      const naam = `${basis}-rand`;
+      if (this.textures.exists(naam)) return naam;
+      const bron = this.textures.get(basis).getSourceImage() as HTMLCanvasElement;
+      const w = bron.width;
+      const h = bron.height;
+      const m = Math.min(w, h);
+      const dik = Math.max(3, m * 0.045);
+      const pad = Math.ceil(m * 0.22);
+      const doek = document.createElement("canvas");
+      doek.width = w + 2 * pad;
+      doek.height = h + 2 * pad;
+      const c = doek.getContext("2d")!;
+      const vorm = document.createElement("canvas");
+      vorm.width = w;
+      vorm.height = h;
+      const v = vorm.getContext("2d")!;
+      v.drawImage(bron, 0, 0);
+      v.globalCompositeOperation = "source-in";
+      v.fillStyle = "#fff23a";
+      v.fillRect(0, 0, w, h);
+      c.shadowColor = "#ffd400";
+      c.shadowBlur = m * 0.14;
+      for (let i = 0; i < 16; i++) c.drawImage(vorm, pad + Math.cos((i / 16) * 2 * Math.PI) * dik, pad + Math.sin((i / 16) * 2 * Math.PI) * dik);
+      c.shadowBlur = 0;
+      c.drawImage(bron, pad, pad);
+      this.textures.addCanvas(naam, doek);
+      return naam;
+    }
+
+    /** De felle rand aan of uit op een plaatje (15.61); uit = het gewone plaatje (of de gloed van `gloei`). */
+    rand(im: Img, aan: boolean) {
+      const basis = im.getData("basis") as string | undefined;
+      if (!basis || !im.active) return;
+      if (aan) {
+        const doel = this.texRand(basis);
+        if (im.texture.key !== doel) im.setTexture(doel);
+      } else if (im.texture.key.endsWith("-rand")) im.setTexture(basis);
     }
 
     /** Licht aan of uit op een plaatje. */
@@ -598,6 +651,18 @@ function maakPlusScene(Phaser: PhaserModule, rustig: boolean) {
       this.groepImg.forEach((items) => items.forEach((im) => this.gloei(im, flits ? GOED : null)));
       this.busImg.forEach((im) => this.gloei(im, flits ? GOED : null));
       this.instapImg.forEach((im) => im && this.gloei(im, flits ? GOED : null));
+      if (st.randLicht) {
+        /* 15.61 (gouden les): alleen een felle rand om precies wat Bliepo NU noemt; geen rondje, niets eroverheen. */
+        const nu = new Set<Img>();
+        const zachtAan = (st.lichtZacht ?? []).length < st.licht.length;
+        st.licht.forEach((g) => {
+          if (!(zachtAan && st.lichtZacht?.includes(g))) for (const im of this.groepImg[g] ?? []) nu.add(im);
+        });
+        if (st.busLicht) for (const im of this.busImg) nu.add(im);
+        if (st.busTel > 0) for (const im of this.instapImg.slice(0, st.busTel)) if (im) nu.add(im);
+        if (!flits) for (const im of [...this.groepImg.flat(), ...this.busImg, ...this.instapImg]) if (im) this.rand(im, nu.has(im));
+        this.rondjes?.zet(new Map());
+      } else {
       /* Wat Bliepo aanwijst of telt krijgt een rood rondje (geen gloed): het groepje, de pakjes in de bus, of de pakjes die tot nu toe geteld zijn. */
       const wens = new Map<string, RondjeVak>();
       st.licht.forEach((g) => {
@@ -613,6 +678,7 @@ function maakPlusScene(Phaser: PhaserModule, rustig: boolean) {
         if (v) wens.set(`tel${st.busTel}`, v);
       }
       this.rondjes?.zet(flits ? new Map() : wens);
+      }
       if (this.hoofd) this.hoofd.setAlpha(st.dim ? 0.12 : 1);
       /* De lijnen tussen sommen en antwoorden. */
       const l = this.lijnLaag;
@@ -642,6 +708,7 @@ function maakPlusScene(Phaser: PhaserModule, rustig: boolean) {
         this.rekZicht = 0;
         this.rekRondjes?.vergeet();
         this.rekRondjes = null;
+        this.rekRand = [];
         this.rekVakken.clear();
         this.rekTok.clear();
         if (!rek) return;
@@ -689,6 +756,13 @@ function maakPlusScene(Phaser: PhaserModule, rustig: boolean) {
     rekRondje(nieuw: [Img, number][], totaal: boolean) {
       const box = this.rekBox;
       if (!box) return;
+      if (this.staat.randLicht) {
+        /* 15.61 (gouden les): de stippen die erbij komen krijgen een felle rand; bij het totaal alle stippen. */
+        for (const im of this.rekRand) this.rand(im, false);
+        this.rekRand = totaal ? this.rekStippen.filter((im) => im.visible) : nieuw.map(([im]) => im);
+        for (const im of this.rekRand) this.rand(im, true);
+        return;
+      }
       if (!this.rekRondjes) this.rekRondjes = maakRondjes(this, box, this.rustig);
       for (const [sl, v] of this.rekVakken) this.rekVakken.set(sl, { ...v, zacht: !totaal });
       /* Een stip is 40 punten; de stippen groeien nog in, dus de maat staat vast. */
@@ -760,6 +834,7 @@ export function SqulaPlusVlak({
   lijnen = [],
   licht = [],
   lichtZacht = [],
+  randLicht = false,
   rek = null,
   busLicht = false,
   busTel = 0,
@@ -784,7 +859,7 @@ export function SqulaPlusVlak({
   }, [scene, beeldSleutel, sommenSleutel, staand]);
 
   const dim = Boolean(rek);
-  const staatSleutel = JSON.stringify({ gekozen, uit, goedIds, lijnen, licht, lichtZacht, busLicht, busTel, dim });
+  const staatSleutel = JSON.stringify({ gekozen, uit, goedIds, lijnen, licht, lichtZacht, busLicht, busTel, dim, randLicht });
   useEffect(() => {
     scene?.zetStaat(JSON.parse(staatSleutel) as Staat);
   }, [scene, staatSleutel, beeldSleutel]);

@@ -21,14 +21,15 @@
  *   - `vakTerug`: een plaatje dat al in een vak ligt, kan het kind met een tik terugleggen (op volgorde). Meldt
  *     `{ soort: "vakTerug", i }`;
  *   - `velTik`: bij het samen voordoen het gedraaide kaartje aantikken. Meldt `{ soort: "velTik" }`;
- *   - `rondje`: het rode rondje om wat Bliepo noemt (7.8; `public/rondje/rondje-rood-2.png`, zelfde maat als holo/rondje.ts);
+ *   - `rondje`: wat Bliepo noemt (een rij, een mat, een schilderij, een papiertje). Sinds 30 november 2026 (Sara, BOUWREGELS
+ *     15.61) geen rood rondje meer, maar alleen een felle gele RAND strak om precies dat deel; er ligt niets overheen;
  *   - `hulphand`: het HULPHANDJE (15.19): komt vanzelf, is nooit een knop, alleen bij opdrachten.
  * KAARTJES RECHTS (besluit Sara, 19 november 2026; BOUWREGELS 15.32): de kaartjes van "kies er 2" staan niet meer in het
  * vlak maar RECHTS, ONDER Bliepo's zin, op een vaste plek onderin zijn tekstvak. Ze worden hier in HTML getekend (de tekening
  * 1 keer op een klein canvas, met het woord eronder); het oude vlak krijgt geen kaartjes meer (`kaarten: []`), zodat de
  * tekening erboven de ruimte krijgt. Alle plekfuncties hieronder (grootVan, puntenVan, schilderijVan …) rekenen daarom
- * ook zonder kaartjes. Bliepo leest een kaartje voor: dan licht het op (schilderij: gloed langs het plaatje zelf, 7.9;
- * anders het rode rondje, 7.8), nooit als het kind het al koos (alleen een vinkje, 7.8a).
+ * ook zonder kaartjes. Bliepo leest een kaartje voor: dan krijgt de tekening op dat kaartje een felle gele rand langs de
+ * tekening zelf (15.61; was: gloed of een rood rondje), nooit als het kind het al koos (alleen een vinkje, 7.8a).
  * Het hele vlak staat iets kleiner, vanaf de linkerkant (keuring Meer-minder, 15.30): het oude vlak loopt tot x = 927 van de
  * 980, het vaste tekstvak begint bij ± 880. Alles in HTML met CSS: geen Phaser-werk elk beeld (HARDE REGEL 7). Maten in
  * punten van het vlak (980 × 720).
@@ -63,6 +64,9 @@ export type GoudenMetenProps = MetenProps & {
 
 /** De getalkleuren van het lesscherm (Lesscherm.tsx KLEURNAAM; hier overgenomen om geen kringverwijzing te maken). */
 const KLEURNAAM: Record<string, string> = { rood: "#ff7b7b", oranje: "#ffad5c", geel: "#ffe066", groen: "#7ee0a0", blauw: "#8fc4ff", paars: "#c9a2ff", roze: "#ff9fd2", wit: "#ffffff", bruin: "#d9a066" };
+
+/** De felle rand (15.61) ligt zoveel punten buiten wat Bliepo noemt: net ernaast, niet eroverheen. */
+const RAND_RUIM = 5;
 
 /** Hoeveel kleiner het hele vlak staat, vanaf de linkerkant (zie boven). */
 export const KLEINER = 0.86;
@@ -113,18 +117,18 @@ export function velVan(p: MetenProps): Rect | null {
   return { x: gr.x - gr.b / 2 + 345 * k, y: gr.y - gr.h / 2 + 135 * k, b: 210 * k, h: 140 * k };
 }
 /**
- * Waar de kaartjes staan: RECHTS, ONDER Bliepo's zin, onderin zijn tekstvak (lesvlak 1280 × 720: tekstvak x 880–1272,
- * y 112–468; opdracht-nieuw.css). Omgerekend naar punten van dit vlak (KLEINER, oorsprong 0, 360).
+ * Waar de kaartjes staan: ONDER de afbeelding, in het midden, ruim naast elkaar (Sara, 29 november 2026; was: rechts onder
+ * Bliepo's zin, daar lagen ze soms over de tekst en de pijl). Het midden van het beeld ligt op x 421 van het lesvlak
+ * (1280 × 720) en het beeld loopt tot y ±560. Omgerekend naar punten van dit vlak (KLEINER, oorsprong 0, 360).
  */
 export function kaartenVan(p: MetenProps): Rect[] {
   const n = p.kaarten?.length ?? 0;
-  const B = n <= 3 ? 120 : 92;
-  const H = 112;
-  const tussen = 10;
+  const B = n <= 3 ? 156 : 128;
+  const H = 116;
+  const tussen = n <= 3 ? 36 : 18;
   return Array.from({ length: n }, (_, i) => {
-    const sx = 1076 + (i - (n - 1) / 2) * (B + tussen);
-    /* Onderkant 418: net boven het knopje "Nog eens horen" en de verder-pijl onderin het tekstvak (gemeten 19 nov 2026). */
-    const sy = 418 - H / 2;
+    const sx = 421 + (i - (n - 1) / 2) * (B + tussen);
+    const sy = 640;
     return { x: sx / KLEINER, y: 360 + (sy - 360) / KLEINER, b: B / KLEINER, h: H / KLEINER };
   });
 }
@@ -148,14 +152,13 @@ export function GoudenMetenVlak({ kies2 = null, merken = [], tik = null, typ = n
           if (!r) return null;
           const aan = !!kies2?.gekozen.includes(k.id);
           const mag = !!kies2?.tikbaar.includes(k.id);
-          /* Bliepo leest dit kaartje voor (en het kind koos het nog niet): oplichten (schilderij) of het rondje. */
+          /* Bliepo leest dit kaartje voor (en het kind koos het nog niet): een felle rand langs de tekening (15.61). */
           const wijst = !aan && !!rest.licht?.includes(k.id);
-          const sch = !!k.tekening?.startsWith("onderwerp|");
           return (
             <button
               key={`k-${rest.nr}-${k.id}`}
               type="button"
-              className={`${s.kaart} ${s.kaartRechts} ${wijst && sch ? s.oplicht : ""}`}
+              className={`${s.kaart} ${s.kaartRechts} ${wijst ? s.sterk : ""}`}
               style={{ left: r.x - r.b / 2, top: r.y - r.h / 2, width: r.b, height: r.h }}
               data-keuze-rechts=""
               data-ding={k.id}
@@ -177,10 +180,6 @@ export function GoudenMetenVlak({ kies2 = null, merken = [], tik = null, typ = n
               {k.label && <span className={s.kaartWoord}>{k.label}</span>}
               {rest.golf?.id === k.id && <span key={`g-${rest.golf.n}`} className={s.kaartGolf} aria-hidden />}
               {aan && <Vinkje />}
-              {wijst && !sch && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src="/rondje/rondje-rood-2.png" alt="" className={s.kaartRondje} aria-hidden data-rondje="" />
-              )}
             </button>
           );
         })}
@@ -236,13 +235,11 @@ export function GoudenMetenVlak({ kies2 = null, merken = [], tik = null, typ = n
         </div>
       )}
       {rondje && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        /* 15.61: alleen een felle gele rand, strak om precies wat Bliepo noemt (niets eroverheen, niets gedimd). */
+        <div
           key={`r-${Math.round(rondje.x)}-${Math.round(rondje.y)}`}
-          src="/rondje/rondje-rood-2.png"
-          alt=""
-          className={s.rondje}
-          style={{ left: rondje.x - (rondje.b * 1.15 + 44) / 2, top: rondje.y - (rondje.h * 1.4 + 50) / 2, width: rondje.b * 1.15 + 44, height: rondje.h * 1.4 + 50 }}
+          className={s.rand}
+          style={{ left: rondje.x - rondje.b / 2 - RAND_RUIM, top: rondje.y - rondje.h / 2 - RAND_RUIM, width: rondje.b + 2 * RAND_RUIM, height: rondje.h + 2 * RAND_RUIM }}
           aria-hidden
           data-rondje=""
         />

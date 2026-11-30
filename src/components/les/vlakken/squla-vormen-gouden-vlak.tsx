@@ -86,12 +86,11 @@ export function GoudenVormenVlak({ kies = null, hulphand = null, keuzes = null, 
                 if (mag) meld({ soort: "vormKies", id: k.id });
               }}
             >
-              {k.deel && <Tekening deel={k.deel} b={k.b} h={k.h} />}
+              {k.deel && <Tekening deel={k.deel} b={k.b} h={k.h} rand={!!rest.licht?.includes(k.id)} />}
               {aan && <Vinkje />}
-              {k.deel && rest.licht?.includes(k.id) && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src="/rondje/rondje-rood-2.png" alt="" className={s.rondje} aria-hidden data-rondje="" />
-              )}
+              {/* 15.61 (Sara, 29/30 nov 2026): geen rood rondje meer om een genoemde keuze, maar een felle gele rand om de
+                  tekening zelf (de rand van precies dat deel). Het rondje-plaatje staat niet meer in beeld (WEGGEHAALD.md). */}
+              {k.deel && rest.licht?.includes(k.id) && <span className={s.randAan} aria-hidden data-licht="" />}
             </button>
           );
         })}
@@ -114,7 +113,7 @@ export function GoudenVormenVlak({ kies = null, hulphand = null, keuzes = null, 
 }
 
 /** Een keuze 1 keer getekend op een klein canvas (zelfde tekening als in het vlak; geen Phaser-werk per beeld). */
-function Tekening({ deel, b, h }: { deel: Deel; b: number; h: number }) {
+function Tekening({ deel, b, h, rand = false }: { deel: Deel; b: number; h: number; rand?: boolean }) {
   const doek = useRef<HTMLCanvasElement>(null);
   const sleutel = JSON.stringify(deel);
   useEffect(() => {
@@ -134,7 +133,7 @@ function Tekening({ deel, b, h }: { deel: Deel; b: number; h: number }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sleutel, b, h]);
-  return <canvas ref={doek} className={s.tekening} style={{ width: b, height: h }} aria-hidden />;
+  return <canvas ref={doek} className={`${s.tekening} ${rand ? s.rand : ""}`} style={{ width: b, height: h }} aria-hidden />;
 }
 
 function Vinkje() {

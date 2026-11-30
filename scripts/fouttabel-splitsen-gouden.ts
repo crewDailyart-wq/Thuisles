@@ -21,7 +21,7 @@ const fouten: string[] = [];
  *   - doos met doek (vraag 11–15): het aantal onder de doek;
  *   - "hoeveel samen?" (uitleg): 5.
  * Eerste zin, hint en de "weer"-zin mogen dat getal niet noemen (ook niet als "1 te veel / 1 te weinig" bij de doos) en
- * bij "omgedraaid" niet zeggen dat de delen omgedraaid zijn (dan weet het kind meteen het andere deel).
+ * bij "omgedraaid" zegt Bliepo sinds 29 november 2026 (Sara) wel dat het andersom is.
  */
 function controleer(waar: string, f: Fout, verboden: string[], extra: RegExp | null) {
   /* Sinds 18 nov 2026: ALLE varianten (niet alleen de vaste van de tabel). */
@@ -70,8 +70,8 @@ for (const v of VRAGEN) {
     for (let p = 0; p <= v.tot; p++) {
       if (p === v.deel) continue;
       const f = huisFout(v, p);
-      controleer(`${v.id} ${p}+${v.tot - p}`, f, [`{${rest}:${KB}}`], f.code === "omgedraaid" ? OMDRAAIWOORDEN : null);
-      if (f.code === "omgedraaid" && !f.noot) fouten.push(`${v.id}: omgedraaid zonder noot`);
+      /* 29 nov 2026 (Sara): bij "omgedraaid" zegt Bliepo nu wel dat het andersom is. */
+      controleer(`${v.id} ${p}+${v.tot - p}`, f, [`{${rest}:${KB}}`], null);
       rijen.push({ vraag: `${v.nr}. ${v.tot} ${v.vw === "pion" ? "pionnen" : "ballen"}${v.zak ? " (zak)" : ""}: ${v.deel} paars + ? (goed: ${rest})`, antwoord: `${p} paars, ${v.tot - p} ${v.zak ? "zak" : "oranje"}`, f });
     }
   } else if (v.soort === "tienvak") {
@@ -79,7 +79,8 @@ for (const v of VRAGEN) {
     for (let n = 1; n <= 10; n++) {
       if (n === r) continue;
       const f = tienFout(v, n);
-      controleer(`${v.id} ${n}`, f, [`{${r}:${KB}}`, `{${r}:wit}`], /\b1 te (veel|weinig)\b|er \{?1(:[a-z]+\})? te/i);
+      controleer(`${v.id} ${n}`, f, /* Zie je er net zoveel als er onder de doek liggen (5 en 5), dan noemt {5:wit} wat je ZIET, niet het antwoord. */
+      r === v.zicht ? [`{${r}:${KB}}`] : [`{${r}:${KB}}`, `{${r}:wit}`], /\b1 te (veel|weinig)\b|er \{?1(:[a-z]+\})? te/i);
       rijen.push({ vraag: `${v.nr}. doos: ${v.zicht} te zien, ? onder de doek (goed: ${r})`, antwoord: `${n} in het vak`, f });
     }
   } else {
@@ -323,7 +324,7 @@ if (fouten.length) {
   console.error("VERKLAPPERS / FOUTEN:\n" + fouten.join("\n"));
   process.exit(1);
 }
-console.log(`Verklapcontrole: ${rijen.length} foute antwoorden nagelopen; geen zin noemt het antwoord, geen "omgedraaid" bij omgedraaid, geen "1 te veel/weinig" bij de doos.`);
+console.log(`Verklapcontrole: ${rijen.length} foute antwoorden nagelopen; geen zin noemt het antwoord, geen "1 te veel/weinig" bij de doos.`);
 
 /* ---------- de tabel ---------- */
 const cel = (z: string) => kaal(z).replace(/\|/g, "/");
@@ -334,7 +335,7 @@ const H3 = VRAGEN[2] as HuisVraag;
 const VOORBEELDEN: [string, Fout][] = [
   ["Huisje: alles in het paarse vak", huisFout(H3, 7)],
   ["Huisje: alles in het oranje vak", huisFout(H3, 0)],
-  ["Huisje: de delen omgedraaid (niet gezegd)", huisFout(H3, 4)],
+  ["Huisje: de delen omgedraaid", huisFout(H3, 4)],
   ["Huisje: 1 te weinig", huisFout(H3, 2)],
   ["Huisje: te veel", huisFout(H3, 5)],
   ["Huisje: 1 pion in het vak, te weinig", huisFout(H3, 1)],
@@ -361,7 +362,7 @@ In de les staan de getallen in de kleur van het vak: paars = het eerste deel, or
 - **1e fout:** Bliepo's scherm 1,5 seconde rood (geen fout-geluidje), de dingen schudden even en blijven liggen. Bliepo zegt de eerste zin en de hint (1 uiting); de pijl staat erbij als snelkoppeling en ± 0,7 s na de zin gaat het vanzelf verder (BOUWREGELS 15.27, sinds 10 november 2026; het draaiboek wacht hier op de pijl, 15.27 gaat voor). Noemt de hint het getal onder het paarse vak, dan krijgt dat getal een rondje; bij de 3 huisjes het huisje, bij de doos de doos. Na de pijl gaan de vakken leeg en zegt Bliepo de opdracht kort opnieuw (§3 F.2). **In de proef** (na Ja) blijven de dingen liggen (§3 A.2).
 - **2e fout:** de uitleg bij de denkfout (laatste tabel), dan "Kom, we doen het samen." (of een variant, 5 in totaal). Bliepo legt het ene deel zelf in het paarse vak (bij de doos: de doek gaat open en Bliepo legt de ballen op 1 na; bij de huisjes alles op 1 bal na) en het kind sleept de rest (de kleine stap; het handje van Synthesis, §3 F.6). Daarna het andere deel onder het vak, "Samen hebben we 9 gesplitst in 6 en 3." (of een variant), en de les gaat vanzelf door. Sleept het kind 20 s niets, dan legt Bliepo de rest zelf ("Kijk, ik leg de rest erbij. …").
 - **2e fout in de proef:** geen samen voordoen: "Dat is nog lastig. We kijken eerst samen hoe splitsen werkt." en dan de uitleg (draaiboek §3 A.4).
-- **Verklappen (15.17):** de hint wijst naar het getal onder het paarse vak (dat staat al in de opdracht) of naar de doek, nooit naar het andere deel. Bij \`omgedraaid\` zegt Bliepo niet dat de delen omgedraaid zijn; bij de doos zegt hij bij 1 ernaast alleen dat het dichtbij is ("Je legde er 6. Je zit er dichtbij." / "Bijna! 6 is het net niet.", 5 varianten; zoals de gouden les Tellen). Komt bij dezelfde doos nog een antwoord dat 1 ernaast zit, dan een variant zonder hetzelfde woord.
+- **Verklappen (15.17):** de hint wijst naar het getal onder het paarse vak (dat staat al in de opdracht) of naar de doek, nooit naar het andere deel. Bij \`omgedraaid\` zegt Bliepo duidelijk dat het andersom is (besluit Sara, 29 november 2026); bij de doos zegt hij bij 1 ernaast alleen dat het dichtbij is ("Je legde er 6. Je zit er dichtbij." / "Bijna! 6 is het net niet.", 5 varianten; zoals de gouden les Tellen). Komt bij dezelfde doos nog een antwoord dat 1 ernaast zit, dan een variant zonder hetzelfde woord.
 - **Twee keer dezelfde denkfout:** "weer" en een andere uitleg (laatste kolom), alleen als Bliepo de 1e keer al zei wat er mis was. Hetzelfde foute antwoord 2 keer: de eerste zin wordt "Er liggen weer 5 pionnen in het paarse vak." / "Je legde er weer 6." / "Je koos weer 4." (elk 3 varianten).
 - **Varianten (18 november 2026):** elke zin bij een fout bestaat in varianten (§5). De les kiest willekeurig, maar nooit 2 keer achter elkaar dezelfde zin, ook niet over vragen heen (gedeelde kiezer \`nooit-dubbel.ts\`). In §2 en §3 staat per fout antwoord 1 vaste variant als voorbeeld; het script loopt ALLE varianten na (verklappen, waarheid, enkelvoud en meervoud, geen opdracht bij de 2e fout, geen getal 2 keer in 1 zin, nooit het woord "fout") en speelt de kiezer 20.000 keer na.
 - **Niet duidelijk (\`onduidelijk\`):** komt hier niet voor (elke foute verdeling heeft een denkfout); als vangnet een zin uit BLIEPO-KARAKTER.md §10.

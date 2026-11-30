@@ -185,8 +185,8 @@ const REGELS: Regel[] = [
   [/^Na de (\d+) komt eerst het getal dat 1 groter is$/, (m, c) => c.v.soort === "natien" && +m[1] === 10 && c.g === 11],
   [/^Na de (\d+) komen getallen met 2 cijfers$/, (m) => +m[1] === 10],
   /* Wat is meer. */
-  [/^(?:(\d+)|Dat getal) zeg je eerder als je telt$|^Dat komt eerder als je telt$/, (m, c) => !!c.v.meer && c.X === Math.min(c.v.meer.a, c.v.meer.b) && (m[1] === undefined || +m[1] === c.X)],
-  [/^Het getal dat je later zegt als je telt, is meer$|^Op de getallenlijn staat het getal dat meer is, verder naar rechts$|^Tel maar in je hoofd$|^Welk getal zeg je later$|^Hoe verder je komt als je telt, hoe meer het is$|^Wat later komt, is meer$|^Wat je later zegt als je telt, is meer$/, (_, c) => c.v.soort === "meer"],
+  [/^(?:(\d+)|Dat getal) zeg je eerder als je telt$|^Dat komt eerder als je telt$|^Dat getal komt eerder als je telt$|^Als je telt, komt (\d+) eerder$/, (m, c) => !!c.v.meer && c.X === Math.min(c.v.meer.a, c.v.meer.b) && (m[1] === undefined || +m[1] === c.X) && (m[2] === undefined || +m[2] === c.X)],
+  [/^Het getal dat je later zegt als je telt, is meer$|^Op de getallenlijn staat het getal dat meer is, verder naar rechts$|^Tel maar in je hoofd$|^Welk getal zeg je later$|^Hoe verder je komt als je telt, hoe meer het is$|^Wat later komt, is meer$|^Als je telt, wordt het steeds meer$|^Na een getal komt altijd een getal dat meer is$|^Het getal dat later komt, is meer$|^Wat je later zegt als je telt, is meer$/, (_, c) => c.v.soort === "meer"],
   /* Op volgorde (xs = hoe het kind de kaarten legde). */
   [/^Na (\d+) legde je (\d+)(, het grootste getal)?$|^Na (\d+) komt bij jou (?:meteen )?(\d+)(, het grootste getal)?$/, (m, c) => {
     const a = +(m[1] ?? m[4]);
@@ -198,10 +198,20 @@ const REGELS: Regel[] = [
     const i = c.xs.indexOf(+m[2]);
     return i >= 0 && c.xs[i + 1] === +m[1] && +m[1] !== c.v.goed.split(",").map(Number)[i + 1];
   }],
+  /* 15.64: 2 kaarten andersom (de rest ligt goed). */
+  [/^Je legde (\d+) en (\d+) (?:weer )?andersom$|^(\d+) en (\d+) liggen (?:weer )?andersom$/, (m, c) => {
+    const a = +(m[1] ?? m[3]);
+    const b = +(m[2] ?? m[4]);
+    const goed = c.v.goed.split(",").map(Number);
+    const i = c.xs.indexOf(a);
+    const j = c.xs.indexOf(b);
+    return c.f.code === "twee-andersom" && i >= 0 && j > i && goed[i] === b && goed[j] === a;
+  }],
+  [/^Het is weer andersom$|^Het kleinere getal hoort eerst$|^Het kleinste getal hoort eerst$|^Het kleinste hoort vooraan$|^Leg het kleinste getal (?:eerst|vooraan)$|^Eerst het kleinere getal, dan het grotere$/, (_, c) => c.f.code === "twee-andersom"],
   [/^Dat is het grootste getal$/, (_, c) => c.f.code === "volgorde-omgedraaid" && c.xs[1] === Math.max(...c.xs)],
   [/^Zoek steeds het kleinste getal dat nog over is$|^Er komt steeds 1 bij$|^Sla geen getal over$|^Tel maar hardop verder$|^Welk getal komt dan$/, (_, c) => c.v.soort === "orden"],
   [/^Tussen (\d+) en (\d+) hoort nog een getal$/, (m, c) => +m[2] - +m[1] >= 2 && c.xs[c.xs.indexOf(+m[1]) + 1] === +m[2]],
-  [/^Daar hoort nog een getal tussen$|^Er hoort nog een getal tussen$|^Je sloeg een getal over$|^Er is een getal overgeslagen$|^Ik mis een getal in de rij$/, (_, c) => c.f.code === "getal-overgeslagen"],
+  [/^Daar hoort nog een getal tussen$|^Er hoort nog een getal tussen$|^Je sloeg een getal over$|^Er is een getal overgeslagen$|^Er ontbreekt een getal in de rij$/, (_, c) => c.f.code === "getal-overgeslagen"],
   [/^Na (\d+) komt het getal dat 1 groter is$/, (m, c) => c.v.soort === "orden" && c.v.goed.split(",").slice(0, -1).includes(m[1])],
   [/^Elk getal is 1 groter dan het getal ervoor$|^Van klein naar groot: het kleinste vooraan, dan steeds 1 groter$|^We gaan van klein naar groot$|^Het kleinste getal komt eerst$|^Dan steeds 1 groter$|^We beginnen met het kleinste getal$|^Het kleinste komt eerst$/, (_, c) => c.v.soort === "orden"],
   [/^Je legde het grootste getal vlak na (\d+)$/, (m, c) => +m[1] === c.xs[0] && c.xs[1] === Math.max(...c.xs)],
@@ -238,7 +248,7 @@ const REGELS: Regel[] = [
   [/^Dan tel je (\d+) (verder|terug) tot de (\d+)$/, (m, c) => +m[3] === c.v.n && Math.abs(c.X - c.v.n!) === +m[1] && m[2] === (c.X < c.v.n! ? "verder" : "terug")],
   [/^Van (\d+) naar de (\d+) is het ver: je telt (\d+) (verder|terug)$/, (m, c) => +m[1] === c.X && +m[2] === c.v.n && Math.abs(c.X - c.v.n!) === +m[3] && +m[3] >= 5 && m[4] === (c.X < c.v.n! ? "verder" : "terug")],
   [/^Van (\d+) tel je (\d+) (verder|terug) tot de (\d+)$/, (m, c) => +m[1] === c.X && +m[4] === c.v.n && Math.abs(c.X - c.v.n!) === +m[2] && m[3] === (c.X < c.v.n! ? "verder" : "terug")],
-  [/^Tel in je hoofd vanaf elk bordje$|^Hoe minder je hoeft te tellen, hoe dichterbij$|^Hoe minder tellen, hoe dichterbij$|^Probeer het bij elk bordje in je hoofd$|^Tel bij elk bordje in je hoofd hoe ver het is$|^Kies het getal dat het minst ver is$|^We zetten de getallen op een lijn en tellen de sprongen$/, (_, c) => c.v.soort === "dichtst"],
+  [/^Tel in je hoofd vanaf elk bordje$|^Hoe minder je hoeft te tellen, hoe dichterbij$|^Hoe minder tellen, hoe dichterbij$|^Probeer het bij elk bordje in je hoofd$|^Waar hoef je het minst te tellen$|^Waar ben je het snelst klaar met tellen$|^Tel bij elk bordje in je hoofd hoe ver het is$|^Kies het getal dat het minst ver is$|^We zetten de getallen op een lijn en tellen de sprongen$/, (_, c) => c.v.soort === "dichtst"],
   /* Ongeveer. */
   [/^(?:(\d+)|Dat getal|Dat) ligt vlak (na|voor) de (\d+)$/, (m, c) => (m[1] === undefined || +m[1] === c.X) && c.X === +m[3] + (m[2] === "na" ? 1 : -1) && c.v.labels!.includes(+m[3])],
   [/^(?:(\d+)|Dat getal|Dat) ligt tussen de (\d+) en de (\d+)$/, (m, c) => (m[1] === undefined || +m[1] === c.X) && c.X > +m[2] + 1 && c.X < +m[3] - 1 && c.v.labels!.includes(+m[2]) && c.v.labels!.includes(+m[3])],
@@ -558,7 +568,7 @@ const beeldVan = (v: Vraag) =>
         ? `${v.meer!.a} of ${v.meer!.b}`
         : `lijn ${v.van}–${v.tot}${v.streepjes ? ` (streepjes ${v.streepjes.join(", ")})` : ""}, raketje bij ${v.raketje}${v.wezens ? `, ${v.wezens.map((w) => `${w.soort} bij ${w.n}`).join(", ")}` : ""}`;
 const vraagNaam = (v: Vraag) => `${v.nr}. ${soortNaam[v.soort]}: ${beeldVan(v)} → ${v.goed}${v.soort === "orden" ? "" : ` (keuzes ${v.opties.join(" / ")})`}`;
-const rondje = (f: Fout) => (!f.licht ? "geen rondje" : f.licht.soort === "getal" ? `rondje om de ${f.licht.n}` : f.licht.soort === "bordje" ? `rondje om bordje ${f.licht.n}` : `rondje om vak ${f.licht.i + 1}`);
+const rondje = (f: Fout) => (!f.licht ? "geen gele rand" : f.licht.soort === "getal" ? `gele rand om de ${f.licht.n}` : f.licht.soort === "bordje" ? `gele rand om bordje ${f.licht.n}` : `gele rand om vak ${f.licht.i + 1}`);
 const rijen = VRAGEN.flatMap((v) =>
   Object.entries(foutenVan(v)).map(
     ([a, f]) => `| ${vraagNaam(v)} | ${a} | \`${f.code}\` — ${f.denkfout}${f.noot ? ` *(${f.noot})*` : ""} | ${kaal(f.eerste) || "(zin uit BLIEPO-KARAKTER.md §10)"} | ${kaal(f.hint)} | ${rondje(f)}; ${f.scherm} | ${f.eigen ? "**eigen invulling, niet van Synthesis**" : "Synthesis"} — ${f.bron} |`,
@@ -600,7 +610,7 @@ Gemaakt op 10 november 2026 **uit de code** met \`npx tsx scripts/fouttabel-geta
 De getallen op de lijn zijn wit; in de les zijn de getallen in Bliepo's zinnen dus wit (2.2), behalve de 13 en 14 sterren in het verhaaltje bij "wat is meer": die zijn geel, zoals de sterren in beeld (2.1, 14.27). Hier zonder kleur.
 
 **Zo werkt het bij een fout — 2 POGINGEN (BOUWREGELS 15.9 en 15.11):**
-- **1e fout:** Bliepo's scherm 1,5 seconde rood (geen fout-geluidje). De knoppen gaan weg (bij "wat staat er bij" gaat het vinkje weg; bij op volgorde blijven de kaarten even liggen en glijden daarna terug). Bliepo zegt de eerste zin en de hint; een rood rondje staat om het getal (of vak, of bordje) dat hij noemt, nooit om het antwoord, en alleen als hij dat getal ook echt noemt. Daarna gaat de les vanzelf door (15.27): de vraag in andere woorden en het kind mag opnieuw. Zo staat er altijd een vraag of opdracht in beeld (15.37, F16).
+- **1e fout:** Bliepo's scherm 1,5 seconde rood (geen fout-geluidje). De knoppen gaan weg (bij "wat staat er bij" gaat het vinkje weg; bij op volgorde blijven de kaarten even liggen en glijden daarna terug). Bliepo zegt de eerste zin en de hint; een felle gele rand staat om het getal (of vak, of bordje) dat hij noemt, nooit om het antwoord, en alleen als hij dat getal ook echt noemt. Daarna gaat de les vanzelf door (15.27): de vraag in andere woorden en het kind mag opnieuw. Zo staat er altijd een vraag of opdracht in beeld (15.37, F16).
 - **Verklappen (15.17), strenger sinds 18 november 2026:** de eerste zin zegt alleen wat zeker is over wat het kind koos (het raketje staat verder, of minder ver); er blijven altijd 2 keuzes over (bij "wat is meer" zijn er maar 2 keuzes en bij "na 10" valt de 1 al af door de vraag: dan noemt Bliepo alleen de regel of de kant). Bij de 1e keer zegt hij nooit "vlak voor", "vlak na" of "1 streepje" (dan weet je het antwoord), en "bijna" of "dichtbij" alleen als er dan nog 2 keuzes dichtbij zijn. De hint telt vanaf een getal dat geen keuze is die nog over is, en zegt nooit hoeveel streepjes het is. Het script rekent dat voor ELKE variant na.
 - **2e fout:** een korte uitleg bij de denkfout (1 reactie; nu mag "1 streepje", want het antwoord komt daarna toch in beeld), dan samen: Bliepo zet de getallen klaar en springt over de lijn, 1 per keer, elke sprong krijgt een boog die blijft staan (draaiboek §0, §3 E.3). Bij het doel komt het getal op de lijn (nu pas het antwoord in beeld). Dan de kleine stap: het kind tikt het getal (of het ding) aan, of sleept de laatste kaart in het vak (het hulphandje komt vanzelf na ± 6 s). Daarna gaat de les door.
 - **Twee keer dezelfde denkfout:** Bliepo zegt "weer" en legt het anders uit (alleen als hij de 1e keer al zei wat er mis was).
@@ -636,7 +646,7 @@ ${hints}
 |---|---|---|---|---|---|
 ${uitlegRijen}
 
-Bij de 2e fout zegt Bliepo "${ZIN.uitlegSamen[0]}", telt hij de bogen (1, 2, 3; het rondje staat even om het getal waar elke boog landt), zegt "${ZIN.uitlegSamenKlaar[0]}" en het kind tikt de 3 aan ("${kaal(ZIN.uitlegSamenStap[0])}"). Daarna: "${ZIN.uitlegSamenNa[0]}" (na het vangnet: "${ZIN.uitlegSamenZelf[0]}"). Bij goed: een lofzin en "${kaal(ZIN.uitlegWaarom[0])}"
+Bij de 2e fout zegt Bliepo "${ZIN.uitlegSamen[0]}", telt hij de bogen (1, 2, 3; het getal waar elke boog landt krijgt even een felle gele rand), zegt "${ZIN.uitlegSamenKlaar[0]}" en het kind tikt de 3 aan ("${kaal(ZIN.uitlegSamenStap[0])}"). Daarna: "${ZIN.uitlegSamenNa[0]}" (na het vangnet: "${ZIN.uitlegSamenZelf[0]}"). Bij goed: een lofzin en "${kaal(ZIN.uitlegWaarom[0])}"
 
 Bij het springen in de uitleg (draaiboek §3 B): alleen de getallen 1, 2 en 3 zijn wit en tikbaar. Tikt het kind een getal verder dan het volgende (een sprong overslaan), dan blijft het raketje staan en zegt Bliepo "${ZIN.uitlegOverslaan[0].join(" ")}" (bij de 3 in 1 keer: "${ZIN.uitlegHeleStuk[0].join(" ")}"; de 2e keer: "${ZIN.uitlegOverslaanWeer[0].join(" ")}"). Elke variant eindigt met wat het kind doet, want de les wacht daarna op een tik (F16). Na 3 keer, of 20 s niets, springt Bliepo zelf: "${ZIN.uitlegSpringZelf[0]}" Dit telt niet als fout (geen rood scherm), zoals bij Synthesis.
 

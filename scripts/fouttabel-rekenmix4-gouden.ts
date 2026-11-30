@@ -116,13 +116,13 @@ for (const v of VRAGEN) {
     for (const z of alles) {
       nietWaar(waar, z, /dichtbij|bijna|scheelt|net niet|\biets\b|klein beetje/i, Math.abs(x - v.n) <= 2, "bijna/dichtbij, maar het scheelt meer dan 2");
       nietWaar(waar, z, /te veel|2 keer geteld|zo veel zijn er niet/i, x > v.n, "te veel, maar het kind koos minder");
-      nietWaar(waar, z, /nog niet allemaal|te weinig|Er mist|Er missen|overgeslagen|niet geteld|nog meer/i, x < v.n, "te weinig, maar het kind koos meer");
-      nietWaar(waar, z, /Er mist nog 1 |Er is 1 |Je hebt 1 /, Math.abs(x - v.n) === 1, "1 verschil, maar het is meer");
+      nietWaar(waar, z, /nog niet allemaal|te weinig|Er mist|Er missen|Er ontbreekt|Er ontbreken|overgeslagen|niet geteld|nog meer/i, x < v.n, "te weinig, maar het kind koos meer");
+      nietWaar(waar, z, /Er mist nog 1 |Er ontbreekt nog 1 |Er is 1 |Je hebt 1 /, Math.abs(x - v.n) === 1, "1 verschil, maar het is meer");
       nietWaar(waar, z, /een paar/, Math.abs(x - v.n) >= 2, "een paar, maar het is er 1");
       nietWaar(waar, z, /rij voor rij|Begin bovenaan/, v.vorm === "rijen", "rij voor rij / begin bovenaan, maar ze liggen niet in rijen");
       nietWaar(waar, z, /van boven naar beneden/, v.vorm === "los", "van boven naar beneden, alleen bij door elkaar");
       nietWaar(waar, z, /alleen de (?!bovenste|onderste)|tellen niet mee|telt niet mee|Zoek (alle|de) |Kijk overal/, v.vorm === "druk", "alleen de …, maar het is geen druk plaatje");
-      nietWaar(waar, z, /bovenste|onderste|beide rijen|andere rij|\brij\b(?! voor)/, v.vorm === "samen" || /rij voor rij/.test(kaal(z)), "bovenste/onderste rij, maar het zijn geen 2 rijen samen");
+      nietWaar(waar, z, /bovenste|onderste|beide rijen|allebei de rijen|andere rij|\brij\b(?! voor)/, v.vorm === "samen" || /rij voor rij/.test(kaal(z)), "bovenste/onderste rij, maar het zijn geen 2 rijen samen");
       nietWaar(waar, z, /maar een deel|alleen bovenaan|alleen onderaan/, v.vorm === "samen" && !!v.delen?.includes(x) && x < v.n, "maar een deel, maar het gekozen getal is geen rij");
       nietWaar(waar, z, /alleen bovenaan|ook de onderste/, v.delen?.[0] === x, "bovenaan, maar het gekozen getal is de onderste rij");
       nietWaar(waar, z, /alleen onderaan|ook de bovenste/, v.delen?.[1] === x && v.delen?.[0] !== x, "onderaan, maar het gekozen getal is de bovenste rij");

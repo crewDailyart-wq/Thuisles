@@ -198,8 +198,8 @@ export const ZIN = {
     isBriefje(d)
       ? [`Hier is ${de(d)}. Het is van papier, en het getal staat erop.`, `Kijk, dit briefje is een rechthoek. Er staat ${kn(d)} op.`, `Hier ligt ${de(d)}. Kijk maar naar het getal.`]
       : [`Hier is ${de(d)}. Hij is rond, en het getal staat erop.`, `Kijk, deze munt is rond. Er staat een ${kn(d)} op.`, `Hier ligt ${de(d)}. Kijk maar naar het getal.`],
-  samenWaarJij: (d: GeldSoort) => ["Tik jij op het geld in het rondje?", `Nu jij! Tik op ${deVorm(d)} in het rondje.`],
-  samenWaarHand: ["Tik op het geld in het rondje.", "Tik maar op het geld in het rondje."],
+  samenWaarJij: (d: GeldSoort) => ["Tik jij op het geld met de gele rand?", `Nu jij! Tik op ${deVorm(d)} met de gele rand.`],
+  samenWaarHand: ["Tik op het geld met de gele rand.", "Tik maar op het geld met de gele rand."],
   samenWaarKlaar: (d: GeldSoort) => [`Ja, dat is ${de(d)}.`, `Goed zo! Dat is ${de(d)}.`, `Precies, daar ligt ${de(d)}.`],
   /* Na het vangnet (Bliepo deed de stap zelf): "Kijk, …", nooit "Ja" alsof het kind het deed (keuring Meer-minder). */
   samenWaarZelf: (d: GeldSoort) => [`Kijk, hier is ${de(d)}.`, `Kijk, ik tik ${isBriefje(d) ? "het" : "hem"} aan. Dit is ${de(d)}.`],
@@ -220,8 +220,8 @@ export const ZIN = {
   /** De zwevende munten: Bliepo wijst de munten van 1 euro aan die nog niet gevonden zijn; het kind tikt de laatste. */
   samenBelEen: ["Hier is een munt van {1:geel} euro.", "Kijk, dit is een munt van {1:geel} euro.", "Deze munt is {1:geel} euro."],
   samenBelNog: ["En hier nog een.", "En deze ook.", "En kijk, hier ligt er ook een."],
-  samenBelJij: ["Er is er nog {1:geel}. Tik jij erop?", "Nu jij! Tik op de laatste munt, in het rondje.", "Nog {1:geel} munt. Tik jij op de munt in het rondje?"],
-  samenBelHand: ["Tik op de munt in het rondje.", "Tik maar op de munt in het rondje."],
+  samenBelJij: ["Er is er nog {1:geel}. Tik jij erop?", "Nu jij! Tik op de laatste munt, die met de gele rand.", "Nog {1:geel} munt. Tik jij op de munt met de gele rand?"],
+  samenBelHand: ["Tik op de munt met de gele rand.", "Tik maar op de munt met de gele rand."],
   samenBelKlaar: (n: number) => [`Ja, nu heb je alle ${g(n, "geel")} munten van {1:geel} euro.`, `Goed zo! Dat zijn alle ${g(n, "geel")} munten van {1:geel} euro.`, `Precies, nu zijn ze er alle ${g(n, "geel")}.`],
   samenBelZelf: ["Kijk, dit is de laatste munt van {1:geel} euro.", "Kijk, ik tik hem aan. Dit is de laatste munt van {1:geel} euro."],
   /** Hetzelfde antwoord 2 keer: niet 2 keer dezelfde eerste zin (geleerd bij Tellen). Bliepo zegt wat hij ziet. */
@@ -236,7 +236,7 @@ export const ZIN = {
   extraN: (n: number) => [`We oefenen er nog ${g(n, "wit")} van net.`, `Nog ${g(n, "wit")} vragen om te oefenen.`],
   terugLastig: ["Die oefenen we een andere keer nog eens.", "Dit oefenen we een andere keer nog eens. Dat komt goed."],
   /** Het einde. */
-  slot: ["Nu ken je de munten en de briefjes.", "Je hebt goed gewerkt vandaag! Je kent nu de munten en de briefjes.", "Mooi gewerkt! Je weet nu hoe je ziet hoeveel geld het is."],
+  slot: ["Nu ken je de munten en de briefjes.", "Je hebt goed gewerkt vandaag! Je kent nu de munten en de briefjes.", "Mooi gewerkt! Je kunt nu zien hoeveel geld het is."],
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
 };
 
@@ -256,8 +256,8 @@ export function geldReactie(v: Vraag): Rijtje {
   }
   const d = v.soort === "waar" ? v.doel : v.ding;
   const e = eenheid(d);
-  if (isBriefje(d)) return rij([`Ja, dit briefje is ${kn(d)} ${e}.`, `Ja, er staat ${kn(d)} op.`, `Dit is het briefje van ${kn(d)} ${e}.`, `${kn(d)} ${e}, op een rechthoek van papier.`, `Zie je, het getal op het briefje is ${kn(d)}.`, `Precies, dit is ${kn(d)} ${e}.`, `Dat klopt, het is het briefje van ${kn(d)} ${e}.`], [4]);
-  return rij([`Ja, deze munt is ${kn(d)} ${e} waard.`, `Ja, er staat een ${kn(d)} op.`, `Dit is de munt van ${kn(d)} ${e}.`, `${kn(d)} ${e}, en hij is rond.`, `Zie je, het getal op de munt is ${kn(d)}.`, `Precies, dit is ${kn(d)} ${e}.`, `Dat klopt, het is de munt van ${kn(d)} ${e}.`], [4]);
+  if (isBriefje(d)) return rij([`Ja, dit briefje is ${kn(d)} ${e}.`, `Ja, er staat ${kn(d)} op.`, `Dit is het briefje van ${kn(d)} ${e}.`, `Dit briefje van ${kn(d)} ${e} is een rechthoek van papier.`, `Zie je, het getal op het briefje is ${kn(d)}.`, `Precies, dit is ${kn(d)} ${e}.`, `Dat klopt, het is het briefje van ${kn(d)} ${e}.`], [4]);
+  return rij([`Ja, deze munt is ${kn(d)} ${e} waard.`, `Ja, er staat een ${kn(d)} op.`, `Dit is de munt van ${kn(d)} ${e}.`, `Deze munt van ${kn(d)} ${e} is rond.`, `Zie je, het getal op de munt is ${kn(d)}.`, `Precies, dit is ${kn(d)} ${e}.`, `Dat klopt, het is de munt van ${kn(d)} ${e}.`], [4]);
 }
 export const REACTIE_JA = [0, 1];
 export const REACTIE_ROBOT = 4;
@@ -330,7 +330,7 @@ const HINT = {
   /* Bij "Wat is dit?" (er is maar 1 geld in beeld; het rondje staat erom). */
   ditBriefje: ["Dit geld is een rechthoek van papier: een briefje. Lees het getal erop.", "Kijk naar de vorm: dit is een briefje. Lees het getal erop.", "Dit geld is niet rond. Het is een briefje. Lees het getal erop."],
   ditMunt: ["Lees het getal op deze munt.", "Kijk welk getal er op deze munt staat.", "Dit geld is rond: het is een munt. Lees het getal erop."],
-  heelGetalDit: ["Lees het hele getal op dit briefje.", "Kijk naar alle cijfers op dit briefje.", "Tel de cijfers op dit briefje. Lees ze allemaal."],
+  heelGetalDit: ["Lees het hele getal op dit briefje.", "Kijk naar alle cijfers op dit briefje.", "Kijk hoeveel cijfers er op dit briefje staan. Lees ze allemaal."],
   middenDit: ["Kijk naar het midden van deze munt. Lees ook het getal.", "Lees het getal op deze munt.", "Welke kleur heeft het midden van deze munt? Lees ook het getal."],
   kleurDit: ["Kijk naar de kleur van dit briefje. Lees ook het getal.", "Lees het getal op dit briefje.", "Welke kleur heeft dit briefje? Lees ook het getal."],
   getalDitMunt: ["Lees het getal op deze munt.", "Kijk welk getal er op deze munt staat.", "Op deze munt staat een getal. Lees het maar."],
@@ -353,14 +353,14 @@ const ANDERS = {
 const UITLEG = {
   munt: ["Een munt is rond. Een briefje is een rechthoek van papier.", "Munten zijn rond en van metaal. Briefjes zijn van papier.", "Geld dat rond is, is een munt."],
   briefje: ["Een briefje is een rechthoek van papier. Een munt is rond.", "Briefjes zijn van papier. Munten zijn rond en van metaal.", "Geld van papier is een briefje."],
-  getal: ["Het getal op het geld zegt hoeveel het waard is.", "Elk geld heeft een eigen getal.", "Op geld staat altijd een getal. Zo weet je hoeveel het is."],
+  getal: ["Het getal op het geld zegt hoeveel het waard is.", "Op elke munt en elk briefje staat een eigen getal.", "Op geld staat altijd een getal. Zo weet je hoeveel het is."],
   cijfer: ["Een {0:wit} erachter maakt het getal groter.", "Elk cijfer hoort bij het getal, ook de {0:wit}.", "Met een {0:wit} erachter is het een ander getal."],
   knoop: ["Een knoop is geen geld.", "Een knoop zit aan je jas. Het is geen geld.", "Met een knoop kun je niets kopen."],
 };
 const SCHERM = {
-  waar: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat van het kaartje; een rood rondje om het gekozen geld zolang Bliepo het noemt (nooit om het antwoord); dan de hint en het kind mag opnieuw kiezen (alle 3 kaartjes blijven, geen pijl)",
-  wat: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; Bliepo zegt wat het kind koos; dan komen dezelfde 3 knoppen terug met de hint, met een rood rondje om het geld in beeld (het enige geld; het antwoord is een knop)",
-  bellen: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); een rood rondje om de munt of knoop die het kind aantikte zolang Bliepo hem noemt; de gevonden munten houden hun vinkje; de hint is de nieuwe opdrachtzin (geen pijl)",
+  waar: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat van het kaartje; een felle gele rand om het gekozen geld zolang Bliepo het noemt (nooit om het antwoord; 15.61); dan de hint en het kind mag opnieuw kiezen (alle 3 kaartjes blijven, geen pijl)",
+  wat: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; Bliepo zegt wat het kind koos; dan komen dezelfde 3 knoppen terug met de hint, met een felle gele rand om het geld in beeld (het enige geld; het antwoord is een knop)",
+  bellen: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); een felle gele rand om de munt of knoop die het kind aantikte zolang Bliepo hem noemt; de gevonden munten houden hun vinkje; de hint is de nieuwe opdrachtzin (geen pijl)",
 };
 
 /** "staan 2 cijfers" / "staat 1 cijfer". */
@@ -408,7 +408,7 @@ export function geldFout(v: Vraag, x: Ding): Fout {
   if (v.soort === "wat") {
     if (code === "geen-geld")
       return maak({
-        v: { eerste: ["Je koos een knoop. Een knoop heeft gaatjes.", "Je tikte op de knoop. Maar een knoop heeft gaatjes.", "Een knoop? Daar zitten gaatjes in. Hier niet."], hint: HINT.geldDit, uitleg: UITLEG.knoop, weerEerste: [], weerUitleg: [] },
+        v: { eerste: ["Je koos een knoop. Een knoop heeft gaatjes.", "Je tikte op de knoop. Maar een knoop heeft gaatjes.", "Een knoop? Daar zitten gaatjes in. In geld niet."], hint: HINT.geldDit, uitleg: UITLEG.knoop, weerEerste: [], weerUitleg: [] },
         scherm: SCHERM.wat,
         rondje: "geld",
       });
@@ -489,7 +489,7 @@ export function geldFout(v: Vraag, x: Ding): Fout {
   }
   return maak({
     v: {
-      eerste: [`Je koos ${de(xs)}. Kijk maar, dat getal staat erop.`, `Je tikte op ${de(xs)}. Dat is ook een ${vorm(xs)}, maar een ${isBriefje(xs) ? "ander" : "andere"}.`, `Dit is ${de(xs)}. We zoeken een ander getal.`],
+      eerste: [`Je koos ${de(xs)}. Kijk maar welk getal erop staat.`, `Je tikte op ${de(xs)}. Dat is ook een ${vorm(xs)}, maar een ${isBriefje(xs) ? "ander" : "andere"}.`, `Dit is ${de(xs)}. We zoeken een ander getal.`],
       hint: isBriefje(doel) ? HINT.getalBriefjes : HINT.getalMunten,
       uitleg: UITLEG.getal,
       weerEerste: [`Je koos weer een ${vorm(xs)} met een ander getal.`, `Weer een ${vorm(xs)} met een ander getal, zie ik.`],

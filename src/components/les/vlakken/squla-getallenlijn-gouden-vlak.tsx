@@ -19,7 +19,9 @@
  *     krijgt alleen een vinkje (6.5, 7.8a).
  *   - `orden`: de kaarten slepen of aantikken naar de vakken (meldt `{ soort: "ordenStand", vakken }`); `terug` ophogen
  *     = alle kaarten glijden terug; `zet` = Bliepo legt een kaart in een vak (samen voordoen).
- *   - `licht`: het RODE RONDJE om wat Bliepo noemt (7.8; alleen als hij het noemt). Nooit om het antwoord.
+ *   - `licht`: wat Bliepo noemt (alleen als hij het noemt; nooit het antwoord). Sinds 30 november 2026 (Sara, BOUWREGELS
+ *     15.61) geen rood rondje meer: alleen een felle gele RAND om precies dat getal, bordje, vak of wezen (1 keer
+ *     gebakken, HARDE REGEL 7); het ding zelf houdt zijn kleur, er ligt niets overheen.
  *   - `hulphand`: het HULPHANDJE (15.19): de les zet het na ± 6 s stilte bij een opdracht; nooit een knop.
  *   - `golf` ophogen = een rustige lichtgolf (7.6) op een plek.
  * Maten in punten van het vlak (980 × 720).
@@ -110,6 +112,8 @@ interface Scene {
   zetExtra(extra: number[]): void;
   zetGrijs(tik: number[] | null): void;
   zetLicht(l: GLLicht): void;
+  /** Het aangetikte getal licht op: alleen een felle rand (29 nov 2026, Sara). */
+  zetAangetikt(n: number | null): void;
   legKaart(n: number, plek: Punt, snel?: boolean): void;
   golfOp(p: Punt): void;
 }
@@ -135,7 +139,12 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     bogenSleutel = "";
     kaarten = new Map<number, Box>();
     bordT = new Map<number, number>();
-    rondje!: Img;
+    /** De felle rand om een vak of wezen dat Bliepo noemt (15.61), achter het plaatje. */
+    randIm: Img | null = null;
+    /** Het getal (op de lijn of een bordje) dat Bliepo noemt: dat krijgt een felle rand (15.61). */
+    lichtGetal: number | null = null;
+    aangetikt: number | null = null;
+    bordTekst = new Map<number, Txt>();
     lichtSl = "";
     tikbaar: number[] | null = null;
 
@@ -147,13 +156,8 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       if (font) this.font = font;
     }
 
-    preload() {
-      this.load.image("gl-rondje", "/rondje/rondje-rood-2.png");
-    }
-
     maak() {
       maakPlaatjes(this);
-      this.rondje = this.add.image(0, 0, "gl-rondje").setVisible(false).setDepth(30);
     }
 
     tekst(x: number, y: number, t: string, grootte: number) {
@@ -183,7 +187,10 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       this.raketN = null;
       this.bogenGfx = null;
       this.bogenSleutel = "";
-      this.rondje.setVisible(false);
+      this.randIm?.destroy();
+      this.randIm = null;
+      this.lichtGetal = null;
+      this.bordTekst.clear();
       this.lichtSl = "";
     }
 
@@ -238,6 +245,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
         this.tover(bord, { vertraging: i * 90 });
         const t = this.bewaar(this.tekst(x, BORD_Y - 34, String(n), 56).setDepth(2));
         this.tover(t, { vertraging: i * 90 });
+        this.bordTekst.set(n, t);
         this.bordT.set(n, i);
       });
     }
@@ -356,6 +364,26 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
         this.extraTekst.set(n, t);
         this.tover(t);
       }
+      this.randGetallen();
+    }
+
+    zetAangetikt(n: number | null) {
+      this.aangetikt = n;
+      this.randGetallen();
+    }
+
+    /** Het aangetikte getal en het getal dat Bliepo noemt: alleen een felle rand (15.61), de rest gewoon. */
+    randGetallen() {
+      for (const [k, t] of [...this.labels, ...this.extraTekst, ...this.bordTekst]) {
+        if (!t.active) continue;
+        const aan = k === this.aangetikt || k === this.lichtGetal;
+        const dik = Math.max(4, Math.round(parseInt(String(t.style.fontSize), 10) / 8));
+        t.setStroke(aan ? "#ffd400" : "#0a1a4a", aan ? dik * 1.5 : dik);
+        if (aan) {
+          t.setShadow(0, 0, "#fff23a", 14, true, false);
+          t.setAlpha(1);
+        } else t.setShadow(0, 0, "#000000", 0, false, false);
+      }
     }
 
     /** Alleen de getallen die het kind mag tikken zijn wit; de rest is dof (draaiboek §0). */
@@ -368,34 +396,53 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       const sl = JSON.stringify(l);
       if (sl === this.lichtSl) return;
       this.lichtSl = sl;
-      let doel: { x: number; y: number; b: number; h: number } | null = null;
       const b = this.beeld;
-      if (l?.soort === "getal" && b.soort === "lijn") {
-        const t = this.labels.get(l.n) ?? this.extraTekst.get(l.n);
-        const p = getalPlek(b, l.n);
-        doel = { x: p.x, y: p.y, b: t ? Math.max(30, t.displayWidth) : 34, h: t ? t.displayHeight * 0.8 : 34 };
-      } else if (l?.soort === "bordje" && b.soort === "bordjes") {
-        const i = b.getallen.indexOf(l.n);
-        if (i >= 0) doel = { x: bordX(i, b.getallen.length), y: BORD_Y - 34, b: 90, h: 70 };
-      } else if (l?.soort === "vak" && b.soort === "orden") doel = { x: vakX(l.i, b.vakken.length), y: VAK_Y, b: 100, h: 100 };
-      else if (l?.soort === "wezen" && b.soort === "lijn") {
-        const { x } = lijnX(b);
-        const n = l.naam === "raketje" ? this.raketN : (b.wezens ?? []).find((z) => z.soort === l.naam)?.n;
-        if (n !== null && n !== undefined) {
-          const p = wezenPlek(l.naam, x(n));
-          doel = { x: p.x, y: p.y, b: p.b * 0.8, h: p.h * 0.7 };
-        }
-      }
-      if (!doel) {
-        this.rondje.setVisible(false);
-        return;
-      }
-      this.rondje
-        .setPosition(doel.x, doel.y)
-        .setDisplaySize(doel.b * 1.15 + 44, doel.h * 1.4 + 50)
-        .setRotation(-0.026)
-        .setAlpha(1)
-        .setVisible(true);
+      this.randIm?.destroy();
+      this.randIm = null;
+      /* Een getal op de lijn of op een bordje: de letters krijgen een felle rand (zoals het aangetikte getal). */
+      this.lichtGetal = (l?.soort === "getal" && b.soort === "lijn") || (l?.soort === "bordje" && b.soort === "bordjes") ? l.n : null;
+      this.randGetallen();
+      /* Een vak of een wezen: hetzelfde plaatje met een felle rand, achter het plaatje zelf. */
+      let bron: Img | null = null;
+      let vak: Punt | null = null;
+      if (l?.soort === "vak" && b.soort === "orden") vak = { x: vakX(l.i, b.vakken.length), y: VAK_Y };
+      else if (l?.soort === "wezen" && b.soort === "lijn") bron = (l.naam === "raketje" ? this.raket : this.wezenImg.get(l.naam)) ?? null;
+      if (vak) this.randIm = this.bewaar(this.plaats(this.texRand("vak"), vak.x, vak.y).setDepth(0.9));
+      else if (bron?.active) this.randIm = this.bewaar(this.add.image(bron.x, bron.y, this.texRand(bron.texture.key)).setScale(bron.scaleX, bron.scaleY).setDepth(bron.depth - 0.1));
+    }
+
+    /**
+     * Sterk oplichten (15.61; zoals texRand in squla-splitsen-vlak.tsx): hetzelfde plaatje met een felle gele rand en een
+     * gloed erbuiten, 1 keer gebakken (HARDE REGEL 7). Zelfde midden; de rand valt buiten het plaatje.
+     */
+    texRand(basis: string) {
+      const naam = `${basis}-rand`;
+      if (this.textures.exists(naam)) return naam;
+      const bron = this.textures.get(basis).getSourceImage() as HTMLCanvasElement;
+      const w = bron.width;
+      const h = bron.height;
+      const m = Math.min(w, h);
+      const dik = Math.max(3, m * 0.045);
+      const pad = Math.ceil(m * 0.22);
+      const doek = document.createElement("canvas");
+      doek.width = w + 2 * pad;
+      doek.height = h + 2 * pad;
+      const c = doek.getContext("2d")!;
+      const vorm = document.createElement("canvas");
+      vorm.width = w;
+      vorm.height = h;
+      const v = vorm.getContext("2d")!;
+      v.drawImage(bron, 0, 0);
+      v.globalCompositeOperation = "source-in";
+      v.fillStyle = "#fff23a";
+      v.fillRect(0, 0, w, h);
+      c.shadowColor = "#ffd400";
+      c.shadowBlur = m * 0.14;
+      for (let i = 0; i < 16; i++) c.drawImage(vorm, pad + Math.cos((i / 16) * 2 * Math.PI) * dik, pad + Math.sin((i / 16) * 2 * Math.PI) * dik);
+      c.shadowBlur = 0;
+      c.drawImage(bron, pad, pad);
+      this.textures.addCanvas(naam, doek);
+      return naam;
     }
 
     /** Een kaart naar een plek (in een vak of terug), of meteen (tijdens het slepen). */
@@ -456,6 +503,8 @@ export function GetallenlijnGoudenVlak({ beeld, raketje = null, bogen = [], extr
   const bogenSl = JSON.stringify(bogen);
   const extraSl = extra.join(",");
   const tikSl = tik ? tik.join(",") : "";
+  /* Wat het kind net aantikte; weg bij een nieuw beeld of een nieuwe tikronde. */
+  const [aangetikt, setAangetikt] = useState<number | null>(null);
   const lichtSl = JSON.stringify(licht);
 
   useEffect(() => {
@@ -478,6 +527,14 @@ export function GetallenlijnGoudenVlak({ beeld, raketje = null, bogen = [], extr
   useEffect(() => {
     scene?.zetLicht(JSON.parse(lichtSl) as GLLicht);
   }, [scene, lichtSl, b, extraSl, raketje]);
+  useEffect(() => {
+    scene?.zetAangetikt(aangetikt);
+  }, [scene, aangetikt, tikSl, extraSl]);
+  useEffect(() => {
+    if (!aangetikt) return;
+    const t = setTimeout(() => setAangetikt(null), 3500);
+    return () => clearTimeout(t);
+  }, [aangetikt]);
   const golfKeer = useRef(golf?.keer ?? 0);
   useEffect(() => {
     if (!scene || !golf || golf.keer === golfKeer.current) return;
@@ -595,7 +652,10 @@ export function GetallenlijnGoudenVlak({ beeld, raketje = null, bogen = [], extr
               data-ding={String(n)}
               data-plek="getal"
               aria-label={`Getal ${n}`}
-              onClick={() => meld({ soort: "getalTik", n })}
+              onClick={() => {
+                setAangetikt(n);
+                meld({ soort: "getalTik", n });
+              }}
             />
           );
         })}

@@ -702,7 +702,7 @@ const gouden: Lesdraaiboek = {
      squla-rekentaal-keuken.tsx staan; deze les gebruikt hem niet meer. */
   eindscherm: true,
   eindOnderwerp: "Rekentaal",
-  eindLeerzin: "Je kunt nu rekenwoorden gebruiken.",
+  eindLeerzin: "Je kent nu woorden zoals groot en klein, vol en leeg.",
   eindPlaatje: "/voorwerpen/rt-pannenkoek.png",
   eindKaartZin: EIND_TIK_KAART,
   async speel(l) {

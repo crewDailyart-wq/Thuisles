@@ -129,7 +129,7 @@ type Staat = {
 };
 const STAAT = new WeakMap<Lesgids, Staat>();
 
-const LEEG_M: Omit<GeldProps, "nr"> = { groot: null, kaarten: [], kaartenActief: false, zweven: false, uit: [], goed: [], fout: [], licht: [], gekozen: [], rondje: true, verbind: null, geteld: null, vakken: false, sfeer: null, vlieg: null, paneel: true, vooraf: GELD_VOORAF };
+const LEEG_M: Omit<GeldProps, "nr"> = { groot: null, kaarten: [], kaartenActief: false, zweven: false, uit: [], goed: [], fout: [], licht: [], gekozen: [], rondje: true, randLicht: true, verbind: null, geteld: null, vakken: false, sfeer: null, vlieg: null, paneel: true, vooraf: GELD_VOORAF };
 const LEEG_G: Partial<GoudenGeldProps> = { kies: null, grootTik: false, hulphand: null };
 
 const st = (l: Lesgids): Staat => {
@@ -563,7 +563,9 @@ async function waarVraag(l: Lesgids, v: Waarvraag, id: string, eersteVraag: bool
 
 /** De keuzeknoppen bij Bliepo tegelijk met de zinnen. Een tik tijdens de zin telt. Geen pijl (l.kies vervangt hem). */
 async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[]): Promise<string> {
-  const p = l.kies(opties, { direct: true, weetniet: false });
+  /* 15.72 (Sara, 29/30 nov 2026): bij het geld de keuzes in het midden ONDER het geld, ruim naast elkaar (er is daar
+     genoeg ruimte); de vraag zelf blijft rechtsboven bij Bliepo. `midden` = de bovenkant van de rij (punten van 1280 × 720). */
+  const p = l.kies(opties, { direct: true, weetniet: false, midden: 470 });
   log(l, "vraag", { zin: zinnen.join(" "), opties });
   /* De vraag is 1 uiting (LESRECEPT, geleerd bij Tellen en Meer-minder). */
   const z = zeg(l, zinnen.join(" "));

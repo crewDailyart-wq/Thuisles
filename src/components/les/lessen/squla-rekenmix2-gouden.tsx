@@ -276,7 +276,16 @@ const opgaveVan = (v: Rmvraag): RmgOpgave => {
 /** Het eerste plaatje om te kiezen staat op plek 0 (zonder voorbeeld) of 1 (met het voorbeeld bovenaan). */
 const eerstePlek = (v: Rmvraag) => (metVoorbeeld(v) ? 1 : 0);
 const kaartPlekken = (v: Rmvraag) => v.keuzes.map((_, k) => eerstePlek(v) + k);
-const beeldVan = (v: Rmvraag): Partial<GoudenRekenmixProps> => ({ opgave: opgaveVan(v), nummers: [], kleur: "wit", tikbaar: false, tikbaarOp: undefined, vierkant: true, vinkje: null, hand: null });
+const beeldVan = (v: Rmvraag): Partial<GoudenRekenmixProps> => ({ opgave: opgaveVan(v), nummers: [], kleur: "wit", tikbaar: false, tikbaarOp: undefined, vierkant: true, vinkje: null, hand: null, licht: [] });
+/**
+ * Oplichten wat Bliepo noemt (Sara, 29/30 nov 2026, BOUWREGELS 15.61): "bovenaan" = het plaatje bovenaan; "elk", "alle" of
+ * "een voor een" = de 3 plaatjes om uit te kiezen. Anders niets.
+ */
+function lichtVan(v: Rmvraag, zin: string): number[] {
+  if (metVoorbeeld(v) && /bovenaan/i.test(zin)) return [0];
+  if (/\belk\b|\belke\b|\balle\b|een voor een/i.test(zin)) return kaartPlekken(v);
+  return [];
+}
 
 /**
  * Het kind tikt een plaatje (alleen een vinkje erop; nog een tik haalt het weg, een ander plaatje neemt het over) en dan
@@ -286,12 +295,15 @@ const beeldVan = (v: Rmvraag): Partial<GoudenRekenmixProps> => ({ opgave: opgave
 async function kiesPlaatje(l: Lesgids, v: Rmvraag, zinnen: string[]): Promise<number> {
   let gekozen: number | null = null;
   const e = eerstePlek(v);
-  zet(l, { tikbaar: true, tikbaarOp: kaartPlekken(v), vinkje: null });
+  /* 15.61: noemt de vraag of de hint een plaatje ("de boterham bovenaan"), dan licht dat op zolang Bliepo praat. */
+  const licht = lichtVan(v, zinnen.join(" "));
+  zet(l, { tikbaar: true, tikbaarOp: kaartPlekken(v), vinkje: null, licht });
   log(l, "vraag", { zin: zinnen.join(" "), opties: ["plaatje"] });
   l.verderWeg?.();
   const z = zeg(l, zinnen.join(" "));
   z.catch(() => {});
   void z.then(() => log(l, "vraag-klaar"), () => {});
+  if (licht.length) void z.finally(() => zet(l, { licht: [] })).catch(() => {});
   for (;;) {
     type Uit = { t: { soort: string; index: number } | null };
     const tik: Promise<Uit> = l.wachtOpVlak<{ soort: string; index: number }>("telTik").then((t) => ({ t }));
@@ -305,7 +317,7 @@ async function kiesPlaatje(l: Lesgids, v: Rmvraag, zinnen: string[]): Promise<nu
     zet(l, { vinkje: gekozen === null ? null : e + gekozen });
   }
   log(l, "tik", { nakijken: gekozen });
-  zet(l, { tikbaar: false, vinkje: gekozen === null ? null : e + gekozen });
+  zet(l, { tikbaar: false, vinkje: gekozen === null ? null : e + gekozen, licht: [] });
   return gekozen as number;
 }
 
@@ -323,11 +335,12 @@ async function samenKijken(l: Lesgids, v: Rmvraag) {
   /* Alle zinnen van samen kijken in 1 keer gekozen (dezelfde functie als het fouttabel-script). */
   const samen = samenZinnen(variant, v);
   for (const [j, { niv, k }] of volgorde.entries()) {
-    zet(l, { hand: e + k });
+    /* 15.67: het plaatje waar Bliepo over praat, licht op (en het handje wijst het aan). */
+    zet(l, { hand: e + k, licht: [e + k] });
     log(l, "kijk-plaatje", { k, niv });
     await zegDoor(l, samen.plaatjes[j]);
   }
-  zet(l, { hand: null, tikbaar: true, tikbaarOp: kaartPlekken(v) });
+  zet(l, { hand: null, tikbaar: true, tikbaarOp: kaartPlekken(v), licht: [] });
   zetTestAntwoord(`tel-${goedIdx}`);
   haak(l, { soort: "kaartSamen", goed: `tel-${goedIdx}`, vraag: v.id });
   let klok: ReturnType<typeof setTimeout> | undefined;
@@ -456,14 +469,21 @@ async function plaatjeVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promi
     if (poging === 1) {
       /* 1e fout: de vraag verdwijnt; de eerste zin (vanzelf door), dan mag het kind opnieuw kiezen, met de hint (een vraag: geen pijl).
          Na de hint komt de vraag terug, zodat het kind weet wat het moet doen (F16, BOUWREGELS 15.37). */
-      zet(l, { vinkje: null });
+      /* 15.61: "Daar zit juist …" gaat over het plaatje dat het kind koos: dat licht op. */
+      zet(l, { vinkje: null, licht: [e + k] });
       await zegDoor(l, fz[0]);
+      zet(l, { licht: [] });
       zinnen = [fz[1], opnieuwZin(variant, v, fz[1])];
       eersteX = x;
       eersteZin = fz[0];
     } else {
       /* 2e fout (15.11): uitleg, samen kijken, door. */
-      await zegDoor(l, ...fz);
+      /* Per zin licht op waar hij over gaat: eerst het gekozen plaatje, dan wat de uitleg noemt (15.61, 15.67). */
+      for (const [i, z] of fz.entries()) {
+        zet(l, { licht: i === 0 ? [e + k] : lichtVan(v, z) });
+        await zegDoor(l, z);
+      }
+      zet(l, { licht: [] });
       await zegDoor(l, variant("samenHelp", ZIN.samenHelp));
       await samenKijken(l, v);
       zet(l, { vinkje: null });
@@ -494,7 +514,7 @@ const gouden: Lesdraaiboek = {
      squla-rekenmix-gouden-vlak.tsx staan; deze les gebruikt hem niet meer. */
   eindscherm: true,
   eindOnderwerp: "Rekenmix 2",
-  eindLeerzin: "Je kunt nu meer en minder zien.",
+  eindLeerzin: "Je ziet nu waar meer of minder op zit.",
   eindPlaatje: "/voorwerpen/boterham-veel-kaas.png",
   eindKaartZin: EIND_TIK_KAART,
   async speel(l) {

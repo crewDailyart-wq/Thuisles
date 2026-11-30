@@ -219,7 +219,7 @@ for (const v of VRAGEN) {
     vorige.set(sleutel, vorm(z));
     return z;
   };
-  const ond = ["Die is lastig, hè.", "We zoeken het samen.", "Ik help je een stukje.", "Kom, we kijken samen."];
+  const ond = ["Die is lastig, hè.", "We zoeken het samen.", "Ik help je een stukje.", "Ik kijk even met je mee."];
   let ondNr = 0;
   const pak = <T,>(l: T[]) => l[Math.floor(toeval() * l.length)];
   for (let i = 0; i < 20000; i++) {
@@ -332,9 +332,9 @@ Gemaakt op 10 november 2026, bijgewerkt op 18 november 2026 (warme zinnen in var
 Huisnummers staan wit op een donker bordje; in de les zijn de getallen in Bliepo's zinnen dus wit (2.2). Hier zonder kleur.
 
 **Zo werkt het bij een fout — 2 POGINGEN (BOUWREGELS 15.9 en 15.11):**
-- **1e fout:** Bliepo's scherm 1,5 seconde rood (geen fout-geluidje). De knoppen gaan weg (bij typen wordt het vak leeg; bij slepen glijdt het huis terug). Bliepo zegt de eerste zin en de hint; een rood rondje staat om het buurhuis dat hij noemt (nooit om het antwoord). Daarna gaat de les vanzelf door (15.27): de vraag in andere woorden en het kind mag opnieuw.
+- **1e fout:** Bliepo's scherm 1,5 seconde rood (geen fout-geluidje). De knoppen gaan weg (bij typen wordt het vak leeg; bij slepen glijdt het huis terug). Bliepo zegt de eerste zin en de hint; het buurhuis dat hij noemt wordt even groter met een witte rand (nooit het antwoord; 15.73). Daarna gaat de les vanzelf door (15.27): de vraag in andere woorden en het kind mag opnieuw.
 - **Verklappen (15.17):** de eerste zin zegt alleen iets over het gekozen nummer; er blijven altijd 2 keuzes over. Bliepo noemt nooit 2 buren tegelijk ("tussen 15 en 17" zou 16 verklappen). Zou de eerste zin toch maar 1 keuze overlaten, dan zegt hij alleen "Huis 37 past niet op deze plek." Het script rekent dat per fout antwoord na.
-- **2e fout:** een korte uitleg bij de denkfout, "Kom, we tellen samen." (5 varianten) en dan telt Bliepo langs de huizen (elk huis krijgt even het rondje, hij zegt het nummer). Bij het gat komt het nummer op het bordje. Dan de kleine stap: het kind tikt het huis met het nieuwe nummer aan, of sleept het goede huis naar de lege plek (het hulphandje komt vanzelf na ± 6 s). Daarna gaat de les door.
+- **2e fout:** een korte uitleg bij de denkfout, "Kom, we tellen samen." (5 varianten) en dan telt Bliepo langs de huizen (elk huis wordt even groter met een witte rand, hij zegt het nummer). Bij het gat komt het nummer op het bordje. Dan de kleine stap: het kind tikt het huis met het nieuwe nummer aan, of sleept het goede huis naar de lege plek (het hulphandje komt vanzelf na ± 6 s). Daarna gaat de les door.
 - **Twee keer dezelfde denkfout:** Bliepo zegt "weer" en legt het anders uit (alleen als hij de 1e keer al zei wat er mis was).
 - **Hetzelfde getal 2 keer:** de eerste zin wordt "Je koos weer …" ("Je typte weer …", "Je sleepte weer huis …"; 3 varianten).
 - **Varianten (18 november 2026):** elke zin die terugkomt heeft een rijtje versies (§5 en §6). De les kiest met de gedeelde kiezer: nooit 2 keer achter elkaar dezelfde zin, ook niet over vragen heen ("Je koos 9." en "Je koos 27." tellen als dezelfde zin). In de tabellen van §3 en §4 staat steeds de eerste versie. Een getal klinkt nooit 2 keer in 1 stuk: noemt de eerste zin een getal, dan kiest de les een hint zonder dat getal, en de nieuwe poging herhaalt geen getal uit de hint.
@@ -357,7 +357,7 @@ Huisnummers staan wit op een donker bordje; in de les zijn de getallen in Bliepo
 | \`alleen-tientalcijfer\` | typte alleen het eerste cijfer (2 voor 20) | draaiboek §7 (gezien bij zoeken) |
 | \`onduidelijk\` | niet duidelijk: geen reden verzonnen | BLIEPO-KARAKTER.md §10 |
 
-## 2. De hint per vraag (het buurhuis krijgt een rood rondje)
+## 2. De hint per vraag (het buurhuis krijgt een witte rand)
 
 | Vraag | Soort | Hints (de les kiest er 1, steeds een andere; geen enkele eindigt met een vraag) | Rondje om huis (alleen als de hint dat huis noemt) |
 |---|---|---|---|

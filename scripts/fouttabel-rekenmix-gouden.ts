@@ -103,7 +103,7 @@ for (const v of VRAGEN) {
     };
     klopt(BIJNA_RM, Math.abs(x - v.n) <= 2, "bijna/dichtbij/iets, maar het scheelt meer dan 2");
     klopt(/te veel|2 keer geteld|zo veel liggen er niet/i, x > v.n, "te veel, maar het kind koos minder");
-    klopt(/nog niet allemaal|te weinig|niet geteld|nog meer|overgeslagen|Er mist|Er missen|\bmeer\.$/i, x < v.n, "te weinig, maar het kind koos meer");
+    klopt(/nog niet allemaal|te weinig|niet geteld|nog meer|overgeslagen|Er mist|Er missen|Er ontbreekt|Er ontbreken|\bmeer\.$/i, x < v.n, "te weinig, maar het kind koos meer");
     klopt(new RegExp(`\\b1 ${v.ding.een}\\b`), Math.abs(x - v.n) === 1, "precies 1 verschil, maar het scheelt meer");
     klopt(/een paar/, Math.abs(x - v.n) >= 2, "een paar, maar het scheelt er maar 1");
     klopt(/rij voor rij|bovenaan/, v.vorm === "rijen", "rij voor rij / bovenaan, maar ze liggen niet in rijen");

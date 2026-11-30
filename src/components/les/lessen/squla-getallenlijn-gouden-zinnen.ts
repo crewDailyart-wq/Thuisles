@@ -286,8 +286,9 @@ export const ZIN = {
   uitlegSamenTel: (k: number) => `${w(k)}.`,
   /** Na "1. 2. 3.": het getal niet nog een keer (was: "Dat zijn 3 sprongen."). */
   uitlegSamenKlaar: ["Zoveel sprongen maakte het raketje.", "Zo vaak sprong het raketje.", "Zoveel bogen zijn het. Elke boog is 1 sprong."],
-  uitlegSamenStap: ["Tik jij op de {3:wit}?", "Tik jij de {3:wit} aan?"],
-  uitlegSamenHand: ["Tik op de {3:wit}.", "Tik maar op de {3:wit}."],
+  /* 29 nov 2026 (Sara): zeg erbij dat het getal op de getallenlijn staat. */
+  uitlegSamenStap: ["Tik jij de {3:wit} aan op de getallenlijn?", "Zoek de {3:wit} op de getallenlijn. Tik jij erop?"],
+  uitlegSamenHand: ["Tik op de {3:wit} op de getallenlijn.", "Tik maar op de {3:wit} op de getallenlijn."],
   /** Na de kleine stap (het kind tikte de 3 aan); na het vangnet zonder "Ja". */
   uitlegSamenNa: ["Ja, zo ver sprong het raketje.", "Ja, daar staat het raketje nu.", "Precies, tot daar sprong het raketje."],
   uitlegSamenZelf: ["Kijk, zo ver sprong het raketje.", "Kijk, daar staat het raketje nu."],
@@ -355,7 +356,7 @@ export const ZIN = {
     if (v.soort === "bij" || v.soort === "natien" || v.soort === "ongeveer") return [`Hier staat het raketje: bij de ${w(n)}.`, `En hier staat het raketje: bij de ${w(n)}.`, `Kijk, bij de ${w(n)} staat het raketje.`];
     if (v.soort === "wie") return [`Bij de ${w(v.n!)} staat ${NAAM[v.goed as Wezen]}.`, `Kijk, bij de ${w(v.n!)} staat ${NAAM[v.goed as Wezen]}.`, `Hier is de ${w(v.n!)}. Daar staat ${NAAM[v.goed as Wezen]}.`];
     /* Was: "De 14 komt 1 verder. Dus 14 is meer." (het getal 2 keer achter elkaar). */
-    if (v.soort === "meer") return [`De ${w(v.meer!.b)} komt 1 sprong verder. Dat getal is dus meer.`, `Daarna komt ${w(v.meer!.b)}. Wat later komt, is meer.`];
+    if (v.soort === "meer") return [`De ${w(v.meer!.b)} komt 1 sprong verder. Dat getal is dus meer.`, `Daarna komt ${w(v.meer!.b)}. Het getal dat later komt, is meer.`];
     if (v.soort === "dichtst") {
       /* De 2 getallen zijn net gezegd ("We springen van de 18 naar de 20."): hier alleen het aantal sprongen. */
       const d = Math.abs(n - v.n!);
@@ -375,8 +376,8 @@ export const ZIN = {
       return [`Sleep jij de ${n} naar het laatste vak?`, `Nu de ${n} nog. Sleep jij hem naar het laatste vak?`];
     }
     if (v.soort === "wie") return ["Tik jij erop?", "Wil jij erop tikken?"];
-    if (v.soort === "meer" || v.soort === "dichtst") return [`Tik jij op de ${w(Number(v.goed))}?`, `Tik jij de ${w(Number(v.goed))} aan?`];
-    return ["Tik jij op dat getal?", "Tik jij dat getal aan?"];
+    if (v.soort === "meer" || v.soort === "dichtst") return [`Tik jij de ${w(Number(v.goed))} aan op de getallenlijn?`, `Zoek de ${w(Number(v.goed))} op de getallenlijn. Tik jij erop?`];
+    return ["Tik jij dat getal aan op de getallenlijn?", "Zoek dat getal op de getallenlijn. Tik jij erop?"];
   },
   samenHand: (v: Vraag): string[] => {
     if (v.soort === "orden") {
@@ -384,7 +385,7 @@ export const ZIN = {
       return [`Sleep de ${n} hierheen.`, `Sleep de ${n} maar hierheen.`];
     }
     if (v.soort === "wie") return [`Tik op ${NAAM[v.goed as Wezen]}.`, `Tik maar op ${NAAM[v.goed as Wezen]}.`];
-    return [`Tik op de ${w(Number(v.goed))}.`, `Tik maar op de ${w(Number(v.goed))}.`];
+    return [`Tik op de ${w(Number(v.goed))} op de getallenlijn.`, `Tik maar op de ${w(Number(v.goed))} op de getallenlijn.`];
   },
   samenKlaar: (v: Vraag): string[] => {
     const n = Number(v.goed);
@@ -432,9 +433,9 @@ export function lijnReactie(v: Vraag): Rijtje {
   if (v.soort === "bij")
     return rij([`Ja, het raketje staat bij de ${G}.`, `Ja, na de ${w(g - 1)} komt de ${G}.`, `Het raketje staat bij de ${G}.`, `Na de ${w(g - 1)} komt de ${G}.`, `Zie je, de ${G} hoort bij het raketje.`, `Precies, het raketje staat bij de ${G}.`, `Dat klopt: na de ${w(g - 1)} komt de ${G}.`], [4]);
   if (v.soort === "natien")
-    return rij([`Ja, na de ${w(10)} komt de ${w(11)}.`, "Ja, de lijn gaat gewoon door.", `Na de ${w(10)} komt de ${w(11)}.`, `De lijn gaat door: ${w(11)}.`, `Zie je, na de ${w(10)} tel je verder: ${w(11)}.`, `Precies, na de ${w(10)} komt de ${w(11)}.`, `Dat klopt: de lijn telt gewoon verder.`], [4]);
+    return rij([`Ja, na de ${w(10)} komt de ${w(11)}.`, "Ja, de lijn gaat gewoon door.", `Na de ${w(10)} komt de ${w(11)}.`, `De lijn gaat door: ${w(11)}.`, `Zie je, na de ${w(10)} tel je verder: ${w(11)}.`, `Precies, na de ${w(10)} komt de ${w(11)}.`, `Dat klopt: de getallen gaan gewoon door.`], [4]);
   if (v.soort === "meer")
-    return rij([`Ja, ${G} is meer dan ${w(v.meer!.a)}.`, `Ja, ${G} zeg je later als je telt.`, `${G} is meer dan ${w(v.meer!.a)}.`, `${G} komt na ${w(v.meer!.a)}.`, `Zie je, ${G} is het grootst.`, `Precies, ${G} is meer dan ${w(v.meer!.a)}.`, `Dat klopt: ${G} komt later als je telt.`], [4]);
+    return rij([`Ja, ${G} is meer dan ${w(v.meer!.a)}.`, `Ja, als je telt, komt ${G} later.`, `${G} is meer dan ${w(v.meer!.a)}.`, `${G} komt na ${w(v.meer!.a)}.`, `Zie je, ${G} is het grootst.`, `Precies, ${G} is meer dan ${w(v.meer!.a)}.`, `Dat klopt: ${G} komt later als je telt.`], [4]);
   if (v.soort === "orden") {
     const r = v.goed.split(",").map((n) => w(Number(n))).join(", ");
     return rij([`Ja, van klein naar groot: ${r}.`, "Ja, er komt steeds 1 bij.", `Van klein naar groot: ${r}.`, "Er komt steeds 1 bij.", "Zie je, elk getal is 1 meer dan het vorige.", "Precies, er komt steeds 1 bij.", `Dat klopt: ${r}.`], [4]);
@@ -470,6 +471,7 @@ export const DENKFOUTEN = [
   "streepje-overgeslagen",
   "kleiner-gekozen",
   "volgorde-omgedraaid",
+  "twee-andersom",
   "getal-overgeslagen",
   "kleiner-erna",
   "ding-ervoor",
@@ -582,9 +584,9 @@ export function foutReactie(kies: Kies, f: Fout, poging: 1 | 2, eerder: Fout | n
   return [kies("uitleg", passend(v.uitleg), (z) => begin(z) !== begin(eersteZin))];
 }
 
-const SCHERM_KIES = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; een rood rondje om het getal dat Bliepo noemt (nooit om het antwoord); dan de vraag in andere woorden en dezelfde keuzes terug (geen pijl)";
-const SCHERM_WIE = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat weg; een rood rondje om het getal op de lijn dat Bliepo noemt; dan de vraag in andere woorden (geen pijl)";
-const SCHERM_ORDEN = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de kaarten blijven even liggen, met een rood rondje om de kaart die Bliepo noemt (nooit om het antwoord); daarna glijden ze terug (geen schudden, geen rood) en komt de opdracht opnieuw";
+const SCHERM_KIES = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; een felle gele rand om het getal dat Bliepo noemt (nooit om het antwoord); dan de vraag in andere woorden en dezelfde keuzes terug (geen pijl)";
+const SCHERM_WIE = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat weg; een felle gele rand om het getal op de lijn dat Bliepo noemt; dan de vraag in andere woorden (geen pijl)";
+const SCHERM_ORDEN = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de kaarten blijven even liggen, met een felle gele rand om de kaart die Bliepo noemt (nooit om het antwoord); daarna glijden ze terug (geen schudden, geen rood) en komt de opdracht opnieuw";
 
 /** De vaste variant voor de fouttabel (per vraag een andere, zodat de tabel ze allemaal laat zien). */
 const vast = <T,>(lijst: T[], v: { nr: number }) => lijst[v.nr % lijst.length];
@@ -606,7 +608,7 @@ export function hintAnker(v: Vraag, over: string[], x?: string): number {
 const HINT_BIJ_KAAL = ["Kijk recht onder het raketje. Tel de streepjes vanaf een getal dat je ziet.", "Zoek een getal dat je ziet. Tel vanaf daar de streepjes tot het raketje.", "Probeer het nog eens. Tel de streepjes tot het raketje."];
 
 /**
- * De hints: hoe je zoekt, vanaf een getal dat je ziet (een rood rondje om dat getal als Bliepo het noemt). Een hint zegt
+ * De hints: hoe je zoekt, vanaf een getal dat je ziet (een felle gele rand om dat getal als Bliepo het noemt). Een hint zegt
  * nooit hoeveel streepjes het is (was: "Begin bij de 5 en tel 1 streepje verder.": dat is bijna het antwoord, 15.17). Elk
  * rijtje heeft een hint zonder getal, zodat een getal niet 2 keer achter elkaar klinkt.
  */
@@ -627,7 +629,7 @@ export function hintsVan(v: Vraag, over: string[] = [], x?: string): string[] {
   }
   /* Keuring 20 november 2026 (15.36, 15.37): bij "het dichtst bij" staan alleen de 3 bordjes in beeld, geen lijn en geen
      sprongen. De hint zegt dus niets over sprongen, maar over tellen in je hoofd vanaf de bordjes die het kind ziet. */
-  if (v.soort === "dichtst") return ["Tel in je hoofd vanaf elk bordje. Hoe minder je hoeft te tellen, hoe dichterbij.", "Hoe minder tellen, hoe dichterbij. Probeer het bij elk bordje in je hoofd.", "Tel bij elk bordje in je hoofd hoe ver het is. Kies het getal dat het minst ver is."];
+  if (v.soort === "dichtst") return ["Tel in je hoofd vanaf elk bordje. Waar hoef je het minst te tellen?", "Probeer het bij elk bordje in je hoofd. Waar ben je het snelst klaar met tellen?", "Tel bij elk bordje in je hoofd hoe ver het is. Kies het getal dat het minst ver is."];
   return ["Kijk welk getal op de lijn het dichtst bij het raketje staat.", "Zoek het getal op de lijn dat vlak bij het raketje staat.", "Het raketje staat vlak bij een getal op de lijn. Zoek dat getal."];
 }
 /** De vaste hint van een vraag (voor de fouttabel). */
@@ -788,14 +790,14 @@ export function lijnFout(x: string, v: Vraag): Fout {
         soort: "kleiner",
         denkfout: `groter en kleiner verwisseld (${X} is minder dan ${ander})`,
         licht: null,
-        scherm: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; geen rondje (op de lijn staan alleen 10, 15 en 20); dan de vraag in andere woorden",
+        scherm: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; geen gele rand (op de lijn staan alleen 10, 15 en 20); dan de vraag in andere woorden",
         over: andere,
         bron: "eigen invulling (draaiboek §8: niet in Count the Jumps)",
         noot: "2 keuzes: na 1 fout blijft er altijd 1 over; Bliepo noemt alleen de regel, niet het antwoord",
-        eerste: [`${Xw} zeg je eerder als je telt.`, `Je koos ${Xw}. Dat getal zeg je eerder als je telt.`, `${Xw}? Dat komt eerder als je telt.`],
+        eerste: [`Als je telt, komt ${Xw} eerder.`, `Je koos ${Xw}. Dat getal komt eerder als je telt.`, `${Xw}? Dat komt eerder als je telt.`],
         hint: hintsVan(v),
-        uitleg: ["Hoe verder je komt als je telt, hoe meer het is.", `${Xw} zeg je eerder als je telt. Wat later komt, is meer.`],
-        uitlegLos: ["Hoe verder je komt als je telt, hoe meer het is.", "Wat je later zegt als je telt, is meer."],
+        uitleg: ["Als je telt, wordt het steeds meer.", `Als je telt, komt ${Xw} eerder. Het getal dat later komt, is meer.`],
+        uitlegLos: ["Als je telt, wordt het steeds meer.", "Na een getal komt altijd een getal dat meer is."],
         weerEerste: [],
         weerUitleg: [],
       });
@@ -826,6 +828,28 @@ export function lijnFout(x: string, v: Vraag): Fout {
         weerEerste: ["Je legde ze weer van groot naar klein.", "Ze liggen weer van groot naar klein.", "Weer van groot naar klein, zie ik."],
         weerUitleg: ["Het kleinste getal komt eerst.", "We beginnen met het kleinste getal."],
       });
+    /* 15.64 (Sara, 29 nov 2026): 2 kaarten verwisseld (de rest klopt): Bliepo zegt dat ze andersom liggen en welke eerst hoort. */
+    const mis = xs.map((n, i) => i).filter((i) => xs[i] !== goed[i]);
+    if (!aflopend && mis.length === 2 && xs[mis[0]] === goed[mis[1]] && xs[mis[1]] === goed[mis[0]]) {
+      const groot = xs[mis[0]];
+      const klein = xs[mis[1]];
+      return maak(v, {
+        x,
+        code: "twee-andersom",
+        soort: "andersom",
+        denkfout: `legde ${groot} en ${klein} andersom`,
+        licht: { soort: "vak", i: mis[0] },
+        scherm: SCHERM_ORDEN,
+        over: [],
+        bron: "eigen invulling (BOUWREGELS 15.64: andersom is andersom)",
+        eerste: [`Je legde ${w(groot)} en ${w(klein)} andersom. Het kleinste getal hoort eerst.`, `${w(groot)} en ${w(klein)} liggen andersom. Het kleinste hoort vooraan.`],
+        hint,
+        uitleg: [`${w(groot)} en ${w(klein)} liggen andersom. Het kleinere getal hoort eerst.`, `Je legde ${w(groot)} en ${w(klein)} andersom. Leg het kleinste getal eerst.`],
+        uitlegLos: ["Het kleinere getal hoort eerst.", "Leg het kleinste getal eerst."],
+        weerEerste: [`${w(groot)} en ${w(klein)} liggen weer andersom.`, "Het is weer andersom."],
+        weerUitleg: ["Leg het kleinste getal vooraan.", "Eerst het kleinere getal, dan het grotere."],
+      });
+    }
     const a = xs[p - 1];
     const b = xs[p];
     if (b > a)
@@ -843,7 +867,7 @@ export function lijnFout(x: string, v: Vraag): Fout {
         uitleg: [`Tussen ${w(a)} en ${w(b)} hoort nog een getal.`, `Je legde ${w(b)} na ${w(a)}. Daar hoort nog een getal tussen.`, `Na ${w(a)} komt het getal dat 1 groter is.`],
         uitlegLos: ["Er hoort nog een getal tussen.", "Elk getal is 1 groter dan het getal ervoor."],
         /* Zonder "weer": de 1e keer zei Bliepo alleen waar het misging ("Na 5 legde je 7."), niet dat er een getal was overgeslagen. */
-        weerEerste: ["Je sloeg een getal over.", "Er is een getal overgeslagen.", "Ik mis een getal in de rij."],
+        weerEerste: ["Je sloeg een getal over.", "Er is een getal overgeslagen.", "Er ontbreekt een getal in de rij."],
         weerUitleg: ["Er komt steeds 1 bij.", "Elk getal is 1 groter dan het getal ervoor."],
       });
     return maak(v, {
@@ -859,7 +883,7 @@ export function lijnFout(x: string, v: Vraag): Fout {
       hint,
       uitleg: ["Van klein naar groot: elk getal is groter dan het getal ervoor.", `Na ${w(a)} legde je een kleiner getal. Elk volgend getal is groter.`],
       uitlegLos: ["Elk volgend getal is groter.", "Elk getal is groter dan het getal ervoor."],
-      weerEerste: ["Je legde weer een kleiner getal erna.", "Er ligt weer een kleiner getal achter."],
+      weerEerste: ["Je legde weer een kleiner getal erna.", "Weer een kleiner getal erachter, zie ik."],
       weerUitleg: ["Elk volgend getal is groter.", "We gaan van klein naar groot."],
     });
   }
@@ -900,7 +924,7 @@ export function lijnFout(x: string, v: Vraag): Fout {
       soort: `verder-${X}`,
       denkfout: `koos een getal dat verder weg ligt (${X}: ${d} sprongen van ${v.n})`,
       licht: { soort: "bordje", n: X },
-      scherm: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; een rood rondje om het bordje met het getal dat Bliepo noemt; dan de vraag in andere woorden en dezelfde keuzes terug",
+      scherm: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; een felle gele rand om het bordje met het getal dat Bliepo noemt; dan de vraag in andere woorden en dezelfde keuzes terug",
       over: andere,
       bron: "eigen invulling; het tellen van de stapjes lijkt op draaiboek §3 E.3 (het verschil samen uitrekenen)",
       /* Keuring 20 november 2026 (15.36): er staat nog geen lijn in beeld (die komt pas bij het samen springen), dus
@@ -982,7 +1006,7 @@ export const UITLEG_VRAAG = { id: "uitleg-sprongen-3", goed: "3", opties: ["2", 
 
 /** De fouttabel van de uitlegvraag. 4 = de getallen 0, 1, 2 en 3 geteld in plaats van de sprongen (draaiboek §7, gezien en benoemd). */
 export function uitlegFout(x: string): Fout {
-  const scherm = "Bliepo's scherm 1,5 s rood; de knoppen weg; een rood rondje om de 0 (het begin) als Bliepo de 0 noemt; de bogen blijven staan; dan de vraag in andere woorden";
+  const scherm = "Bliepo's scherm 1,5 s rood; de knoppen weg; een felle gele rand om de 0 (het begin) als Bliepo de 0 noemt; de bogen blijven staan; dan de vraag in andere woorden";
   const vraag = { nr: 0 };
   const rij = (d: { code: Denkfoutnaam; soort: string; denkfout: string; over: string[]; bron: string } & Varianten): Fout => ({
     code: d.code,

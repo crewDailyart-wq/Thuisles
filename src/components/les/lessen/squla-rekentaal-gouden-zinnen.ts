@@ -98,56 +98,56 @@ export const VRAGEN: Vraag[] = [
     vraag: ["Welke pannenkoek is groter?", "Tik erop."], indeling: "rij", ondergrond: "tafel",
     dingen: [d("k", "pannenkoek", "de kleine pannenkoek", { maat: 0.6 }), d("g", "pannenkoek", "de grote pannenkoek", { maat: 0.95 })], goed: "g",
     reden: "hij is breder dan de andere",
-    samen: { stappen: [["k", ["Deze pannenkoek is klein.", "Kijk naar deze pannenkoek. Die is klein."]], ["g", ["En deze is groot.", "En deze is groot. Hij is veel breder."]]], jij: ["Tik jij op de grote pannenkoek?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, deze pannenkoek is groter." },
+    samen: { stappen: [["k", ["Deze pannenkoek is klein.", "Kijk naar deze pannenkoek. Die is klein."]], ["g", ["En deze is groot.", "En deze is groot. Hij is veel breder."]]], jij: ["Tik jij op de grote pannenkoek?", "Tik jij erop?", "Nu jij! Tik op de grote pannenkoek met de gele rand."], klaar: "Ja, deze pannenkoek is groter." },
   },
   {
     nr: 2, id: "vraag2-kleiner", soort: "twee", ding: "beker", het: false, woord: "kleiner",
     vraag: ["Welke beker is kleiner?"], indeling: "rij", ondergrond: "tafel",
     dingen: [d("g", "beker", "de grote beker", { maat: 1.05 }), d("k", "beker", "de kleine beker", { maat: 0.65 })], goed: "k",
     reden: "hij is lager en smaller dan de andere",
-    samen: { stappen: [["g", ["Deze beker is groot.", "Kijk naar deze beker. Die is groot."]], ["k", ["En deze is klein.", "En deze is lager en smaller."]]], jij: ["Tik jij op de kleine beker?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, deze beker is kleiner." },
+    samen: { stappen: [["g", ["Deze beker is groot.", "Kijk naar deze beker. Die is groot."]], ["k", ["En deze is klein.", "En deze is lager en smaller."]]], jij: ["Tik jij op de kleine beker?", "Tik jij erop?", "Nu jij! Tik op de kleine beker met de gele rand."], klaar: "Ja, deze beker is kleiner." },
   },
   {
     nr: 3, id: "vraag3-vol", soort: "twee", ding: "glas", het: true, woord: "vol",
     vraag: ["Welk glas is vol?"], indeling: "rij", ondergrond: "tafel",
     dingen: [d("leeg", "glas", "het lege glas", { vul: 0 }), d("vol", "glas", "het volle glas", { vul: 1 })], goed: "vol",
     reden: "het sap komt tot de rand",
-    samen: { stappen: [["leeg", ["In dit glas zit niets.", "Kijk, dit glas is leeg."]], ["vol", ["En dit zit tot de rand vol.", "En hier komt het sap tot de rand."]]], jij: ["Tik jij op het volle glas?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, dit glas is vol." },
+    samen: { stappen: [["leeg", ["In dit glas zit niets.", "Kijk, dit glas is leeg."]], ["vol", ["En dit zit tot de rand vol.", "En hier komt het sap tot de rand."]]], jij: ["Tik jij op het volle glas?", "Tik jij erop?", "Nu jij! Tik op het volle glas met de gele rand."], klaar: "Ja, dit glas is vol." },
   },
   {
     nr: 4, id: "vraag4-leeg", soort: "twee", ding: "glas", het: true, woord: "leeg",
     vraag: ["Welk glas is leeg?"], indeling: "rij", ondergrond: "tafel",
     dingen: [d("vol", "glas", "het volle glas", { vul: 1 }), d("leeg", "glas", "het lege glas", { vul: 0 })], goed: "leeg",
     reden: "er zit niets in",
-    samen: { stappen: [["vol", ["In dit glas zit sap.", "Kijk, dit glas is vol."]], ["leeg", ["En hier zit niets in.", "En dit glas is helemaal leeg."]]], jij: ["Tik jij op het lege glas?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, dit glas is leeg." },
+    samen: { stappen: [["vol", ["In dit glas zit sap.", "Kijk, dit glas is vol."]], ["leeg", ["En hier zit niets in.", "En dit glas is helemaal leeg."]]], jij: ["Tik jij op het lege glas?", "Tik jij erop?", "Nu jij! Tik op het lege glas met de gele rand."], klaar: "Ja, dit glas is leeg." },
   },
   {
     nr: 5, id: "vraag5-zwaarder", soort: "weeg", ding: "weegschaal", het: false, woord: "zwaarder",
     vraag: ["Kijk naar de weegschaal.", "Wat is zwaarder?"], indeling: "weegschaal", ondergrond: "tafel", zwaar: "meloen",
     dingen: [d("appel", "appel", "de appel"), d("meloen", "meloen", "de meloen", { maat: 0.8 })], goed: "meloen",
     reden: "die kant zakt naar beneden",
-    samen: { stappen: [["meloen", ["Deze kant zakt naar beneden.", "Kijk, de meloen hangt laag."]], ["appel", ["De andere kant gaat omhoog.", "De appel gaat omhoog."]]], jij: ["Tik jij op de meloen?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, de meloen is zwaarder." },
+    samen: { stappen: [["meloen", ["Deze kant zakt naar beneden.", "Kijk, de meloen hangt laag."]], ["appel", ["De andere kant gaat omhoog.", "De appel gaat omhoog."]]], jij: ["Tik jij op de meloen?", "Tik jij erop?", "Nu jij! Tik op de meloen met de gele rand."], klaar: "Ja, de meloen is zwaarder." },
   },
   {
     nr: 6, id: "vraag6-lichter", soort: "weeg", ding: "weegschaal", het: false, woord: "lichter",
     vraag: ["Kijk naar de weegschaal.", "Wat is lichter?"], indeling: "weegschaal", ondergrond: "tafel", zwaar: "zak",
     dingen: [d("zak", "zak", "de zak meel", { maat: 0.8 }), d("aardbei", "aardbei", "de aardbei")], goed: "aardbei",
     reden: "die kant gaat omhoog",
-    samen: { stappen: [["zak", ["Deze kant zakt naar beneden.", "Kijk, de zak meel hangt laag."]], ["aardbei", ["De andere kant gaat omhoog.", "De aardbei gaat omhoog."]]], jij: ["Tik jij op de aardbei?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, de aardbei is lichter." },
+    samen: { stappen: [["zak", ["Deze kant zakt naar beneden.", "Kijk, de zak meel hangt laag."]], ["aardbei", ["De andere kant gaat omhoog.", "De aardbei gaat omhoog."]]], jij: ["Tik jij op de aardbei?", "Tik jij erop?", "Nu jij! Tik op de aardbei met de gele rand."], klaar: "Ja, de aardbei is lichter." },
   },
   {
     nr: 7, id: "vraag7-langer", soort: "twee", ding: "sliert", het: false, woord: "langer",
     vraag: ["Kijk naar de slierten spaghetti.", "Welke sliert is langer?"], indeling: "onder", ondergrond: "tafel",
     dingen: [d("kort", "sliert", "de korte sliert", { lengte: 330 }), d("lang", "sliert", "de lange sliert", { lengte: 640 })], goed: "lang",
-    reden: "hij loopt verder door",
-    samen: { intro: STREEP_SLIERT, stappen: [["kort", ["Deze sliert stopt eerder.", "Deze sliert houdt eerder op."]], ["lang", ["En deze loopt verder door.", "En deze gaat nog verder."]]], jij: ["Tik jij op de lange sliert?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, deze sliert is langer." },
+    reden: "hij gaat verder dan de andere",
+    samen: { intro: STREEP_SLIERT, stappen: [["kort", ["Deze sliert stopt eerder.", "Deze sliert houdt eerder op."]], ["lang", ["En deze gaat verder.", "En deze gaat nog verder."]]], jij: ["Tik jij op de lange sliert?", "Tik jij erop?", "Nu jij! Tik op de lange sliert met de gele rand."], klaar: "Ja, deze sliert is langer." },
   },
   {
     nr: 8, id: "vraag8-korter", soort: "twee", ding: "sliert", het: false, woord: "korter",
     vraag: ["Welke sliert is korter?"], indeling: "onder", ondergrond: "tafel",
     dingen: [d("lang", "sliert", "de lange sliert", { lengte: 600 }), d("kort", "sliert", "de korte sliert", { lengte: 400 })], goed: "kort",
     reden: "hij stopt eerder",
-    samen: { intro: STREEP_SLIERT, stappen: [["lang", ["Deze sliert loopt verder door.", "Deze sliert gaat ver door."]], ["kort", ["En deze stopt eerder.", "En deze houdt eerder op."]]], jij: ["Tik jij op de korte sliert?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, deze sliert is korter." },
+    samen: { intro: STREEP_SLIERT, stappen: [["lang", ["Deze sliert gaat verder.", "Deze sliert gaat ver door."]], ["kort", ["En deze stopt eerder.", "En deze houdt eerder op."]]], jij: ["Tik jij op de korte sliert?", "Tik jij erop?", "Nu jij! Tik op de korte sliert met de gele rand."], klaar: "Ja, deze sliert is korter." },
   },
   /* ---------- bij de picknick ---------- */
   {
@@ -155,56 +155,56 @@ export const VRAGEN: Vraag[] = [
     vraag: ["Welke mand is het grootst?"], indeling: "rij", ondergrond: "kleed",
     dingen: [d("m", "mand", "de middelste mand", { maat: 0.85 }), d("g", "mand", "de grootste mand", { maat: 1.12 }), d("k", "mand", "de kleinste mand", { maat: 0.6 })], goed: "g",
     reden: "hij is hoger en breder dan alle andere",
-    samen: { stappen: [["k", ["Deze mand is klein.", "Kijk, deze mand is klein."]], ["m", ["Die is groter.", "Die is al groter."]], ["g", ["En deze is het grootst.", "En deze is nog groter: het grootst."]]], jij: ["Tik jij op de grootste mand?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, deze mand is het grootst." },
+    samen: { stappen: [["k", ["Deze mand is klein.", "Kijk, deze mand is klein."]], ["m", ["Die is groter.", "Die is al groter."]], ["g", ["En deze is het grootst.", "En deze is nog groter: het grootst."]]], jij: ["Tik jij op de grootste mand?", "Tik jij erop?", "Nu jij! Tik op de grootste mand met de gele rand."], klaar: "Ja, deze mand is het grootst." },
   },
   {
     nr: 10, id: "vraag10-halfvol", soort: "drie", ding: "glas", het: true, woord: "half vol",
     vraag: ["Welk glas is half vol?"], indeling: "rij", ondergrond: "kleed",
     dingen: [d("vol", "glas", "het volle glas", { vul: 1 }), d("leeg", "glas", "het lege glas", { vul: 0 }), d("half", "glas", "het halfvolle glas", { vul: 0.5 })], goed: "half",
     reden: "het sap komt tot de helft",
-    samen: { stappen: [["vol", ["Dit glas is vol.", "Kijk, dit glas is helemaal vol."]], ["leeg", ["Dat is leeg.", "Daar zit niets in."]], ["half", ["En hier komt het sap tot de helft.", "En in dit glas komt het sap tot het midden."]]], jij: ["Tik jij op het halfvolle glas?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, dit glas is half vol." },
+    samen: { stappen: [["vol", ["Dit glas is vol.", "Kijk, dit glas is helemaal vol."]], ["leeg", ["Dat is leeg.", "Daar zit niets in."]], ["half", ["En hier komt het sap tot de helft.", "En in dit glas komt het sap tot het midden."]]], jij: ["Tik jij op het halfvolle glas?", "Tik jij erop?", "Nu jij! Tik op het halfvolle glas met de gele rand."], klaar: "Ja, dit glas is half vol." },
   },
   {
     nr: 11, id: "vraag11-kleinst", soort: "drie", ding: "appel", het: false, woord: "het kleinst",
     vraag: ["Welke appel is het kleinst?"], indeling: "rij", ondergrond: "kleed",
     dingen: [d("g", "appel", "de grootste appel", { maat: 1.35 }), d("k", "appel", "de kleinste appel", { maat: 0.7 }), d("m", "appel", "de middelste appel", { maat: 1 })], goed: "k",
     reden: "hij is kleiner dan alle andere",
-    samen: { stappen: [["g", ["Deze appel is groot.", "Kijk, deze appel is groot."]], ["m", ["Die is kleiner.", "Die is al kleiner."]], ["k", ["En deze is het kleinst.", "En deze is nog kleiner: het kleinst."]]], jij: ["Tik jij op de kleinste appel?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, deze appel is het kleinst." },
+    samen: { stappen: [["g", ["Deze appel is groot.", "Kijk, deze appel is groot."]], ["m", ["Die is kleiner.", "Die is al kleiner."]], ["k", ["En deze is het kleinst.", "En deze is nog kleiner: het kleinst."]]], jij: ["Tik jij op de kleinste appel?", "Tik jij erop?", "Nu jij! Tik op de kleinste appel met de gele rand."], klaar: "Ja, deze appel is het kleinst." },
   },
   {
     nr: 12, id: "vraag12-langst", soort: "drie", ding: "broodje", het: true, woord: "het langst",
     vraag: ["Welk broodje is het langst?"], indeling: "onder", ondergrond: "kleed",
     dingen: [d("k", "broodje", "het kortste broodje", { lengte: 300 }), d("l", "broodje", "het langste broodje", { lengte: 640 }), d("m", "broodje", "het middelste broodje", { lengte: 470 })], goed: "l",
-    reden: "het loopt het verst door",
-    samen: { intro: STREEP_BROOD, stappen: [["k", ["Dit broodje is kort.", "Kijk, dit broodje is kort."]], ["m", ["Dat is langer.", "Dat is al langer."]], ["l", ["En dit gaat het verst door.", "En dit is nog langer: het langst."]]], jij: ["Tik jij op het langste broodje?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, dit broodje is het langst." },
+    reden: "het gaat verder dan alle andere",
+    samen: { intro: STREEP_BROOD, stappen: [["k", ["Dit broodje is kort.", "Kijk, dit broodje is kort."]], ["m", ["Dat is langer.", "Dat is al langer."]], ["l", ["En dit gaat het verst door.", "En dit is nog langer: het langst."]]], jij: ["Tik jij op het langste broodje?", "Tik jij erop?", "Nu jij! Tik op het langste broodje met de gele rand."], klaar: "Ja, dit broodje is het langst." },
   },
   {
     nr: 13, id: "vraag13-zwaarder", soort: "weeg", ding: "weegschaal", het: false, woord: "zwaarder",
     vraag: ["Kijk naar de weegschaal.", "Wat is zwaarder?"], indeling: "weegschaal", ondergrond: "kleed", zwaar: "meloen",
     dingen: [d("mand", "mand", "de lege mand", { maat: 0.8 }), d("meloen", "meloen", "de meloen", { maat: 0.6 })], goed: "meloen",
     reden: "zijn kant zakt naar beneden",
-    samen: { stappen: [["mand", ["De mand is groot, maar hij gaat omhoog.", "Kijk, de mand is groot. Toch gaat hij omhoog."]], ["meloen", ["Aan de andere kant zakt de meloen omlaag.", "De meloen zakt naar beneden."]]], jij: ["Tik jij op de meloen?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, de meloen is zwaarder." },
+    samen: { stappen: [["mand", ["De mand is groot, maar hij gaat omhoog.", "Kijk, de mand is groot. Toch gaat hij omhoog."]], ["meloen", ["Aan de andere kant zakt de meloen omlaag.", "De meloen zakt naar beneden."]]], jij: ["Tik jij op de meloen?", "Tik jij erop?", "Nu jij! Tik op de meloen met de gele rand."], klaar: "Ja, de meloen is zwaarder." },
   },
   {
     nr: 14, id: "vraag14-kortst", soort: "drie", ding: "broodje", het: true, woord: "het kortst",
     vraag: ["Welk broodje is het kortst?"], indeling: "onder", ondergrond: "kleed",
     dingen: [d("m", "broodje", "het middelste broodje", { lengte: 450 }), d("l", "broodje", "het langste broodje", { lengte: 620 }), d("k", "broodje", "het kortste broodje", { lengte: 270 })], goed: "k",
     reden: "het stopt het eerst",
-    samen: { intro: STREEP_BROOD, stappen: [["l", ["Dit broodje is lang.", "Kijk, dit broodje is lang."]], ["m", ["Dat is korter.", "Dat is al korter."]], ["k", ["En dit stopt het eerst.", "En dit is nog korter: het kortst."]]], jij: ["Tik jij op het kortste broodje?", "Tik jij erop?", "Nu jij! Tik in het rode rondje."], klaar: "Ja, dit broodje is het kortst." },
+    samen: { intro: STREEP_BROOD, stappen: [["l", ["Dit broodje is lang.", "Kijk, dit broodje is lang."]], ["m", ["Dat is korter.", "Dat is al korter."]], ["k", ["En dit stopt het eerst.", "En dit is nog korter: het kortst."]]], jij: ["Tik jij op het kortste broodje?", "Tik jij erop?", "Nu jij! Tik op het kortste broodje met de gele rand."], klaar: "Ja, dit broodje is het kortst." },
   },
   {
     nr: 15, id: "vraag15-volgorde-appels", soort: "volgorde", ding: "appel", het: false, woord: "van klein naar groot",
     vraag: ["Zet de appels op volgorde.", "Van klein naar groot.", "Tik eerst op de kleinste."], indeling: "volgorde", ondergrond: "kleed",
     dingen: [d("m", "appel", "de middelste appel", { maat: 0.95 }), d("g", "appel", "de grootste appel", { maat: 1.3 }), d("k", "appel", "de kleinste appel", { maat: 0.6 })], goed: "k,m,g",
     reden: "",
-    samen: { stappen: [["k", ["Deze appel is het kleinst. Die komt vooraan.", "Kijk, deze appel is het kleinst. Die zet ik vooraan."]], ["m", ["Dan komt deze appel.", "Daarna komt deze appel."]]], jij: ["Tik jij op de grootste appel?", "Nu jij! Tik op de grootste appel.", "Tik jij in het rode rondje?"], klaar: "Ja, nu staan ze van klein naar groot." },
+    samen: { stappen: [["k", ["Deze appel is het kleinst. Die komt vooraan.", "Kijk, deze appel is het kleinst. Die zet ik vooraan."]], ["m", ["Dan komt deze appel.", "Daarna komt deze appel."]]], jij: ["Tik jij op de grootste appel?", "Nu jij! Tik op de grootste appel.", "Tik jij op de grootste appel met de gele rand?"], klaar: "Ja, nu staan ze van klein naar groot." },
   },
   {
     nr: 16, id: "vraag16-volgorde-bekers", soort: "volgorde", ding: "beker", het: false, woord: "van klein naar groot",
     vraag: ["Zet de bekers op volgorde.", "Van klein naar groot.", "Tik eerst op de kleinste."], indeling: "volgorde", ondergrond: "kleed",
     dingen: [d("g", "beker", "de grootste beker", { maat: 0.95 }), d("k", "beker", "de kleinste beker", { maat: 0.45 }), d("m", "beker", "de middelste beker", { maat: 0.7 })], goed: "k,m,g",
     reden: "",
-    samen: { stappen: [["k", ["Deze beker is het kleinst. Die komt vooraan.", "Kijk, deze beker is het kleinst. Die zet ik vooraan."]], ["m", ["Dan komt deze beker.", "Daarna komt deze beker."]]], jij: ["Tik jij op de grootste beker?", "Nu jij! Tik op de grootste beker.", "Tik jij in het rode rondje?"], klaar: "Ja, nu staan ze van klein naar groot." },
+    samen: { stappen: [["k", ["Deze beker is het kleinst. Die komt vooraan.", "Kijk, deze beker is het kleinst. Die zet ik vooraan."]], ["m", ["Dan komt deze beker.", "Daarna komt deze beker."]]], jij: ["Tik jij op de grootste beker?", "Nu jij! Tik op de grootste beker.", "Tik jij op de grootste beker met de gele rand?"], klaar: "Ja, nu staan ze van klein naar groot." },
   },
 ];
 
@@ -331,9 +331,9 @@ export function opnieuwVan(v: Vraag): string[] {
 export const ZIN = {
   /** Het begin (geen startvraag: er is geen draaiboek met een startvraag). Samen met de groet 1 stuk; in beeld een grote en
       een kleine pannenkoek. */
-  start: ["Vandaag leren we rekenwoorden. Kijk: een grote en een kleine pannenkoek.", "We gaan samen rekenwoorden leren, zoals groot en klein, vol en leeg.", "Vandaag leren we woorden als groot en klein, vol en leeg."],
+  start: ["Vandaag leren we nieuwe woorden. Kijk: een grote en een kleine pannenkoek.", "We gaan samen woorden leren, zoals groot en klein, vol en leeg.", "Vandaag leren we woorden zoals groot en klein, vol en leeg."],
   /** Van de keuken naar de picknick (de oude les); 2 stukken. */
-  picknick: [["De keuken is klaar.", "Nu gaan we picknicken in het park."], ["Klaar in de keuken!", "Kom, we gaan picknicken in het park."], ["Dat was de keuken.", "Nu gaan we naar het park. Daar picknicken we."]] as [string, string][],
+  picknick: [["We zijn klaar in de keuken.", "Nu gaan we picknicken in het park."], ["Klaar in de keuken!", "Kom, we gaan picknicken in het park."], ["Dat was de keuken.", "Nu gaan we naar het park. Daar picknicken we."]] as [string, string][],
   vraagZinnen,
   opnieuwVan,
   /** 2e fout: Bliepo doet het samen voor (eigen invulling; "Ik help je even" is van Synthesis). */
@@ -343,8 +343,8 @@ export const ZIN = {
   /** Op volgorde: 45 s niets nagekeken; dan doen we het samen (zoals slepen bij de gouden les Dagen). Er zit al "samen" of
       "help" in: daarna niet nog eens "Kom, we kijken samen.". */
   volgVangnet: ["Deze doen we samen.", "Kom, we zetten ze samen op volgorde.", "Geeft niks. We doen het samen."],
-  /** Het hulphandje bij de kleine stap (het rondje staat om het goede voorwerp). */
-  handDing: ["Tik in het rode rondje.", "Tik maar in het rode rondje.", "Hier is het. Tik in het rode rondje."],
+  /** Het hulphandje bij de kleine stap (de gele rand staat om het goede voorwerp; was: het rode rondje, 30 nov 2026). */
+  handDing: ["Tik op die met de gele rand.", "Tik maar op die met de gele rand.", "Hier is het. Tik erop."],
   /** Het hulphandje bij op volgorde zetten: bij de eerste lege plek (nooit op het goede voorwerp, 15.17). */
   handVolgorde: (v: Vraag) => [`Tik op een ${v.ding}. Die komt dan hier.`, `Tik maar op een ${v.ding}. Die komt dan hier.`, `Hier is een lege plek. Tik op een ${v.ding}.`],
   /** Hetzelfde foute antwoord 2 keer: niet 2 keer dezelfde eerste zin (geleerd bij Tellen). */
@@ -358,7 +358,7 @@ export const ZIN = {
   samenZelf: (v: Vraag) =>
     v.soort === "volgorde" ? [ZIN_ZELF(v.samen.klaar), "Kijk, zo staan ze goed: van klein naar groot."] : [ZIN_ZELF(v.samen.klaar), `Kijk, ${v.reden}.`],
   /** Het einde. */
-  slot: ["Nu ken je veel rekenwoorden.", "Jij kent nu veel rekenwoorden.", "Nu weet jij wat al die rekenwoorden betekenen."],
+  slot: ["Nu ken je veel nieuwe woorden.", "Jij kent nu veel nieuwe woorden.", "Nu weet jij wat al die woorden betekenen."],
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
 };
 function ZIN_ZELF(klaar: string) {
@@ -376,7 +376,7 @@ export function rekenReactie(v: Vraag): Rijtje {
   if (v.soort === "volgorde")
     return rij(["Ja, van klein naar groot.", "Ja, eerst de kleinste en als laatste de grootste.", "Klein, groter, het grootst.", `Nu staan de ${meervoud(v)} van klein naar groot.`, "Zie je, de kleinste staat vooraan.", "Precies, zo staan ze goed.", "Dat klopt: de grootste staat achteraan."], [4]);
   const wie = ditDing(v, v.goed);
-  return rij([`Ja, ${wie} is ${v.woord}.`, `Ja, ${v.reden}.`, `${Hoofd(v.reden)}.`, `${Hoofd(wie)} is ${v.woord}.`, `Zie je, ${v.woord}: dat is ${wie}.`, `Precies, ${wie} is ${v.woord}.`, `Dat klopt: ${v.reden}.`], [4]);
+  return rij([`Ja, ${wie} is ${v.woord}.`, `Ja, ${v.reden}.`, `${Hoofd(v.reden)}.`, `${Hoofd(wie)} is ${v.woord}.`, `Zie je, ${wie} is ${v.woord}.`, `Precies, ${wie} is ${v.woord}.`, `Dat klopt: ${v.reden}.`], [4]);
 }
 export const REACTIE_JA = [0, 1];
 export const REACTIE_ROBOT = 4;
@@ -449,8 +449,8 @@ export type Fout = {
 const vast = <T,>(lijst: T[], nr: number) => lijst[nr % lijst.length];
 
 const SCHERM = {
-  kies: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat weg; een rood rondje om wat het kind koos zolang Bliepo het noemt (nooit om het antwoord); dan de hint met de vraag in andere woorden en het kind mag opnieuw kiezen (alle voorwerpen blijven staan, geen pijl)",
-  volgorde: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); een rood rondje om het voorwerp dat als eerste op een verkeerde plek staat; dan gaan alle voorwerpen terug naar boven, de hint met de opdracht is de nieuwe opdracht en het kind zet ze opnieuw (geen pijl)",
+  kies: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat weg; een felle gele rand om wat het kind koos zolang Bliepo het noemt (was: rood rondje, 30 nov 2026) (nooit om het antwoord); dan de hint met de vraag in andere woorden en het kind mag opnieuw kiezen (alle voorwerpen blijven staan, geen pijl)",
+  volgorde: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); een felle gele rand om het voorwerp dat als eerste op een verkeerde plek staat; dan gaan alle voorwerpen terug naar boven, de hint met de opdracht is de nieuwe opdracht en het kind zet ze opnieuw (geen pijl)",
 };
 
 /**
@@ -459,18 +459,18 @@ const SCHERM = {
  */
 const HINTS: Record<number, string[]> = {
   1: ["Kijk van rand tot rand hoe breed ze zijn.", "Kijk hoe breed elke pannenkoek is.", "Kijk goed naar allebei de pannenkoeken."],
-  2: ["Kijk hoe hoog en hoe breed ze zijn.", "Kijk goed naar allebei de bekers.", "Kijk welke beker minder hoog komt."],
-  3: ["Kijk hoe hoog het sap komt.", "Zoek sap tot aan de rand.", "Kijk goed in allebei de glazen."],
+  2: ["Kijk hoe hoog en hoe breed ze zijn.", "Kijk goed naar allebei de bekers.", "Kijk welke beker lager is."],
+  3: ["Kijk hoe hoog het sap komt.", "Kijk in welk glas het sap tot de rand komt.", "Kijk goed in allebei de glazen."],
   4: ["Kijk waar geen sap in zit.", "Zoek waar niets in zit.", "Kijk goed in allebei de glazen."],
-  5: ["Iets zwaars trekt de weegschaal omlaag.", "Kijk welke kant van de weegschaal zakt.", "Kijk welke schaal lager hangt.", "Zoek de schaal die het laagst is."],
-  6: ["Iets lichts gaat omhoog op de weegschaal.", "Kijk welke kant van de weegschaal omhoog gaat.", "Kijk welke schaal hoger hangt.", "Zoek de schaal die het hoogst is."],
+  5: ["Iets zwaars trekt de weegschaal omlaag.", "Kijk welke kant van de weegschaal zakt.", "Kijk welke kant lager hangt.", "Zoek de kant die lager hangt."],
+  6: ["Iets lichts gaat omhoog op de weegschaal.", "Kijk welke kant van de weegschaal omhoog gaat.", "Kijk welke kant hoger hangt.", "Zoek de kant die hoger hangt."],
   7: ["Ze beginnen bij dezelfde streep.", "Kijk waar elke sliert ophoudt.", "Volg elke sliert met je ogen tot het eind."],
   8: ["Kijk welke sliert als eerste ophoudt.", "Ze beginnen bij dezelfde streep.", "Volg elke sliert met je ogen tot het eind."],
   9: ["Kijk hoe hoog en hoe breed ze zijn.", "Kijk goed naar alle manden.", "Kijk welke mand het hoogst komt."],
-  10: ["Kijk tot waar het sap komt.", "Zoek sap tot de helft.", "Kijk goed in alle glazen."],
-  11: ["Kijk hoe hoog en hoe breed ze zijn.", "Kijk goed naar alle appels.", "Kijk welke appel het minst hoog komt."],
+  10: ["Kijk tot waar het sap komt.", "Kijk in welk glas het sap tot de helft komt.", "Kijk goed in alle glazen."],
+  11: ["Kijk hoe hoog en hoe breed ze zijn.", "Kijk goed naar alle appels.", "Kijk hoe groot elke appel is."],
   12: ["Kijk waar ze allemaal stoppen.", "Ze beginnen bij dezelfde streep.", "Volg elk broodje met je ogen tot het eind."],
-  13: ["Iets groots is niet altijd zwaar.", "Kijk welke kant van de weegschaal zakt.", "Kijk welke schaal lager hangt.", "Zoek de schaal die het laagst is."],
+  13: ["Iets groots is niet altijd zwaar.", "Kijk welke kant van de weegschaal zakt.", "Kijk welke kant lager hangt.", "Zoek de kant die lager hangt."],
   14: ["Ze beginnen bij dezelfde streep.", "Kijk waar ze allemaal stoppen.", "Kijk welk broodje als eerste ophoudt."],
 };
 /** De hint bij op volgorde zetten hoort bij de denkfout (keuring 11 november 2026: wie al met de kleinste begon, heeft
@@ -505,34 +505,34 @@ export function denkfoutVan(v: Vraag, x: string): Denkfoutnaam {
 function tekst(v: Vraag, code: Denkfoutnaam): { eig: [string, string, string]; uitleg: string[]; weer?: [string[], string[]] } {
   const t = (eig: [string, string, string], uitleg: string[], weer?: [string[], string[]]) => ({ eig, uitleg, weer });
   switch (v.nr) {
-    case 1: return t(["Hij is kleiner dan de andere.", "Die is kleiner dan de andere.", ""], ["Groter betekent hier: hij is breder.", "Een grotere pannenkoek is breder."]);
-    case 2: return t(["Hij is hoger en breder dan de andere.", "Die is groter dan de andere.", ""], ["Kleiner betekent: lager en smaller.", "Een kleine beker is niet zo hoog en niet zo breed."]);
-    case 3: return t(["Het is leeg.", "Daar zit niets in.", ""], ["Vol betekent: het sap komt tot de rand.", "In een vol glas komt het sap tot bovenaan."]);
-    case 4: return t(["Het is vol.", "Daar zit sap in.", ""], ["Leeg betekent: er zit niets in.", "In een leeg glas zit helemaal niets."]);
-    case 5: return t(["Die hangt hoger.", "Die gaat omhoog.", "Die kant staat hoog."], ["Wat zwaarder is, zakt naar beneden.", "De zware kant van de weegschaal zakt naar beneden.", "Hoe zwaarder iets is, hoe lager het hangt."]);
-    case 6: return t(["Die hangt lager.", "Die gaat omlaag.", "Die kant staat laag."], ["Wat lichter is, gaat omhoog.", "De lichte kant van de weegschaal gaat omhoog.", "Hoe lichter iets is, hoe hoger het hangt.", "Iets lichts blijft boven hangen."]);
-    case 7: return t(["Die stopt eerder.", "Die houdt eerder op.", ""], ["Langer betekent: hij loopt verder door.", "Een langere sliert gaat verder door."]);
-    case 8: return t(["Die loopt verder door.", "Die is langer dan de andere.", ""], ["Korter betekent: hij stopt eerder.", "Een kortere sliert houdt eerder op."]);
+    case 1: return t(["Hij is kleiner dan de andere.", "Die is kleiner dan de andere.", ""], ["Een grote pannenkoek is breed.", "Een grotere pannenkoek is breder."]);
+    case 2: return t(["Hij is hoger en breder dan de andere.", "Die is groter dan de andere.", ""], ["Een kleinere beker is lager en smaller.", "Een kleine beker is niet zo hoog en niet zo breed."]);
+    case 3: return t(["Het is leeg.", "Daar zit niets in.", ""], ["Bij vol komt het sap tot de rand.", "In een vol glas komt het sap tot bovenaan."]);
+    case 4: return t(["Het is vol.", "Daar zit sap in.", ""], ["Bij leeg zit er niets in.", "In een leeg glas zit helemaal niets."]);
+    case 5: return t(["Die hangt hoger.", "Die gaat omhoog.", "Die zit hoog."], ["Wat zwaarder is, zakt naar beneden.", "De zware kant van de weegschaal zakt naar beneden.", "Iets zwaars hangt laag."]);
+    case 6: return t(["Die hangt lager.", "Die gaat omlaag.", "Die zit laag."], ["Wat lichter is, gaat omhoog.", "De lichte kant van de weegschaal gaat omhoog.", "Iets lichts hangt hoog.", "Iets lichts blijft boven hangen."]);
+    case 7: return t(["Die stopt eerder.", "Die houdt eerder op.", ""], ["Een lange sliert komt verder.", "Een langere sliert gaat verder door."]);
+    case 8: return t(["Die gaat verder door.", "Die is langer dan de andere.", ""], ["Een korte sliert stopt eerder.", "Een kortere sliert houdt eerder op."]);
     case 9: return code === "middelste-gekozen"
       ? t(["Die is niet de grootste.", "Die is niet het grootst.", ""], ["Een andere mand is nog groter.", "Er staat een mand die nog groter is."])
-      : t(["Dat is de kleinste.", "Die is het kleinst van allemaal.", ""], ["Het grootst betekent: groter dan alle andere.", "Het grootst is groter dan alle andere manden."]);
+      : t(["Dat is de kleinste.", "Die is het kleinst van allemaal.", ""], ["De grootste mand is groter dan alle andere.", "Het grootst is groter dan alle andere manden."]);
     case 10: return code === "helemaal-vol"
       ? t(["Dat is helemaal vol.", "Dat zit tot bovenaan vol.", ""], ["Half vol is niet tot de rand, maar tot de helft.", "Bij half vol komt het sap tot het midden."])
       : t(["Daar zit niets in.", "Dat is helemaal leeg.", ""], ["Bij half vol komt het sap tot de helft.", "In een glas dat half vol is, komt het sap tot het midden."]);
     case 11: return code === "middelste-gekozen"
       ? t(["Die is niet de kleinste.", "Die is niet het kleinst.", ""], ["Een andere appel is nog kleiner.", "Er ligt een appel die nog kleiner is."])
-      : t(["Dat is de grootste.", "Die is het grootst van allemaal.", ""], ["Het kleinst betekent: kleiner dan alle andere.", "Het kleinst is kleiner dan alle andere appels."]);
+      : t(["Dat is de grootste.", "Die is het grootst van allemaal.", ""], ["De kleinste appel is kleiner dan alle andere.", "Het kleinst is kleiner dan alle andere appels."]);
     case 12: return code === "middelste-gekozen"
-      ? t(["Dat is niet het langste.", "Dat is niet het langst.", ""], ["Een ander broodje loopt nog verder door.", "Er ligt een broodje dat nog verder doorloopt."])
-      : t(["Dat is het kortste.", "Dat stopt het eerst.", ""], ["Het langst betekent: langer dan alle andere.", "Het langst is langer dan alle andere broodjes."]);
-    case 13: return t(["Die is groot, maar hangt hoger.", "Die is groot, maar gaat omhoog.", "Die kant staat hoog."], ["De zware kant van de weegschaal zakt naar beneden.", "Wat zwaarder is, zakt naar beneden.", "Hoe zwaarder iets is, hoe lager het hangt."]);
+      ? t(["Dat is niet het langste.", "Dat is niet het langst.", ""], ["Een ander broodje is nog langer.", "Er ligt een broodje dat nog langer is."])
+      : t(["Dat is het kortste.", "Dat stopt het eerst.", ""], ["Het langste broodje is langer dan alle andere.", "Het langst is langer dan alle andere broodjes."]);
+    case 13: return t(["Die is groot, maar hangt hoger.", "Die is groot, maar gaat omhoog.", "Die zit hoog."], ["De zware kant van de weegschaal zakt naar beneden.", "Wat zwaarder is, zakt naar beneden.", "Iets zwaars hangt laag."]);
     case 14: return code === "middelste-gekozen"
       ? t(["Dat is niet het kortste.", "Dat is niet het kortst.", ""], ["Een ander broodje stopt nog eerder.", "Er ligt een broodje dat nog eerder stopt."])
-      : t(["Dat is het langste.", "Dat loopt het verst door.", ""], ["Het kortst betekent: korter dan alle andere.", "Het kortst is korter dan alle andere broodjes."]);
+      : t(["Dat is het langste.", "Dat is het langst van allemaal.", ""], ["Het kortste broodje is korter dan alle andere.", "Het kortst is korter dan alle andere broodjes."]);
   }
   /* Op volgorde. */
-  if (code === "groot-naar-klein") return t(["", "", ""], ["Van klein naar groot: de kleinste staat vooraan.", "Van klein naar groot betekent: eerst de kleinste, dan steeds een grotere.", "De kleinste hoort helemaal aan het begin."]);
-  if (code === "niet-bij-kleinste") return t(["", "", ""], ["De kleinste hoort vooraan.", "Van klein naar groot begint altijd met de kleinste."], [["Weer stond de kleinste niet vooraan.", "Ook nu stond de kleinste niet vooraan."], ["Van klein naar groot: je begint links.", "Je begint links, met de kleinste."]]);
+  if (code === "groot-naar-klein") return t(["", "", ""], ["Van klein naar groot: de kleinste staat vooraan.", "Eerst komt de kleinste, dan steeds een grotere.", "De kleinste hoort helemaal aan het begin."]);
+  if (code === "niet-bij-kleinste") return t(["", "", ""], ["De kleinste hoort vooraan.", "Van klein naar groot begint altijd met de kleinste."], [["De kleinste stond weer niet vooraan.", "Ook nu stond de kleinste niet vooraan."], ["Van klein naar groot: je begint links.", "Je begint links, met de kleinste."]]);
   return t(["", "", ""], ["Na de kleinste komt eerst de middelste.", "De middelste hoort direct na de kleinste."]);
 }
 
@@ -558,7 +558,7 @@ export function rekenFout(v: Vraag, x: string): Fout {
     /* Bekers staan, appels liggen (3.12; keuring 11 november 2026). */
     const eerste =
       code === "groot-naar-klein"
-        ? ["Je zette ze van groot naar klein.", "Van groot naar klein? Dat is net andersom.", "De grootste staat nu vooraan."]
+        ? ["Je zette ze andersom: van groot naar klein.", "Van groot naar klein? Dat is net andersom.", "Andersom! De grootste staat nu vooraan."]
         : code === "niet-bij-kleinste"
           ? [`Je begon met ${dit}. Er ${kleiner}.`, `${Hoofd(dit)} eerst? Er ${kleiner}.`, `Je zette eerst ${dit}. Maar er ${kleiner}.`]
           : ["Je zette de grootste in het midden.", "De grootste staat nu in het midden.", "In het midden staat nu de grootste."];

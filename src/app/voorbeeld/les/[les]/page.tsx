@@ -43,10 +43,10 @@ export default async function Pagina({
   searchParams,
 }: {
   params: Promise<{ les: string }>;
-  searchParams: Promise<{ naam?: string; uitleg?: string; beheer?: string; snel?: string }>;
+  searchParams: Promise<{ naam?: string; uitleg?: string; beheer?: string; snel?: string; lezen?: string }>;
 }) {
   const { les } = await params;
-  const { naam, uitleg, beheer, snel } = await searchParams;
+  const { naam, uitleg, beheer, snel, lezen } = await searchParams;
   /*
     Proef eindscherm (24 nov 2026; EINDSCHERM-ONTWERP.md): "Volgende les" gaat naar de volgende gouden les in de volgorde van
     de lescatalogus (er is nog geen apart lesplan); "Terug" en "geen volgende" gaan naar het lesoverzicht. `&snel=1`
@@ -65,7 +65,7 @@ export default async function Pagina({
     /* De leestekst uit de stijlkiezer (/admin/stijl) geldt ook voor de les; zonder keuze blijft het Work Sans. */
     <div className={proef ? `${letter.variable} ${proefLetter.variable}` : letter.variable} data-lettertype={proef ? "figtree" : undefined} style={{ ["--font-les" as string]: `var(--stijl-lettertype, ${letter.style.fontFamily})` }}>
       <StijlVariabelen />
-      <LesVoorbeeld id={les} naam={naam ?? ""} uitleg={process.env.NODE_ENV !== "production" && uitleg === "nee"} bewerken={bewerken} volgendeHref={volgendeHref} overzichtHref="/alle-lessen.html" onderwerpenHref="/voorbeeld/onderwerpen" snelEinde={snelEinde} />
+      <LesVoorbeeld id={les} naam={naam ?? ""} uitleg={process.env.NODE_ENV !== "production" && uitleg === "nee"} bewerken={bewerken} volgendeHref={volgendeHref} overzichtHref="/alle-lessen.html" onderwerpenHref="/voorbeeld/onderwerpen" snelEinde={snelEinde} lezen={lezen === "1"} />
     </div>
   );
 }

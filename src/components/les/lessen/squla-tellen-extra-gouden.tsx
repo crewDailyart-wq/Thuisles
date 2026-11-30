@@ -111,15 +111,18 @@ const robotGehad = new WeakSet<Lesgids>();
 /* ---------- het rooster in beeld ---------- */
 
 function toon(l: Lesgids, r: Rooster, extra: Partial<TelExtraProps> = {}) {
-  zet(l, { id: r.id, kolommen: r.kolommen, cellen: [...r.cellen], nummers: [], dof: [], tikbaar: [], stipjes: false, lijst: null, verf: null, verfKiezen: false, hand: null, handRegel: null, ...extra });
+  zet(l, { id: r.id, kolommen: r.kolommen, cellen: [...r.cellen], nummers: [], dof: [], licht: [], tikbaar: [], stipjes: false, lijst: null, verf: null, verfKiezen: false, hand: null, handRegel: null, ...extra });
 }
 const indicesVan = (cellen: ExtraCel[], soorten: string[]) => cellen.flatMap((c, i) => (c && soorten.includes(c) ? [i] : []));
 
-/** Nummers 1 t/m n in de vakjes van `idx`, in leesvolgorde (draaiboek §3 A.1 (a)); de rest wordt dof. */
+/**
+ * Nummers 1 t/m n in de vakjes van `idx`, in leesvolgorde (draaiboek §3 A.1 (a)). Sara 29/30 nov 2026 (BOUWREGELS 15.61):
+ * de rest wordt niet meer dof; het fruit dat Bliepo noemt krijgt een felle gele rand (was: `dof` voor de rest; WEGGEHAALD.md).
+ */
 function metNummers(cellen: ExtraCel[], idx: number[]) {
   const nummers = cellen.map(() => 0);
   idx.forEach((i, k) => (nummers[i] = k + 1));
-  return { nummers, dof: cellen.map((_, i) => !idx.includes(i)) };
+  return { nummers, dof: [] as boolean[], licht: cellen.map((_, i) => idx.includes(i)) };
 }
 
 /** De zin met het aantal bij goed: nooit 2 keer achter elkaar met hetzelfde eerste woord als de lof, en de robotzin hooguit 1 keer. */
@@ -138,7 +141,8 @@ async function samenTellen(l: Lesgids, v: { id: string; rooster: Rooster }, idx:
   const cellen = v.rooster.cellen;
   const nummers = cellen.map(() => 0);
   let geteld = 0;
-  zet(l, { nummers: [...nummers], dof: cellen.map((_, i) => !idx.includes(i)), tikbaar: cellen.map((_, i) => idx.includes(i)), stipjes: false, hand: null });
+  /* 15.61: het fruit dat we tellen ("Tik op elke peer") krijgt de felle rand; de rest wordt niet meer dof. */
+  zet(l, { nummers: [...nummers], dof: [], licht: cellen.map((_, i) => idx.includes(i)), tikbaar: cellen.map((_, i) => idx.includes(i)), stipjes: false, hand: null });
   const volgende = () => idx.find((i) => nummers[i] === 0) ?? -1;
   zetTestAntwoord(`cel-${volgende()}`);
   B.haak(l, { soort: "tel", goed: `cel-${volgende()}`, vraag: v.id });
@@ -223,10 +227,13 @@ async function soortVraag(l: Lesgids, v: SoortVraag, eerste: boolean) {
       if (poging === 1) await B.zegDoor(l, lofZin, aantalZin(l, TELREACTIE(v.n, v.goed), lofZin));
       else await B.zegDoor(l, lofZin);
     },
-    bijFout: (x) => {
+    bijFout: (x, f) => {
       /* Draaiboek §3 B.2: de gekozen soort blijft helder en krijgt zijn nummers; de rest wordt dof. */
       /* Sara 20 nov 2026: na een fout blijft ALLE fruit gewoon zichtbaar (niets dof); alleen de gekozen soort krijgt zijn nummers. */
-      zet(l, { ...metNummers(cellen, indicesVan(cellen, [vanNaam(x).soort])), dof: [], fout: B.st(l).fout });
+      /* 30 nov 2026 (15.68, niets verschijnt zomaar): is de denkfout niet duidelijk, dan noemt Bliepo het aantal van de
+         gekozen soort niet ("Ik weet iets wat je helpt."); dan komen er ook geen nummers bij. */
+      const nummers = f.code === "onduidelijk" ? { nummers: [] as number[] } : metNummers(cellen, indicesVan(cellen, [vanNaam(x).soort]));
+      zet(l, { ...nummers, dof: [], licht: [], fout: B.st(l).fout });
     },
     samen: async () => {
       await B.zegDoor(l, variant("samenHelp", ZIN.samenHelp));

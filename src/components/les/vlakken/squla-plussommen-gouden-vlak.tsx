@@ -90,7 +90,8 @@ export function GoudenPlusVlak({ tel = null, hand = null, vinkjes = [], ...rest 
   const maat = tel?.maat ?? 60;
   return (
     <div className={s.wortel} style={{ transform: `scale(${KLEINER})`, transformOrigin: "0 50%" }} data-plussommen-gouden="">
-      <SqulaPlusVlak {...rest} />
+      {/* 15.61 (Sara, 30 nov 2026): in de gouden les alleen een felle rand om wat Bliepo noemt, geen rondje. */}
+      <SqulaPlusVlak {...rest} randLicht />
       {tel &&
         tel.plekken.map((p, i) =>
           tel.nummers[i] > 0 ? (

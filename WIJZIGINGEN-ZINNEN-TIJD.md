@@ -140,3 +140,7 @@ Opdracht van Sara: het woord "nagekeken" (en "nakijken") komt niet meer voor in 
 
 ## 20 nov 2026: streepjes weg (besluit Sara)
 Oud → nieuw: "vóór"→"voor", "ervóór"→"ervoor", "ná"→"na", "én"→"en" (overal in de zinnen van deze les).
+
+## 30 november 2026 — helper B (het rode rondje is keuze B geworden: groter met een dikke witte rand; BOUWREGELS 15.73, zoals Dagen)
+- oud: "Tik jij op de kaart in het rondje?" / "Nu jij! Tik op de kaart in het rondje." → nieuw: "Tik jij op de kaart met de witte rand?" / "Nu jij! Tik op de kaart met de witte rand."
+- oud: "Tik op de kaart in het rondje." / "Tik maar op de kaart in het rondje." → nieuw: "Tik op de kaart met de witte rand." / "Tik maar op de kaart met de witte rand."

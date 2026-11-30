@@ -81,10 +81,10 @@ for (const v of VRAGEN)
       if (!ok) verklappers.push(`${waar}: niet waar: ${wat} ("${alles}")`);
     };
     klopt(/dichtbij|scheelt|bijna|net niet/i, Math.abs(x - v.n) <= 2, "dichtbij, maar het scheelt meer dan 2");
-    klopt(/te veel|zo veel liggen er niet|\bminder\b|2 keer geteld/i, x > v.n, "te veel, maar het kind koos minder");
-    klopt(/nog niet allemaal|te weinig|niet geteld|nog meer|overgeslagen|\bmeer\b/i, x < v.n, "te weinig, maar het kind koos meer");
+    klopt(/te veel|zo veel liggen er niet|\bminder\b|2 keer geteld|extra geteld/i, x > v.n, "te veel, maar het kind koos minder");
+    klopt(/nog niet allemaal|te weinig|niet geteld|nog meer|overgeslagen|\bmeer\b|Er (ligt|liggen) nog/i, x < v.n, "te weinig, maar het kind koos meer");
     klopt(/volle rijen/, x === Math.floor(v.n / 5) * 5, "alleen de volle rijen, maar dat aantal is het niet");
-    klopt(/1 (appel|peer|pruim) (niet geteld|overgeslagen|meer|minder|te veel|2 keer)/, Math.abs(x - v.n) === 1, "precies 1 verschil, maar het scheelt er meer");
+    klopt(/1 (appel|peer|pruim)(\.| niet geteld| overgeslagen| meer| minder| te veel| 2 keer| extra)/, Math.abs(x - v.n) === 1, "precies 1 verschil, maar het scheelt er meer");
     klopt(/een paar/, Math.abs(x - v.n) >= 2, "een paar, maar het scheelt er maar 1");
     klopt(new RegExp(`\\b${x}\\b`), true, "");
     for (const z of [f.uitleg, ...f.weer, ...(f.v ? [...f.v.uitleg, ...f.v.weerEerste, ...f.v.weerUitleg] : [])]) if (OPDRACHT.test(kaal(z))) verklappers.push(`${waar}: opdracht in de zin bij de 2e fout: "${kaal(z)}"`);

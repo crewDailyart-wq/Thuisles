@@ -136,3 +136,12 @@
   height: 136%;
   pointer-events: none;
 }
+
+/* Sterk oplichten van wat Bliepo noemt (Sara, 29/30 nov 2026, BOUWREGELS 15.61): alleen een felle gele rand om de tekening
+   zelf; de kleur blijft, er ligt niets overheen. Een vaste filter zonder beweging: 1 keer getekend (HARDE REGEL 7). */
+.rand {
+  filter: drop-shadow(3px 0 0 #fff23a) drop-shadow(-3px 0 0 #fff23a) drop-shadow(0 3px 0 #fff23a) drop-shadow(0 -3px 0 #fff23a) drop-shadow(0 0 7px #ffd400);
+}
+.randAan {
+  display: none;
+}

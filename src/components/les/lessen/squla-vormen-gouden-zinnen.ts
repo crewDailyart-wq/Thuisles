@@ -363,7 +363,7 @@ export const ZIN = {
   /** Na de hint bij de ketting: wat het kind nu doet (de hint zelf is geen opdracht; 15.37, F16). */
   kettingOpnieuw: ["Sleep de kralen dan opnieuw.", "Sleep ze daarna nog een keer.", "Leg ze dan opnieuw. Sleep maar!"],
   /** De puzzel: eerst het plaatje (1 stuk, met de pijl), dan de opdracht. */
-  puzzelIntro: ["Nu een puzzel. Kijk goed naar het patroon.", "Tot slot een puzzel. Kijk eerst goed naar het plaatje."],
+  puzzelIntro: ["Nu een puzzel. Kijk goed naar het patroon.", "En nu nog een puzzel. Kijk eerst goed naar het plaatje."],
   puzzelOpdracht: (eerste: boolean) => (eerste ? ["Maak de puzzel. Sleep elk stukje naar zijn plek.", "Sleep elk stukje naar zijn plek op het bord."] : ["Maak de puzzel af. Sleep de stukjes naar het bord.", "Sleep de stukjes naar het bord."]),
   puzzelHand: ["Sleep een stukje naar het bord.", "Sleep maar een stukje naar het bord.", "Hier is het bord. Sleep er een stukje heen."],
   /** 2e fout: Bliepo doet het samen voor (eigen invulling; "Ik help je even" is van Synthesis). */
@@ -381,8 +381,8 @@ export const ZIN = {
     return [`Hier komt dus ${e}.`, `Dus hier komt ${e}.`, `Daarom komt hier ${e}.`];
   },
   /** De kleine stap: het kind tikt de keuze in het rondje aan (Bliepo noemde hem net; niet nog een keer). */
-  samenJij: ["Tik jij erop?", "Wil jij erop tikken?", "Nu jij! Tik op de keuze in het rondje."],
-  samenHand: ["Tik op de keuze in het rondje.", "Tik maar op de keuze in het rondje.", "Hier is het. Tik erop."],
+  samenJij: ["Tik jij erop?", "Wil jij erop tikken?", "Nu jij! Tik op de keuze met de gele rand."],
+  samenHand: ["Tik op de keuze met de gele rand.", "Tik maar op de keuze met de gele rand.", "Hier is het. Tik erop."],
   samenKlaar: (v: Keuzevraag) => [`Ja, ${namen(v.wat, v.kleur).de(v.goed)} past in het patroon.`, "Ja, zo klopt het patroon weer.", "Precies, nu is het patroon weer heel."],
   /** Na het vangnet (Bliepo deed de stap zelf): geen "Ja" alsof het kind het deed (keuring Meer-minder). */
   samenZelf: (v: Keuzevraag) => [`Kijk, ${namen(v.wat, v.kleur).de(v.goed)} past in het patroon.`, "Kijk, zo klopt het patroon weer."],
@@ -397,8 +397,8 @@ export const ZIN = {
   samenKettingZelf: ["Kijk, zo is de ketting af.", "Ik leg de laatste kraal erbij. Nu is de ketting af."],
   /** Samen bij de puzzel en daarna (Bliepo wijst de plek aan met het rondje). Eén rijtje, zodat de zin niet 2 keer achter
       elkaar klinkt. */
-  puzzelWijs: ["Dit stukje hoort in het rondje.", "Kijk, hier hoort dit stukje.", "Kijk, dit stukje past in het rondje."],
-  puzzelWijsJij: ["Sleep jij het naar het rondje?", "Sleep het stukje naar die plek.", "Nu jij! Sleep het stukje naar het rondje."],
+  puzzelWijs: ["Dit stukje hoort op de plek met de gele rand.", "Kijk, hier hoort dit stukje.", "Kijk, dit stukje past op de plek met de gele rand."],
+  puzzelWijsJij: ["Sleep jij het naar de plek met de gele rand?", "Sleep het stukje naar die plek.", "Nu jij! Sleep het stukje naar de plek met de gele rand."],
   samenPuzzelKlaar: ["Ja, dat stukje zit vast.", "Ja, dat past precies.", "Precies, dat stukje zit op zijn plek."],
   samenPuzzelZelf: ["Kijk, daar hoort het.", "Kijk, ik leg het op zijn plek."],
   /** Vangnet bij de puzzel (20 s geen stukje erbij): Bliepo legt er 1, en daarna maakt hij hem af. */
@@ -489,8 +489,8 @@ const UITLEG = {
 };
 
 const SCHERM = {
-  keuze: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat van de keuze; een rood rondje om de gekozen keuze zolang Bliepo hem noemt (nooit om het antwoord); dan de hint met de vraag in andere woorden (of kort wat het kind doet) en het kind mag opnieuw kiezen (alle 3 keuzes blijven, geen pijl)",
-  ketting: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de kralen gaan terug naar beneden; bij de eerste kraal een rood rondje om de laatste kraal van de ketting zolang Bliepo hem noemt; dan de hint met wat het kind doet als nieuwe opdrachtzin (geen pijl)",
+  keuze: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat van de keuze; een felle gele rand om de gekozen keuze zolang Bliepo hem noemt (was: rood rondje, 30 nov 2026) (nooit om het antwoord); dan de hint met de vraag in andere woorden (of kort wat het kind doet) en het kind mag opnieuw kiezen (alle 3 keuzes blijven, geen pijl)",
+  ketting: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de kralen gaan terug naar beneden; bij de eerste kraal een felle gele rand om de laatste kraal van de ketting (was: rood rondje) zolang Bliepo hem noemt; dan de hint met wat het kind doet als nieuwe opdrachtzin (geen pijl)",
 };
 
 /** De zoek-hints die altijd kloppen: het stukje dat steeds terugkomt. */
@@ -548,8 +548,8 @@ export function keuzeFout(v: Keuzevraag, x: string): Fout {
        patroon steeds hetzelfde komt (waarheidscontrole van het script, keuring Huisnummers). */
     const eerderNa = (a: string) => v.rij.slice(0, v.plek - 1).includes(a) && naVan(v.eenheid, a).size === 1;
     const eerderVoor = (a: string) => v.rij.slice(1, v.plek).some((e, i) => e === a && v.rij[i] !== null) && voorVan(v.eenheid, a).size === 1;
-    const naHints = eerderNa(links) ? [`Zoek eerder in de ${woord} ${n.een(links)}. Kijk wat daarna komt.`, `Kijk links van ${plekWoord}. Zoek ${ding} eerder en kijk wat daarna komt.`] : [];
-    const voorHints = rechts && eerderVoor(rechts) ? [`Zoek eerder in de ${woord} ${n.een(rechts)}. Kijk wat ervoor komt.`, `Kijk rechts van ${plekWoord}. Zoek ${ding} eerder en kijk wat ervoor komt.`] : [];
+    const naHints = eerderNa(links) ? [`Zoek in de ${woord} nog ${n.een(links)}. Kijk wat daarna komt.`, `Kijk links van ${plekWoord}. Zoek ${ding} nog een keer en kijk wat daarna komt.`] : [];
+    const voorHints = rechts && eerderVoor(rechts) ? [`Zoek in de ${woord} nog ${n.een(rechts)}. Kijk wat ervoor komt.`, `Kijk rechts van ${plekWoord}. Zoek ${ding} nog een keer en kijk wat ervoor komt.`] : [];
     const zoek = zoekBegin(woord);
     if (x === links && !naVan(v.eenheid, links).has(x)) {
       return maak("buur-herhaald", "buur-herhaald-links", {
@@ -586,7 +586,7 @@ export function keuzeFout(v: Keuzevraag, x: string): Fout {
   const dieL = v.wat === "kraal" ? "die kleur" : v.wat === "vorm" ? "die vorm" : "dat";
   /* Kan er na het laatste meer dan 1 ding komen (een paar), dan helpt "zoek … en kijk wat daarna komt" niet: dan het stukje. */
   const eerderL = voor.slice(0, -1).includes(laatste) && na.size === 1;
-  const naHints = eerderL ? [`Zoek eerder in de ${woord} ${n.een(laatste)}. Kijk wat daarna komt.`, `Kijk naar de laatste ${laatsteWoord}. Zoek ${dieL} eerder en kijk wat daarna komt.`] : [];
+  const naHints = eerderL ? [`Zoek in de ${woord} nog ${n.een(laatste)}. Kijk wat daarna komt.`, `Kijk naar de laatste ${laatsteWoord}. Zoek ${dieL} nog een keer en kijk wat daarna komt.`] : [];
   const hints = na.size === 1 ? [...naHints, ...zoekBegin(woord)] : [...zoekBegin(woord), ...hoeVaak(v.wat)];
   const uitlegNa = na.size === 1 ? UITLEG.volgorde : paarUitleg(v);
   if (x === laatste) {
@@ -613,7 +613,7 @@ export function keuzeFout(v: Keuzevraag, x: string): Fout {
       hint: [...zoekBegin(woord), ...hoeVaak(v.wat)],
       uitleg: paarUitleg(v),
       weerEerste: [`Je koos weer ${n.een(x)}.`, `Weer ${X}, zie ik.`],
-      weerUitleg: [`Aan het eind ligt nog maar ${g(1, kleurVan(v, laatste))} ${v.wat === "kraal" ? `${kwb(laatste as Kleur)} kraal` : n.kort(laatste)}.`, `Aan het eind ligt ${n.de(laatste)} nog alleen.`],
+      weerUitleg: [`Aan het eind ligt nog maar ${g(1, kleurVan(v, laatste))} ${v.wat === "kraal" ? `${kwb(laatste as Kleur)} kraal` : n.kort(laatste)}.`, `Aan het eind ligt ${n.de(laatste)} alleen.`],
     }, { soort: "na-paar", x, voor: laatste, n: p });
   }
   return maak("verkeerde-volgorde", "verkeerde-volgorde", {
@@ -645,7 +645,7 @@ export function kettingFout(v: Kettingvraag, gelegd: string[]): Fout {
   const na = naVan(v.eenheid, laatste);
   const andere = [...new Set(v.losse)].filter((k) => k !== x);
   const nr = v.nr + i;
-  const naHints = v.rij.includes(laatste) && na.size === 1 ? [`Zoek eerder in de ketting een ${kwb(laatste)} kraal. Kijk wat daarna komt.`, ...(i === 0 ? ["Kijk naar de laatste kraal. Zoek die kleur eerder en kijk wat daarna komt."] : [])] : [];
+  const naHints = v.rij.includes(laatste) && na.size === 1 ? [`Zoek in de ketting nog een ${kwb(laatste)} kraal. Kijk wat daarna komt.`, ...(i === 0 ? ["Kijk naar de laatste kraal. Zoek die kleur nog een keer en kijk wat daarna komt."] : [])] : [];
   const hint = [...naHints, ...zoekBegin("ketting")];
   const maak = (code: Denkfoutnaam, V: Varianten): Fout => ({
     scherm: SCHERM.ketting,

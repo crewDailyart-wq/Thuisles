@@ -44,11 +44,15 @@ export type GoudenRekenmixProps = {
   /** Deze dingen zijn er (nog) niet: onzichtbaar. Zodra ze uit de lijst gaan, wippen ze in beeld (de dingen uit de doos). */
   verborgen?: number[];
   splitsbeen?: Splitsbeen | null;
+  /** Welk rondje van het splitsbeen Bliepo noemt (30 nov 2026, 15.61): dat krijgt een felle gele rand. */
+  lichtBeen?: ("tot" | "deel" | "vraag")[];
   /** Een vinkje op dit ding (Rekenmix 2: het gekozen plaatje; alleen een vinkje, geen gloed, BOUWREGELS 6.5). */
   vinkje?: number | null;
   /** De tikvlakken zijn rechthoekig over het hele plaatje (Rekenmix 2: een boterham of spiesje kiezen). */
   vierkant?: boolean;
   hand?: number | null;
+  /** Wat Bliepo noemt (Sara, 29/30 nov 2026, BOUWREGELS 15.61): deze dingen krijgen alleen een felle gele rand. Zonder: niets (oude stand). */
+  licht?: number[];
   goed?: number;
   fout?: number;
   /** Alle plaatjes van de les: vooruit tekenen (geen hapering later). */
@@ -79,6 +83,7 @@ interface Scene {
   pop(i: number): void;
   zetHand(i: number | null): void;
   zetVerborgen(lijst: number[]): void;
+  zetLicht(ids: number[]): void;
   goed(): void;
   fout(): void;
   bakVooruit(namen: string[]): void;
@@ -186,7 +191,8 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       const g = this.add.container(cx, cy);
       for (const pl of o.plekken) {
         const sc = pl.m / RM_MAAT / TX;
-        const im = this.plaats(this.tex(pl.beeld), pl.x - cx, pl.y - cy).setScale(sc).setData("sc", sc);
+        const basis = this.tex(pl.beeld);
+        const im = this.plaats(basis, pl.x - cx, pl.y - cy).setScale(sc).setData("sc", sc).setData("basis", basis);
         g.add(im);
         this.items.push(im);
       }
@@ -216,6 +222,50 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
           this.pop(i);
         }
       });
+    }
+
+    /** Wat Bliepo noemt: alleen een felle gele rand om precies die dingen (15.61); de rest blijft zoals hij is. */
+    zetLicht(ids: number[]) {
+      this.items.forEach((im, i) => {
+        const basis = im.getData("basis") as string;
+        const doel = ids.includes(i) ? this.texRand(basis) : basis;
+        if (im.texture.key !== doel) im.setTexture(doel);
+      });
+    }
+
+    /**
+     * Sterk oplichten (zoals squla-splitsen-vlak, door Sara "perfect" gevonden): hetzelfde plaatje met een felle gele rand
+     * en gloed erbuiten, 1 keer gebakken (HARDE REGEL 7). De schaal blijft gelijk: de rand komt er rondom bij.
+     */
+    texRand(basis: string) {
+      const naam = `${basis}-rand`;
+      if (this.textures.exists(naam)) return naam;
+      const bron = this.textures.get(basis).getSourceImage() as HTMLCanvasElement;
+      const w = bron.width;
+      const h = bron.height;
+      const m = Math.min(w, h);
+      /* Dunner dan bij Splitsen: deze plaatjes staan veel groter in beeld (anders wordt het een gele vlek). */
+      const dik = Math.max(3, m * 0.02);
+      const pad = Math.ceil(m * 0.08);
+      const doek = document.createElement("canvas");
+      doek.width = w + 2 * pad;
+      doek.height = h + 2 * pad;
+      const c = doek.getContext("2d")!;
+      const vorm = document.createElement("canvas");
+      vorm.width = w;
+      vorm.height = h;
+      const v = vorm.getContext("2d")!;
+      v.drawImage(bron, 0, 0);
+      v.globalCompositeOperation = "source-in";
+      v.fillStyle = "#fff23a";
+      v.fillRect(0, 0, w, h);
+      c.shadowColor = "#ffd400";
+      c.shadowBlur = m * 0.03;
+      for (let i = 0; i < 16; i++) c.drawImage(vorm, pad + Math.cos((i / 16) * 2 * Math.PI) * dik, pad + Math.sin((i / 16) * 2 * Math.PI) * dik);
+      c.shadowBlur = 0;
+      c.drawImage(bron, pad, pad);
+      this.textures.addCanvas(naam, doek);
+      return naam;
     }
 
     /** Het handje wijst met de vingertop naar het ding, vanuit de ruimte rechtsonder, en beweegt zacht heen en weer. */
@@ -275,7 +325,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
   return GoudenRekenmix as unknown as new () => import("phaser").Scene;
 }
 
-export function GoudenRekenmixVlak({ opgave, nummers = [], kleur = "wit", tikbaar = false, tikbaarOp, hand = null, goed = 0, fout = 0, voorraad, verborgen, splitsbeen = null, vinkje = null, vierkant = false, meld, schaal }: GoudenRekenmixProps & Vlakbasis) {
+export function GoudenRekenmixVlak({ opgave, nummers = [], kleur = "wit", tikbaar = false, tikbaarOp, hand = null, licht, goed = 0, fout = 0, voorraad, verborgen, splitsbeen = null, lichtBeen = [], vinkje = null, vierkant = false, meld, schaal }: GoudenRekenmixProps & Vlakbasis) {
   const { plek, scene } = useHoloMotor<Scene>(schaal, maakScene);
   const opgaveSleutel = opgave ? JSON.stringify(opgave) : "";
   const ind = useMemo(() => (opgaveSleutel ? indeling(JSON.parse(opgaveSleutel) as RmgOpgave) : null), [opgaveSleutel]);
@@ -309,6 +359,13 @@ export function GoudenRekenmixVlak({ opgave, nummers = [], kleur = "wit", tikbaa
     scene?.zetHand(hand);
   }, [scene, ind, hand]);
 
+  /* Alleen lessen die `licht` meegeven (Rekenmix 2, 3, 4; 30 nov 2026) gebruiken dit; zonder blijft alles zoals het was. */
+  const lichtSleutel = licht ? licht.join(",") : null;
+  useEffect(() => {
+    if (lichtSleutel === null) return;
+    scene?.zetLicht(lichtSleutel ? lichtSleutel.split(",").map(Number) : []);
+  }, [scene, ind, lichtSleutel]);
+
   const vorigGoed = useRef(goed);
   useEffect(() => {
     if (!scene || goed === vorigGoed.current) return;
@@ -335,12 +392,14 @@ export function GoudenRekenmixVlak({ opgave, nummers = [], kleur = "wit", tikbaa
           {[
             /* Keuring 19 nov 2026 (2.1/2.2): het totaal telt dezelfde dingen (alle ballen), dus de kleur van die dingen,
                net als in Bliepo's zin ("Er zijn {7} ballen."). Was wit (WEGGEHAALD.md). Het vraagteken is geen getal: wit. */
-            { x: 190, y: 74, r: 42, t: String(splitsbeen.tot), c: LABELKLEUR[splitsbeen.kleur] ?? "#ffffff" },
-            { x: 110, y: 200, r: 38, t: String(splitsbeen.deel), c: LABELKLEUR[splitsbeen.kleur] ?? "#ffffff" },
-            { x: 270, y: 200, r: 38, t: "?", c: "#ffffff" },
+            { x: 190, y: 74, r: 42, t: String(splitsbeen.tot), c: LABELKLEUR[splitsbeen.kleur] ?? "#ffffff", deel: "tot" as const },
+            { x: 110, y: 200, r: 38, t: String(splitsbeen.deel), c: LABELKLEUR[splitsbeen.kleur] ?? "#ffffff", deel: "deel" as const },
+            { x: 270, y: 200, r: 38, t: "?", c: "#ffffff", deel: "vraag" as const },
           ].map((k, i) => (
-            <g key={i}>
-              <circle cx={k.x} cy={k.y} r={k.r} fill="#0d2466" stroke="#ffffff" strokeWidth="4" />
+            <g key={i} data-licht={lichtBeen.includes(k.deel) ? "" : undefined}>
+              {/* 15.61: wat Bliepo noemt, krijgt alleen een felle gele rand (geen vlek, het getal blijft zijn kleur). */}
+              {lichtBeen.includes(k.deel) && <circle cx={k.x} cy={k.y} r={k.r + 4} fill="none" stroke="#ffd400" strokeWidth="12" opacity="0.45" />}
+              <circle cx={k.x} cy={k.y} r={k.r} fill="#0d2466" stroke={lichtBeen.includes(k.deel) ? "#fff23a" : "#ffffff"} strokeWidth={lichtBeen.includes(k.deel) ? 7 : 4} />
               <text x={k.x} y={k.y + 14} textAnchor="middle" fontSize="42" fontWeight="800" fill={k.c} fontFamily="inherit">
                 {k.t}
               </text>

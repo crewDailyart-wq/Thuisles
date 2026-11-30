@@ -198,10 +198,10 @@ export function splitsFout(x: number, v: Vraag3): Fout {
       code: "totaal-genoemd",
       soort: "totaal-genoemd",
       denkfout: "noemde het totaal in plaats van wat verstopt zit",
-      eerste: [`${X} is het totaal.`, `${X} zijn er samen.`, `Je koos ${X}. Dat zijn ze allemaal.`][i],
+      eerste: [`${X} zijn ze allemaal samen.`, `${X} zijn er samen.`, `Je koos ${X}. Dat zijn ze allemaal.`][i],
       hint: ["Een deel ligt buiten.", "Zoek alleen wat verstopt zit.", "Niet alle " + d.naam + " zitten in " + h + "."][i],
       uitleg: `Een deel van de ${d.naam} ligt buiten ${h}.`,
-      weer: [`Dat zijn weer alle ${d.naam} samen.`, `Een deel ligt aan de buitenkant.`],
+      weer: [`Dat zijn weer alle ${d.naam} samen.`, `Een deel ligt naast ${h}.`],
       scherm: SCHERM,
     };
   }
@@ -210,10 +210,10 @@ export function splitsFout(x: number, v: Vraag3): Fout {
     code: groot ? "te-veel" : "te-weinig",
     soort: groot ? "te-veel" : "te-weinig",
     denkfout: groot ? "koos te veel: buiten en gekozen getal samen komt boven het totaal" : "koos te weinig: buiten en gekozen getal samen komt onder het totaal",
-    eerste: [`Je koos ${X}. Samen met de ${d.naam} buiten is dat ${S}.`, `Met ${X} in ${h} zijn er ${S} ${d.naam}.`, `${X} in ${h} maakt samen ${S}.`][i],
+    eerste: [`Je koos ${X}. Samen met de ${d.naam} buiten is dat ${S}.`, `Met ${X} in ${h} zijn er ${S} ${d.naam}.`, `Met ${X} in ${h} heb je er samen ${S}.`][i],
     hint: [`Hoeveel moet erbij tot ${T}?`, `Begin bij ${B} en tel door tot ${T}.`, `Tel verder vanaf ${B}.`][i],
     uitleg: groot ? `Dan zijn het er meer dan ${T}.` : `Dan zijn het er minder dan ${T}.`,
-    weer: groot ? ["Je zat weer te hoog.", `Het moeten er ${T} zijn.`] : ["Je zat weer te laag.", `Het moeten er ${T} zijn.`],
+    weer: groot ? ["Dat zijn er weer te veel.", `Het moeten er ${T} zijn.`] : ["Dat zijn er weer te weinig.", `Het moeten er ${T} zijn.`],
     scherm: SCHERM,
   };
 }
@@ -333,20 +333,20 @@ export function variantenVan3(x: number, v: Vraag3): Varianten3 {
     };
   if (f.code === "totaal-genoemd")
     return {
-      eerste: [`${X} is het totaal.`, `${X} zijn er samen.`, `Je koos ${X}. Dat zijn ze allemaal.`, `${X}? Dat zijn alle ${d.naam} samen.`, `Je tikte op ${X}. Zoveel zijn het er samen.`],
+      eerste: [`${X} zijn ze allemaal samen.`, `${X} zijn er samen.`, `Je koos ${X}. Dat zijn ze allemaal.`, `${X}? Dat zijn alle ${d.naam} samen.`, `Je tikte op ${X}. Zoveel zijn het er samen.`],
       hint: ["Een deel ligt buiten.", "Zoek alleen wat verstopt zit.", `Niet alle ${d.naam} zitten in ${h}.`, `Kijk ook naar de ${d.naam} buiten ${h}.`],
       uitleg: [`Een deel van de ${d.naam} ligt buiten ${h}.`, `Niet alle ${d.naam} zitten in ${h}. Een deel ligt ernaast.`, `De ${d.naam} buiten ${h} zitten er niet in.`],
       weerEerste: [`Dat zijn weer alle ${d.naam} samen.`, `Weer alle ${d.naam}, zie ik.`],
-      weerUitleg: ["Een deel ligt aan de buitenkant.", `Alleen wat in ${h} zit, telt.`],
+      weerUitleg: [`Een deel ligt naast ${h}.`, `We zoeken alleen wat in ${h} zit.`],
     };
   const groot = x > v.binnen;
   return {
-    eerste: [`Je koos ${X}. Samen met de ${d.naam} buiten is dat ${S}.`, `Met ${X} in ${h} zijn er ${S} ${d.naam}.`, `${X} in ${h} maakt samen ${S}.`, `${X}? Dan heb je er samen ${S}.`, `Je tikte op ${X}. Met de ${d.naam} buiten erbij is dat ${S}.`],
+    eerste: [`Je koos ${X}. Samen met de ${d.naam} buiten is dat ${S}.`, `Met ${X} in ${h} zijn er ${S} ${d.naam}.`, `Met ${X} in ${h} heb je er samen ${S}.`, `${X}? Dan heb je er samen ${S}.`, `Je tikte op ${X}. Met de ${d.naam} buiten erbij is dat ${S}.`],
     hint: [`Hoeveel moet erbij tot ${T}?`, `Begin bij ${B} en tel door tot ${T}.`, `Tel verder vanaf ${B}.`, `Buiten ${ligt(v.buiten)} er ${B}. Tel door tot ${T}.`],
     uitleg: groot
       ? [`Dan zijn het er meer dan ${T}.`, `Dan kom je boven de ${T} uit.`, `Dat zijn er te veel. Samen zijn het er ${T}.`, `Er zijn maar ${T} ${d.naam}.`]
-      : [`Dan zijn het er minder dan ${T}.`, `Dan kom je niet tot ${T}.`, `Dat zijn er te weinig. Samen zijn het er ${T}.`, `Er zijn wel ${T} ${d.naam}.`],
-    weerEerste: groot ? ["Je zat weer te hoog.", "Ook nu zijn het er samen te veel."] : ["Je zat weer te laag.", "Ook nu zijn het er samen te weinig."],
+      : [`Dan zijn het er minder dan ${T}.`, `Dan kom je niet tot ${T}.`, `Dat zijn er te weinig. Samen zijn het er ${T}.`, `Samen zijn het ${T} ${d.naam}.`],
+    weerEerste: groot ? ["Dat zijn er weer te veel.", "Ook nu zijn het er samen te veel."] : ["Dat zijn er weer te weinig.", "Ook nu zijn het er samen te weinig."],
     weerUitleg: [`Het moeten er ${T} zijn.`, `Buiten en in ${h} samen is ${T}.`],
   };
 }

@@ -66,6 +66,12 @@
   height: 46px;
   margin-left: -23px;
 }
+.vinkje.vinkjeOnder {
+  right: auto;
+  top: auto;
+  left: calc(50% - 23px);
+  bottom: -46px;
+}
 .vinkje svg {
   width: 30px;
   height: 30px;
@@ -209,4 +215,10 @@
   position: absolute;
   z-index: 6;
   pointer-events: none;
+}
+
+/* 15.73 (keuze B van Sara, 30 nov 2026; zoals de gouden les Dagen): de genoemde wagon krijgt een dikke witte rand; de
+   gewone gloed eronder blijft. Een vaste filter zonder beweging: 1 keer getekend (HARDE REGEL 7). */
+.witRand {
+  filter: drop-shadow(4px 0 0 #ffffff) drop-shadow(-4px 0 0 #ffffff) drop-shadow(0 4px 0 #ffffff) drop-shadow(0 -4px 0 #ffffff) drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
 }

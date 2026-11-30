@@ -33,6 +33,13 @@
 .licht {
   color: #ffd36e;
 }
+/* Sterk oplichten (29 november 2026): alleen een felle rand om het getal; het getal houdt zijn eigen kleur. */
+.sterk {
+  text-shadow:
+    -3px 0 0 #fff23a, 3px 0 0 #fff23a, 0 -3px 0 #fff23a, 0 3px 0 #fff23a,
+    -2px -2px 0 #fff23a, 2px -2px 0 #fff23a, -2px 2px 0 #fff23a, 2px 2px 0 #fff23a,
+    0 0 14px #ffd400, 0 0 24px #ffd400;
+}
 .goed {
   color: #8ff0c0;
 }

@@ -317,6 +317,27 @@ function foutZinnen(l: Lesgids, f: Fout, v: Telvraag, x: string, poging: 1 | 2, 
 
 /* ---------- het beeld ---------- */
 
+/**
+ * Oplichten wat Bliepo noemt (Sara, 29/30 nov 2026, BOUWREGELS 15.61 en 15.67): noemt een zin een rij, dan krijgt precies
+ * die rij een felle gele rand. Het fruit ligt in rijen van 5 (rij voor rij, van links naar rechts).
+ */
+const rijVan = (v: Telvraag, r: number) => Array.from({ length: v.n }, (_, i) => i).filter((i) => Math.floor(i / 5) === r);
+function lichtVoor(v: Telvraag, zin: string): number[] {
+  const rijen = Math.ceil(v.n / 5);
+  if (/laatste rij|rij die niet vol|korter/i.test(zin)) return rijVan(v, rijen - 1);
+  if (/volle rijen/i.test(zin)) return Array.from({ length: Math.floor(v.n / 5) * 5 }, (_, i) => i);
+  if (/bovenaan|rijen van/i.test(zin)) return rijVan(v, 0);
+  return [];
+}
+/** Zinnen na elkaar, en bij elke zin licht op wat hij noemt (het licht verhuist mee; 15.61). */
+async function zegMetLicht(l: Lesgids, v: Telvraag, zinnen: string[]) {
+  for (const z of zinnen.filter(Boolean)) {
+    zet(l, { licht: lichtVoor(v, z) });
+    await zegDoor(l, z);
+  }
+  zet(l, { licht: [] });
+}
+
 const opgaveVan = (v: Telvraag): Telopgave => ({ id: `${LES_ID}-${v.nr}`, vorm: "rijen5", n: v.n, plaatjes: [{ soort: v.fruit.soort, kleur: v.fruit.kleur }] });
 const leeg = (v: Telvraag) => Array.from({ length: v.n }, () => 0);
 const alle = (v: Telvraag) => Array.from({ length: v.n }, (_, i) => i + 1);
@@ -336,7 +357,8 @@ async function natellen(l: Lesgids, v: Telvraag) {
   /* Vast tempo van het draaiboek: ± 1,15 s per nummer (kind-test 9 nov: het was 2,4 s). Een nieuw getal breekt het vorige af. */
   for (let i = 0; i < v.n && !getikt; i++) {
     nummers[i] = i + 1;
-    zet(l, { nummers: [...nummers] });
+    /* 15.67: het stuk fruit dat Bliepo nu telt, licht op. */
+    zet(l, { nummers: [...nummers], licht: [i] });
     log(l, "natel", { n: i + 1 });
     /* Het laatste getal zegt Bliepo in de zin hierna ("En 12! …"): zo klinkt het maar 1 keer (18 nov 2026, zoals Rekenmix 1). */
     if (i === v.n - 1) break;
@@ -347,6 +369,7 @@ async function natellen(l: Lesgids, v: Telvraag) {
     log(l, "pijl-getikt");
     zet(l, { nummers: alle(v) });
   }
+  zet(l, { licht: [] });
   log(l, "nageteld", { n: v.n });
   await zegDoor(l, getikt ? variant("natellenKlaarSnel", TEL.natellenKlaarSnel(v.n, v.fruit)) : variant("natellenKlaar", TEL.natellenKlaar(v.n, v.fruit)));
 }
@@ -401,7 +424,8 @@ async function samenTellen(l: Lesgids, v: Telvraag) {
       sinds = Date.now();
       geteld++;
       nummers[t.index] = geteld;
-      zet(l, { nummers: [...nummers], hand: null, ...(geteld === v.n ? { tikbaar: false } : {}) });
+      /* 15.68: wat het kind aantikt, licht op (tot de volgende tik). */
+      zet(l, { nummers: [...nummers], hand: null, licht: [t.index], ...(geteld === v.n ? { tikbaar: false } : {}) });
       speelLesgeluid("tik");
       log(l, "tel-tik", { i: t.index, n: geteld });
       if (geteld < v.n) {
@@ -414,7 +438,7 @@ async function samenTellen(l: Lesgids, v: Telvraag) {
     }
   } finally {
     clearTimeout(klok);
-    zet(l, { tikbaar: false, hand: null });
+    zet(l, { tikbaar: false, hand: null, licht: [] });
     haak(l, null);
     zetTestAntwoord(null);
   }
@@ -448,7 +472,7 @@ async function telVraag(l: Lesgids, v: Telvraag, eersteVraag: boolean): Promise<
   const goed = String(v.n);
   /* De zin van de vorige vraag weg zodra het nieuwe fruit komt (keuring 9 nov). */
   if (!eersteVraag) void l.zeg().catch(() => {});
-  zet(l, { opgave: opgaveVan(v), nummers: [], kleur: v.fruit.kleur, tikbaar: false, hand: null });
+  zet(l, { opgave: opgaveVan(v), nummers: [], kleur: v.fruit.kleur, tikbaar: false, hand: null, licht: [] });
   if (!eersteVraag) speelLesgeluid("verschijn");
   /* De vraag komt met het nieuwe fruit (zoals Synthesis), ±0,7 s na het einde van de vorige zin (15.27). */
   await l.wacht(150);
@@ -459,7 +483,10 @@ async function telVraag(l: Lesgids, v: Telvraag, eersteVraag: boolean): Promise<
   for (let poging = 1 as 1 | 2; poging <= 2; poging++) {
     zetTestAntwoord(goed);
     haak(l, { soort: "kies", opties, goed, poging, vraag: v.id, fout: v.keuzes.filter((k) => k !== v.n).map(String) });
+    /* De hint noemt een rij: die rij licht op zolang de vraag er staat (15.61). */
+    zet(l, { licht: poging === 2 ? zinnen.flatMap((z) => lichtVoor(v, z)) : [] });
     const x = await vraagMetKnoppen(l, opties, zinnen);
+    zet(l, { licht: [] });
     haak(l, null);
     await l.wacht(DENK_MS);
     if (x === goed) {
@@ -493,14 +520,14 @@ async function telVraag(l: Lesgids, v: Telvraag, eersteVraag: boolean): Promise<
     if (poging === 1) {
       /* 1e fout (draaiboek §3 A.2): de vraag verdwijnt; de eerste zin (vanzelf door, 15.27), dan komen de knoppen terug
          met de hint (een vraag: geen pijl). */
-      await zegDoor(l, fz[0]);
+      await zegMetLicht(l, v, [fz[0]]);
       zinnen = fz.slice(1);
       eerder = f;
       eersteX = x;
       eersteZin = fz[0];
     } else {
       /* 2e fout (draaiboek §3 A.3, 15.11): uitleg, samen tellen, door. Alles vanzelf door (15.27). */
-      await zegDoor(l, ...fz);
+      await zegMetLicht(l, v, fz);
       await zegDoor(l, variant("samenHelp", TEL.samenHelp));
       await samenTellen(l, v);
       return noteer(l, v.id, "samen");
@@ -551,7 +578,11 @@ const gouden: Lesdraaiboek = {
     /* Opnieuw doen na de beste kleur (15.60, zoals Synthesis): eerst de groet, dan "dit ken je al", en meteen vraag 1 (zonder
        "vandaag gaan we fruit tellen" en de rijen van 5). */
     else if (l.zonderUitleg) await zegDoor(l, ...[NAAM_GROET, l.openingsZin ?? ""].filter(Boolean));
-    else await zegDoor(l, ...(l.openingsZin ? [l.openingsZin] : []), NAAM_GROET, `${variant("begin", TEL.begin)} ${TEL.beginKijk}`);
+    else {
+      /* 15.61: bij "de appels liggen in rijen van 5" licht de bovenste rij op (alleen tijdens die zin). */
+      await zegDoor(l, ...(l.openingsZin ? [l.openingsZin] : []), NAAM_GROET);
+      await zegMetLicht(l, VRAGEN[0], [`${variant("begin", TEL.begin)} ${TEL.beginKijk}`]);
+    }
 
     /* Stap 3 en 4. De 15 vragen van squla-tellen-fruit-1. Al gemaakt (verdergaan): overslaan, met de overgangszin. */
     for (const [i, v] of VRAGEN.entries()) {

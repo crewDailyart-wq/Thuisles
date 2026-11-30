@@ -455,6 +455,7 @@ export function Lesspeler({
   overzichtHref,
   onderwerpenHref,
   snelEinde,
+  leesstand,
 }: {
   les: Lesdraaiboek;
   naam?: string;
@@ -474,6 +475,8 @@ export function Lesspeler({
   startbeeld?: { tekst: string; inhoud: ReactNode };
   /** Alleen in de lokale voorbeeldles: tekstcorrecties door de eigenaar. */
   bewerkTekst?: (bron: string) => void;
+  /** Alleen de voorbeeldpagina (`&lezen=1`): elke tekst blijft staan tot de pijl; er wordt niets bewaard of hervat. */
+  leesstand?: boolean;
 }) {
   const [ronde, setRonde] = useState(0);
   return (
@@ -491,6 +494,7 @@ export function Lesspeler({
       overzichtHref={overzichtHref}
       onderwerpenHref={onderwerpenHref}
       snelEinde={snelEinde}
+      leesstand={leesstand}
     />
   );
 }
@@ -508,6 +512,7 @@ function Lesscherm({
   overzichtHref,
   onderwerpenHref,
   snelEinde,
+  leesstand = false,
 }: {
   les: Lesdraaiboek;
   naam: string;
@@ -522,13 +527,14 @@ function Lesscherm({
   /** Waar het kind na het afvinken van de kaart heen gaat (het onderwerpenscherm); zonder: `overzichtHref`. */
   onderwerpenHref?: string;
   snelEinde?: Lesgids["snelEinde"];
+  leesstand?: boolean;
 }) {
   const klaarMelding = useRef(onKlaar);
   useEffect(() => {
     klaarMelding.current = onKlaar;
   }, [onKlaar]);
   const [beeld, setBeeld] = useState<Beeld>(BEGIN);
-  const handmatigeTekst = Boolean(bewerkTekst);
+  const handmatigeTekst = Boolean(bewerkTekst) || leesstand;
   const wacht = useRef<Wachters>({});
   const [schaal, setSchaal] = useState(0);
   /*
@@ -694,7 +700,7 @@ function Lesscherm({
     const gemaakt: Hervatstand = { antwoorden: [], denkfouten: [], extra: {} };
     let af = 0;
     const bewaarStapje = () => {
-      if (snelRef.current || !gemaakt.antwoorden.length) return;
+      if (snelRef.current || leesstand || !gemaakt.antwoorden.length) return;
       void bewaarLesStap({ lesId: les.id, af: Math.round(af * 100), stand: gemaakt }).catch(() => {});
     };
     /* "Jouw instellingen" bewaart onderweg, dus steeds opnieuw gelezen. */
@@ -764,7 +770,9 @@ function Lesscherm({
     let beheerRij = Promise.resolve();
     const spreekBeheer = async (zinnen: string[], houdBediening: boolean) => {
       if (!zinnen.length) return spreekAutomatisch(zinnen, houdBediening);
-      for (let index = 0; index < zinnen.length; index++) {
+      /* Doorklikken om te lezen (`&lezen=1`): alle zinnen van 1 stuk staan meteen helemaal in beeld, 1 klik per stuk. Zin
+         voor zin leek het alsof dezelfde tekst 2 keer verscheen (Sara, 29 november 2026). */
+      for (let index = leesstand ? zinnen.length - 1 : 0; index < zinnen.length; index++) {
         await new Promise<void>((resolve, reject) => {
           if (!levend) return reject(STOP);
           stopStem?.();
@@ -787,7 +795,7 @@ function Lesscherm({
           void wachtOpBliepo().then(() => {
             if (!levend || wacht.current.beheertekst !== verder) return;
             stopStem = zegNaElkaar(
-              [metUitspraak(kaal(lesTekst(les.id, zinnen[index])), naam, vk())],
+              (leesstand ? zinnen : [zinnen[index]]).map((z) => metUitspraak(kaal(lesTekst(les.id, z)), naam, vk())),
               () => {},
               () => {
                 if (levend && wacht.current.beheertekst === verder) pas((b) => ({ ...b, praat: false }));
@@ -970,7 +978,7 @@ function Lesscherm({
               eindPctRef.current = r?.percentage ?? 0;
               setEind({ versie: leesEindversie(), sleutels: sleutelNr, percentage: r?.percentage ?? 0 });
               /* De ster voor het afmaken (15.52): 1 keer per les per kind, stil zonder gekozen kind. Niet bij de snelle test. */
-              if (!snelRef.current)
+              if (!snelRef.current && !leesstand)
                 void bewaarLesAfgemaakt(les.id)
                   .then((r) => {
                     if (r.nieuweSter && levend) {
@@ -1297,7 +1305,7 @@ function Lesscherm({
     laadVoorwerpen(les.voorwerpen)
       .then(async () => {
         if (!levend) return;
-        if (les.eindscherm && !snelRef.current) {
+        if (les.eindscherm && !snelRef.current && !leesstand) {
           const start = await haalLesStart(les.id).catch(() => null);
           if (!levend) return;
           if (start?.stand) {
@@ -1340,7 +1348,7 @@ function Lesscherm({
       stopPraten();
       wacht.current = {};
     };
-  }, [les, naam, handmatigeTekst]);
+  }, [les, naam, handmatigeTekst, leesstand]);
 
   /* ---------- tegels slepen en tikken ---------- */
 
@@ -1685,7 +1693,7 @@ function Lesscherm({
             percentage={eind.percentage}
             opAfgevinkt={() => {
               /* Alleen niet bij de snelle test; het resultaat blijft stil zonder gekozen kind. */
-              if (!snelRef.current) void bewaarLesResultaat({ lesId: les.id, percentage: eind.percentage, denkfouten: eindDenkRef.current }).catch(() => {});
+              if (!snelRef.current && !leesstand) void bewaarLesResultaat({ lesId: les.id, percentage: eind.percentage, denkfouten: eindDenkRef.current }).catch(() => {});
               afvinkRef.current?.();
             }}
 />

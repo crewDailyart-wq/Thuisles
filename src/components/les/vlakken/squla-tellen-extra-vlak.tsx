@@ -35,6 +35,8 @@ export type TelExtraProps = {
   cellen: ExtraCel[];
   nummers?: number[];
   dof?: boolean[];
+  /** Wat Bliepo noemt (Sara, 29/30 nov 2026, BOUWREGELS 15.61): dit fruit krijgt alleen een felle gele rand; de rest blijft gewoon. */
+  licht?: boolean[];
   stipjes?: boolean;
   tikbaar?: boolean[];
   lijst?: LijstRegel[] | null;
@@ -64,7 +66,7 @@ export function celPlek(i: number, kolommen: number) {
   return { x: x0 + (i % kolommen) * m.b + m.b / 2, y: RASTER_TOP + Math.floor(i / kolommen) * m.h + m.h / 2 };
 }
 
-export function TelExtraVlak({ id, kolommen, cellen, nummers = [], dof = [], stipjes = false, tikbaar = [], lijst = null, verf = null, verfKiezen = false, hand = null, handRegel = null, goed = 0, fout = 0, meld }: TelExtraProps & Vlakbasis) {
+export function TelExtraVlak({ id, kolommen, cellen, nummers = [], dof = [], licht = [], stipjes = false, tikbaar = [], lijst = null, verf = null, verfKiezen = false, hand = null, handRegel = null, goed = 0, fout = 0, meld }: TelExtraProps & Vlakbasis) {
   const m = maatVan(kolommen);
   const [stip, setStip] = useState<Set<number>>(new Set());
   const [fx, setFx] = useState<"" | "goed" | "fout">("");
@@ -137,7 +139,7 @@ export function TelExtraVlak({ id, kolommen, cellen, nummers = [], dof = [], sti
           return (
             <div key={`${id}-${i}`} className={`${s.cel} ${dof[i] ? s.dof : ""}`} style={{ left: p.x - m.b / 2, top: p.y - m.h / 2 - RASTER_TOP, width: m.b, height: m.h }} data-cel={i} data-soort={c ?? "leeg"}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              {c ? <img className={s.fruit} style={{ width: m.fruit, height: m.fruit }} src={voorwerpUrl(c)} alt="" draggable={false} /> : <span className={s.leeg} style={{ width: m.fruit * 0.82, height: m.fruit * 0.82 }} />}
+              {c ? <img className={`${s.fruit} ${licht[i] ? s.rand : ""}`} data-licht={licht[i] ? "" : undefined} style={{ width: m.fruit, height: m.fruit }} src={voorwerpUrl(c)} alt="" draggable={false} /> : <span className={s.leeg} style={{ width: m.fruit * 0.82, height: m.fruit * 0.82 }} />}
               {nr > 0 && (
                 <span className={s.nummer} style={{ color: kleur }} aria-hidden data-nummer="">
                   {nr}

@@ -102,15 +102,15 @@ export const ZIN = {
   /** Stap 6. */
   vraagTwee: (a: Fruit, b: Fruit) => `Nu tel je de ${a.naam} en de ${b.naam}. Hoeveel zijn het er samen?`,
   /** Stap 7: terugverwijzing naar het eerste deel van de les (draaiboek stap 7). */
-  andersom: ["Je hebt steeds fruit geteld dat er al lag.", "Nu doen we het andersom. Ik zeg een getal en jij maakt het fruit."],
+  andersom: ["Je hebt steeds fruit geteld dat er al lag.", "Nu doen we het andersom. Ik zeg een getal en jij zet het fruit in de vakjes."],
   /** Stap 8. */
-  maakOpdracht: (f: Fruit, n: number) => `Maak ${gk(n, f)} ${f.naam} in de vakjes.`,
+  maakOpdracht: (f: Fruit, n: number) => `Zet ${gk(n, f)} ${f.naam} in de vakjes.`,
   maakUitleg: (f: Fruit) => `Tik op een leeg vakje. Dan komt er een ${f.een}.`,
   maakHand: ["Tik op een leeg vakje.", "Zoek een leeg vakje en tik erop."],
   /** Stap 9. */
   /* Sara 20 nov 2026 (Ronde 53): Bliepo leest het lijstje voor zoals het er staat, met "keer" voor het teken ×. */
   lijstOvergang: () => `Dit is de laatste opdracht. Kijk, hier is een lijstje. ${lijstZin()}`,
-  lijstOpdracht: "Maak al het fruit van het lijstje. Kies eerst een soort fruit en tik dan op de vakjes.",
+  lijstOpdracht: "Zet al het fruit van het lijstje neer. Kies eerst een soort fruit en tik dan op de vakjes.",
   lijstHand: ["Tik op een leeg vakje.", "Zoek een leeg vakje en tik erop."],
   /** Handje terwijl er nog geen soort fruit gekozen is (besluit Sara 21 nov: bij het begin is niets gekozen). */
   lijstHandKies: ["Tik eerst op een soort fruit in het lijstje.", "Kies eerst een soort fruit in het lijstje."],
@@ -131,12 +131,12 @@ export const ZIN = {
   maakHelp: ["Ik help je. Jij tikt en ik tel mee.", "Kom, we doen het samen. Jij tikt, ik tel.", "Weet je wat? Jij tikt en ik tel hardop.", "Geeft niks. Jij tikt en ik tel mee."],
   maakSamenZin: (f: Fruit) => [`Tik op een leeg vakje voor een ${f.een}.`, `Tik steeds op een leeg vakje. Dan komt er een ${f.een}.`],
   /** Het getal staat er 1 keer (was: "En 4. Samen maakten we 4 peren."). */
-  maakKlaar: (n: number, f: Fruit) => [`En ${gk(n, f)}! Nu liggen alle ${f.naam} er.`, `En ${gk(n, f)}. Samen hebben we alle ${f.naam} gemaakt.`],
-  maakZelf: (n: number, f: Fruit) => [`Kijk, ik maak de rest. Zo komen er ${gk(n, f)} ${f.naam}.`, `Kijk, ik maak het af. Nu liggen er ${gk(n, f)} ${f.naam}.`],
+  maakKlaar: (n: number, f: Fruit) => [`En ${gk(n, f)}! Nu liggen alle ${f.naam} er.`, `En ${gk(n, f)}. Samen hebben we alle ${f.naam} neergezet.`],
+  maakZelf: (n: number, f: Fruit) => [`Kijk, ik zet de rest erbij. Zo komen er ${gk(n, f)} ${f.naam}.`, `Kijk, ik maak het af. Nu liggen er ${gk(n, f)} ${f.naam}.`],
   /* Met wat het kind nu doet (F16, 15.37; 18 nov 2026): was alleen "De rest leg ik vast neer. De appels zijn voor jou." */
-  lijstHelp: (f: Fruit) => [`Ik zet de rest klaar. Jij maakt de ${f.naam}: tik op de lege vakjes.`, `De rest leg ik vast neer. De ${f.naam} zijn voor jou: tik op de lege vakjes.`],
+  lijstHelp: (f: Fruit) => [`Ik zet de rest klaar. Jij doet de ${f.naam}: tik op de lege vakjes.`, `De rest leg ik alvast neer. De ${f.naam} zijn voor jou: tik op de lege vakjes.`],
   /** Stap 10: einde. */
-  slot: [`Je hebt fruit geteld en gemaakt, tot wel ${gw(10)}!`, `Wat heb jij veel fruit geteld en gemaakt: tot wel ${gw(10)}!`, `Tot ${gw(10)} tellen en fruit maken: dat kun jij nu!`],
+  slot: [`Je hebt fruit geteld en neergezet, tot wel ${gw(10)}!`, `Wat heb jij veel fruit geteld en neergezet: tot wel ${gw(10)}!`, `Tot ${gw(10)} tellen en fruit neerzetten: dat kun jij nu!`],
   /* `slot` en `kaartTik` gebruikt de les niet meer sinds het nieuwe eindscherm (proef, Sara 24 nov 2026; WEGGEHAALD.md,
      WIJZIGINGEN-ZINNEN-TELLEN.md). Ze blijven hier staan zodat de oude eindkaart terug kan als Sara dat kiest. */
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
@@ -169,7 +169,7 @@ export function lijstZin(): string {
 export const TELREACTIE = (n: number, f: Fruit) => rij([`Klopt, er zijn er ${gk(n, f)}.`, `Ja, je telde ${gk(n, f)} ${f.naam}.`, `Het zijn ${gk(n, f)} ${f.naam}.`, `${gk(n, f)} ${f.naam}, precies.`, `Inderdaad, je telde tot ${gk(n, f)}.`], [4]);
 export const TELREACTIE_ROBOT = 4;
 export const TELREACTIE_TWEE = (n: number, a: Fruit, b: Fruit) => rij([`Klopt, ${gw(n)} samen.`, `Ja, ${a.naam} en ${b.naam} zijn samen ${gw(n)}.`, `Het zijn er ${gw(n)}.`, `${gw(n)} stuks fruit, precies.`, `Inderdaad, alles bij elkaar ${gw(n)}.`], [4]);
-export const MAAKREACTIE = (n: number, f: Fruit) => rij([`Zo is het goed: ${gk(n, f)} ${f.naam}.`, `Precies, ${gk(n, f)} ${f.naam}.`, `Klopt, ${gk(n, f)} ${f.naam}.`, `Je maakte ${gk(n, f)} ${f.naam}.`, `Inderdaad, er liggen nu ${gk(n, f)} ${f.naam}.`], [4]);
+export const MAAKREACTIE = (n: number, f: Fruit) => rij([`Zo is het goed: ${gk(n, f)} ${f.naam}.`, `Precies, ${gk(n, f)} ${f.naam}.`, `Klopt, ${gk(n, f)} ${f.naam}.`, `Je zette ${gk(n, f)} ${f.naam} neer.`, `Inderdaad, er liggen nu ${gk(n, f)} ${f.naam}.`], [4]);
 export const LIJSTREACTIE = rij(["Perfect, alle vakjes zijn vol.", "Het lijstje klopt helemaal.", "Alles staat goed. Elk vakje heeft fruit.", "Precies zoals op het lijstje.", "Inderdaad, alles past bij het lijstje.", "Alle vakjes zijn netjes gevuld."], [4]);
 
 /* ---------- denkfouten (draaiboek Tellen §7; namen voor de voortgang) ---------- */
@@ -206,9 +206,9 @@ export function soortFout(x: string, v: SoortVraag): FoutV {
   const hint = HINT_SOORT(v.n);
   const eerste = EERSTE_SOORT(f, c, v.n);
   if (verschil === 1)
-    return metV({ code: "soort-een-te-veel", soort: "soort-een-te-veel", denkfout: "koos een soort met 1 meer dan gevraagd (telde er 1 te veel)", scherm: SCHERM_SOORT }, v.nr, { eerste, hint, uitleg: UITLEG_SOORT, weerEerste: ["Je koos weer fruit met net te veel.", "Dit is weer fruit met net te veel."], weerUitleg: WEER_SOORT_UITLEG });
+    return metV({ code: "soort-een-te-veel", soort: "soort-een-te-veel", denkfout: "koos een soort met 1 meer dan gevraagd (telde er 1 te veel)", scherm: SCHERM_SOORT }, v.nr, { eerste, hint, uitleg: UITLEG_SOORT, weerEerste: ["Van dat fruit liggen er weer net te veel.", "Weer net te veel, zie ik."], weerUitleg: WEER_SOORT_UITLEG });
   if (verschil === -1)
-    return metV({ code: "soort-een-te-weinig", soort: "soort-een-te-weinig", denkfout: "koos een soort met 1 minder dan gevraagd (miste er 1)", scherm: SCHERM_SOORT }, v.nr, { eerste, hint, uitleg: UITLEG_SOORT, weerEerste: ["Je koos weer fruit met net te weinig.", "Dit is weer fruit met net te weinig."], weerUitleg: WEER_SOORT_UITLEG });
+    return metV({ code: "soort-een-te-weinig", soort: "soort-een-te-weinig", denkfout: "koos een soort met 1 minder dan gevraagd (miste er 1)", scherm: SCHERM_SOORT }, v.nr, { eerste, hint, uitleg: UITLEG_SOORT, weerEerste: ["Van dat fruit liggen er weer net te weinig.", "Weer net te weinig, zie ik."], weerUitleg: WEER_SOORT_UITLEG });
   /* Denkfout niet duidelijk: geen reden verzonnen; een zin uit het vaste rijtje, de hint en de uitleg in varianten. */
   const ond = OND_FOUT(hint[v.nr % hint.length], UITLEG_SOORT[v.nr % UITLEG_SOORT.length]);
   return { ...ond, eerste: "", scherm: SCHERM_SOORT, v: { eerste: [], hint, uitleg: UITLEG_SOORT, weerEerste: [], weerUitleg: [] } };
@@ -257,17 +257,17 @@ export function maakFout(c: number): FoutV {
     });
   if (c > MAAK.n)
     return metV({ code: "te-veel-gemaakt", soort: "te-veel-gemaakt", denkfout: "maakte er te veel", scherm: schermMaak }, 0, {
-      eerste: [`Je maakte ${stuks(c, f)}. Dat zijn er te veel.`, `Ik tel ${stuks(c, f)}. Dat zijn er te veel.`, `Er liggen nu ${stuks(c, f)}. Zo veel hoeven er niet.`, ...(c >= MAAK.n + 2 ? [`Je maakte ${stuks(c, f)}. Dat zijn er een paar meer dan nodig.`] : [])],
+      eerste: [`Je zette ${stuks(c, f)} neer. Dat zijn er te veel.`, `Ik tel ${stuks(c, f)}. Dat zijn er te veel.`, `Er liggen nu ${stuks(c, f)}. Zo veel hoeven er niet.`, ...(c >= MAAK.n + 2 ? [`Je zette ${stuks(c, f)} neer. Dat zijn er een paar meer dan nodig.`] : [])],
       hint: ["Tik op een peer om hem weer weg te halen.", "Tik op een peer. Dan gaat hij weer weg."],
       uitleg: ["Een stuk fruit dat je weer aantikt, gaat weg. Het getal in de opdracht zegt hoeveel er komen.", "Het getal in de opdracht zegt hoeveel peren er komen. Een peer die je aantikt, gaat weer weg."],
-      weerEerste: ["Je maakte er weer te veel.", "Het zijn er weer te veel."],
+      weerEerste: ["Je zette er weer te veel neer.", "Het zijn er weer te veel."],
       weerUitleg: ["Een peer die je weer aantikt, gaat weg.", "Een peer gaat weg als je hem aantikt."],
     });
   return metV({ code: "te-weinig-gemaakt", soort: "te-weinig-gemaakt", denkfout: "maakte er te weinig", scherm: schermMaak }, 0, {
-    eerste: [`Je maakte ${stuks(c, f)}. Dat zijn er nog niet genoeg.`, `Ik tel ${stuks(c, f)}. Dat zijn er nog niet genoeg.`, `Er liggen nu ${stuks(c, f)}. Er moeten er meer komen.`],
+    eerste: [`Je zette ${stuks(c, f)} neer. Dat zijn er nog niet genoeg.`, `Ik tel ${stuks(c, f)}. Dat zijn er nog niet genoeg.`, `Er liggen nu ${stuks(c, f)}. Er moeten er meer komen.`],
     hint: ["Tik op een leeg vakje. Dan komt er een peer bij.", "Tik nog op een leeg vakje voor een peer erbij."],
     uitleg: ["In de opdracht staat hoeveel er komen. Zoveel vakjes tik je aan.", "Het getal in de opdracht zegt hoeveel peren er komen."],
-    weerEerste: ["Je maakte er weer te weinig.", "Het zijn er weer te weinig."],
+    weerEerste: ["Je zette er weer te weinig neer.", "Het zijn er weer te weinig."],
     weerUitleg: ["Een leeg vakje dat je aantikt, krijgt een peer.", "In een leeg vakje dat je aantikt, komt een peer."],
   });
 }
@@ -287,7 +287,7 @@ export function lijstFout(tel: number[]): FoutV {
   const naam = (f: Fruit) => `de ${f.naam}`;
   const groot = (z: string) => `${z[0].toUpperCase()}${z.slice(1)}`;
   let eerste: string[];
-  if (goed.length === 0) eerste = ["Het fruit klopt nog niet met het lijstje. Kijk er nog eens naar.", "Het lijstje en de vakjes zijn nog niet gelijk. Kijk nog eens naar het lijstje."];
+  if (goed.length === 0) eerste = ["Het fruit klopt nog niet met het lijstje. Kijk er nog eens naar.", "In de vakjes ligt nog niet wat op het lijstje staat. Kijk er nog eens naar."];
   else if (mis.length === 1) eerste = [`De ${goed.map((r) => r.f.naam).join(" en de ")} kloppen. Kijk nu naar ${naam(mis[0].f)}.`, `De ${goed.map((r) => r.f.naam).join(" en de ")} kloppen al. Nu nog ${naam(mis[0].f)}.`];
   else eerste = [`${groot(naam(goed[0].f))} kloppen. Kijk naar ${mis.map((r) => naam(r.f)).join(" en ")}.`, `${groot(naam(goed[0].f))} kloppen al. Nu nog ${mis.map((r) => naam(r.f)).join(" en ")}.`];
   const eerstMis = regels.findIndex((r, i) => tel[i] !== r.n);

@@ -55,6 +55,12 @@
   box-shadow: 0 4px 10px rgba(0, 0, 20, 0.45);
   animation: plop 0.25s ease-out both;
 }
+/* Bij een wagon: midden boven de wagon, nooit over een andere wagon (29 nov 2026). */
+.vinkje.vinkjeBoven {
+  right: auto;
+  left: calc(50% - 23px);
+  top: -44px;
+}
 .vinkje svg {
   width: 30px;
   height: 30px;

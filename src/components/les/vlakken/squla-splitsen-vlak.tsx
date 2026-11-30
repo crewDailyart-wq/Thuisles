@@ -54,7 +54,9 @@ export type Deel =
   /** De splitspaal: een rondje met het totaal, een lijn naar beneden en twee takken. */
   | { s: "paal"; id: string; x: number; y: number; top: string; links: string; rechts: string; kleuren?: GetalKleuren }
   /** Het tienvak (eierdoos, 2 rijen van 5): `n` ballen te zien, `doek` vakjes onder een doek. */
-  | { s: "tienvak"; id: string; x: number; y: number; vw: string; n: number; doek: number; kl?: string; kl2?: string }
+  | { s: "tienvak"; id: string; x: number; y: number; vw: string; n: number; doek: number; kl?: string; kl2?: string;
+      /** Een echte eierdoos met theedoek als plaatje (29 nov 2026, Sara: versie A); zonder: de getekende doos. */
+      eierdoos?: boolean }
   /** Een staafje van `n` blokjes (links beginnend bij x). */
   | { s: "staaf"; id: string; x: number; y: number; n: number; kleur: number; blok?: number }
   /** Een rij letters: de eerste `tot` letters van het woord staan er, de rest is een streepje. */
@@ -200,6 +202,11 @@ export type SplitsProps = {
   licht?: string[];
   /** Welke van `licht` al genoemd zijn en bij dezelfde som horen: zacht rondje (de rest is fel; Sara 8 november 2026, besluit 4). */
   lichtZacht?: string[];
+  /**
+   * Sterk oplichten (29 november 2026, Sara; eerst alleen Splitsen): wat in `licht` staat krijgt een felle RAND; het
+   * voorwerp of getal zelf blijft zoals het is en de rest ook. "s1zone.0" = de dingen die nu in vak 0 liggen.
+   */
+  sterk?: boolean;
   /** Wat in `licht` staat krijgt een rood, getekend rondje in plaats van een gloed. */
   rondje?: boolean;
   goedIds?: string[];
@@ -215,6 +222,8 @@ export type SplitsProps = {
 const MIDDEN = { x: 490, y: 380 };
 const VW = 96;
 const TIEN = { cel: 84 };
+/** public/splitsen/eierdoos-10.png: maat en de afstand tussen de vakjes in dat plaatje. */
+const EIERDOOS = { b: 1225, h: 527, dx: 239, dy: 252 };
 const HUIS = { b: 240, kamer: 92, dak: 62 };
 
 /** Een vaste "toevalsreeks": elke keer dezelfde plekken. */
@@ -330,7 +339,7 @@ function tekenLijnen(gr: import("phaser").GameObjects.Graphics, delen: Deel[], k
       gr.lineBetween(d.x, d.y + 44, d.x, d.y + 100);
       gr.lineBetween(d.x, d.y + 100, d.x - 100, d.y + 150);
       gr.lineBetween(d.x, d.y + 100, d.x + 100, d.y + 150);
-    } else if (d.s === "tienvak") {
+    } else if (d.s === "tienvak" && !d.eierdoos) {
       gr.lineStyle(4, k ?? 0xdcecff, 1);
       gr.fillStyle(0x0b1d4a, 0.5);
       const c = TIEN.cel;
@@ -366,7 +375,7 @@ const phaserSleutel = (b: Beeld | null) => (b ? `${b.id}|${JSON.stringify(b.dele
 
 /* ---------- de scène ---------- */
 
-type Staat = { licht: string[]; lichtZacht?: string[]; goedIds: string[]; uit: string[]; toon: string[]; rondje?: boolean };
+type Staat = { licht: string[]; lichtZacht?: string[]; goedIds: string[]; uit: string[]; toon: string[]; rondje?: boolean; sterk?: boolean };
 
 /** Vrolijke, volle kleuren voor de knikkers (afwisselend, zodat elke knikker apart te zien is). */
 const KNIKKERS = ["#ff3b5c", "#ff9a1f", "#ffd21f", "#2fd16b", "#2e9bff", "#a35cff", "#ff4fb0", "#18c8c8"];
@@ -473,6 +482,8 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     preload() {
       this.load.image("sps-briefje-10", "/geld/getekend/briefje-10-euro.svg");
       this.load.image("sps-munt-1", "/geld/los/munt-1-euro.png");
+      this.load.image("sps-eierdoos", "/splitsen/eierdoos-10.png");
+      this.load.image("sps-theedoek", "/splitsen/theedoek.png");
     }
 
     /** Een voorwerp als plaatje (zonder gloed), één keer getekend. */
@@ -608,6 +619,14 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
           box.add(im);
           this.imgs.push({ im, id: d.id, sub: d.id, verborgen: !!d.verborgen });
         } else if (d.s === "tienvak") {
+          if (d.eierdoos) {
+            /* De vakjes van het plaatje (239 bij 252 punten uit elkaar) precies op het raster van de dingen. */
+            const doos = this.add.image(d.x - MIDDEN.x, d.y - MIDDEN.y, "sps-eierdoos");
+            doos.setDisplaySize(EIERDOOS.b * (TIEN.cel / EIERDOOS.dx), EIERDOOS.h * (TIEN.cel / EIERDOOS.dy));
+            doos.setData("basis", "sps-eierdoos");
+            box.add(doos);
+            this.imgs.push({ im: doos, id: `${d.id}-bak`, sub: `${d.id}-bak`, verborgen: false });
+          }
           for (let i = 0; i < d.n + d.doek; i++) {
             const q = tienVak(d, i);
             zet(this.vw(d.vw, i < d.n ? d.kl : d.kl2), q.x, q.y, TIEN.cel * 0.72, d.id, `${d.id}.${i}`);
@@ -633,7 +652,8 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
             const M = 3;
             const b = Math.round(X1 - X0) + 2 * M;
             const h = Math.round(Y1 - Y0) + 2 * M;
-            const sl = `sps-doek3-${d.n}-${d.doek}-${b}x${h}`;
+            const sl = `${d.eierdoos ? "sps-theedoek3" : "sps-doek3"}-${d.n}-${d.doek}-${b}x${h}`;
+            const stof = d.eierdoos ? (this.textures.get("sps-theedoek").getSourceImage() as HTMLImageElement) : null;
             this.canvasPlaatje(sl, b, h, (cx) => {
               const pad = new Path2D();
               for (const r of rijen) pad.roundRect(r.x0 - X0 + M, r.y0 - Y0 + M, r.x1 - r.x0, r.y1 - r.y0, 16);
@@ -645,7 +665,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
               }
               /* Eerst de rand (alleen de buitenkant blijft zichtbaar, want de vulling komt erover): geen naden binnenin. */
               cx.lineWidth = 2 * M;
-              cx.strokeStyle = "#8f201c";
+              cx.strokeStyle = stof ? "#4a4a4a" : "#8f201c";
               cx.lineJoin = "round";
               cx.stroke(pad);
               const verloop = cx.createLinearGradient(0, 0, b, h);
@@ -655,6 +675,13 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
               cx.fill(pad, "nonzero");
               cx.save();
               cx.clip(pad);
+              if (stof) {
+                /* De ruitjes van de theedoek, zonder te rekken: een uitsnede uit het midden van het plaatje. */
+                const k = Math.min(3, (stof.width * 0.8) / b, (stof.height * 0.8) / h);
+                cx.drawImage(stof, stof.width * 0.1, stof.height * 0.1, b * k, h * k, 0, 0, b, h);
+                cx.restore();
+                return;
+              }
               /* Zachte plooien: een paar lichte, schuine banen. */
               cx.globalAlpha = 0.16;
               cx.fillStyle = "#ffffff";
@@ -695,6 +722,8 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       const flits = performance.now() < this.flitsTot;
       const kleur = (id: string, sub = id) => (flits || st.goedIds.includes(id) || st.goedIds.includes(sub) ? GOED : !st.rondje && (st.licht.includes(id) || st.licht.includes(sub)) ? WARM : null);
       let nieuwZichtbaar = 0;
+      const sterk = !st.rondje && !!st.sterk;
+      const genoemd = (id: string, sub: string) => st.licht.includes(id) || st.licht.includes(sub);
       for (const { im, id, sub, verborgen } of this.imgs) {
         if (!im.active) continue;
         const zicht = !verborgen || st.toon.includes(id);
@@ -722,6 +751,11 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
             this.tweens.killTweensOf(im);
             im.setY(im.getData("y0") as number).setAngle(0).setAlpha(1);
           }
+          if (!weg) {
+            const basisDoek = im.getData("basis") as string;
+            const doel = sterk && genoemd(id, sub) ? this.texRand(basisDoek) : basisDoek;
+            if (im.texture.key !== doel) im.setTexture(doel);
+          }
           continue;
         }
         im.setAlpha(grijs ? 0.3 : 1);
@@ -729,7 +763,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
         else im.clearTint();
         const k = grijs ? null : kleur(id, sub);
         const basis = im.getData("basis") as string;
-        const doel = k === null ? basis : this.texG(basis, k);
+        const doel = k === null ? basis : sterk && k === WARM ? this.texRand(basis) : this.texG(basis, k);
         /* De gloed-versie heeft alleen een rand eromheen: de schaal blijft gelijk. */
         if (im.texture.key !== doel) im.setTexture(doel);
       }
@@ -814,6 +848,8 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     tekenRondjes(st: Staat) {
       const doos = this.rondjeBox;
       if (!doos) return;
+      /* Sterk oplichten: de dingen die het kind sleepte krijgen ook hun felle rand ("s1zone.0" = vak 0). */
+      this.s1m?.randOp(!st.rondje && st.sterk ? st.licht.filter((id) => id.startsWith("s1zone.")).map((id) => Number(id.slice(7))) : [], (basis) => this.texRand(basis));
       const ids = st.rondje ? st.licht.filter((id) => !st.uit.includes(id)) : [];
       /* Een verborgen ding dat later verschijnt (`toon`) krijgt dan ook zijn rondje. */
       const zachtVan = (id: string) => (st.lichtZacht ?? []).length < ids.length && !!st.lichtZacht?.includes(id);
@@ -856,6 +892,41 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       }
     }
 
+
+    /**
+     * Sterk oplichten (29 november 2026, Sara: alleen de RANDEN, het voorwerp zelf blijft zoals het is): hetzelfde plaatje
+     * met een felle gele rand en gloed erbuiten, één keer gebakken (HARDE REGEL 7).
+     */
+    texRand(basis: string) {
+      const naam = `${basis}-rand`;
+      if (this.textures.exists(naam)) return naam;
+      const bron = this.textures.get(basis).getSourceImage() as HTMLCanvasElement;
+      const w = bron.width;
+      const h = bron.height;
+      const m = Math.min(w, h);
+      const dik = Math.max(3, m * 0.045);
+      const pad = Math.ceil(m * 0.22);
+      const doek = document.createElement("canvas");
+      doek.width = w + 2 * pad;
+      doek.height = h + 2 * pad;
+      const c = doek.getContext("2d")!;
+      /* De vorm van het plaatje helemaal geel: die schuift rondom een klein stukje uit, zo ontstaat de rand. */
+      const vorm = document.createElement("canvas");
+      vorm.width = w;
+      vorm.height = h;
+      const v = vorm.getContext("2d")!;
+      v.drawImage(bron, 0, 0);
+      v.globalCompositeOperation = "source-in";
+      v.fillStyle = "#fff23a";
+      v.fillRect(0, 0, w, h);
+      c.shadowColor = "#ffd400";
+      c.shadowBlur = m * 0.14;
+      for (let i = 0; i < 16; i++) c.drawImage(vorm, pad + Math.cos((i / 16) * 2 * Math.PI) * dik, pad + Math.sin((i / 16) * 2 * Math.PI) * dik);
+      c.shadowBlur = 0;
+      c.drawImage(bron, pad, pad);
+      this.textures.addCanvas(naam, doek);
+      return naam;
+    }
 
     /* ---------- zelf slepen: knikkers over bakjes ---------- */
 
@@ -1271,7 +1342,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
 
 /* ---------- het vlak ---------- */
 
-export function SqulaSplitsVlak({ beeld, sleep = null, s1 = null, s2 = null, licht = [], lichtZacht = [], rondje = false, goedIds = [], uit = [], toon = [], actief = false, goed = 0, fout = 0, meld, schaal }: SplitsProps & Vlakbasis) {
+export function SqulaSplitsVlak({ beeld, sleep = null, s1 = null, s2 = null, licht = [], lichtZacht = [], rondje = false, goedIds = [], uit = [], toon = [], sterk = false, actief = false, goed = 0, fout = 0, meld, schaal }: SplitsProps & Vlakbasis) {
   /* Het canvas neemt alleen muis en vinger aan zolang er knikkers te slepen zijn; anders gaat alles erdoorheen naar de knoppen. */
   const { plek, scene } = useHoloMotor<SplitsScene>(schaal, maakScene, { invoer: true });
   const meldRef = useRef(meld);
@@ -1303,7 +1374,7 @@ export function SqulaSplitsVlak({ beeld, sleep = null, s1 = null, s2 = null, lic
   useEffect(() => {
     scene?.zetBeeld(JSON.parse(beeldSleutel) as Beeld | null);
   }, [scene, beeldSleutel]);
-  const staatSleutel = JSON.stringify({ licht, lichtZacht, goedIds, uit, toon, rondje });
+  const staatSleutel = JSON.stringify({ licht, lichtZacht, goedIds, uit, toon, rondje, sterk });
   useEffect(() => {
     scene?.zetStaat(JSON.parse(staatSleutel) as Staat);
   }, [scene, staatSleutel, beeldSleutel]);
@@ -1321,7 +1392,8 @@ export function SqulaSplitsVlak({ beeld, sleep = null, s1 = null, s2 = null, lic
   const teksten = scene ? delen.filter(zicht).flatMap(tekstenVan) : [];
   const letters = delen.filter((d): d is Extract<Deel, { s: "letters" }> => d.s === "letters");
   const tikken = delen.filter((d): d is Extract<Deel, { s: "tik" }> => d.s === "tik");
-  const stijlVan = (id: string) => (goedIds.includes(id) ? s.goed : licht.includes(id) && !rondje ? s.licht : uit.includes(id) ? s.uit : "");
+  /* `k` (30 nov 2026, alleen met `sterk`): 1 getal van een huisje apart oplichten, bijvoorbeeld "huis-t" = het totaal in het dak. */
+  const stijlVan = (id: string, k?: string) => (goedIds.includes(id) ? s.goed : (licht.includes(id) || (sterk && !!k && licht.includes(k))) && !rondje ? (sterk ? s.sterk : s.licht) : uit.includes(id) ? s.uit : "");
 
   return (
     <div className={s.vlak}>
@@ -1329,7 +1401,7 @@ export function SqulaSplitsVlak({ beeld, sleep = null, s1 = null, s2 = null, lic
       {teksten.map((t) => (
         <div
           key={`${beeld?.id}-${t.k}`}
-          className={`${s.getal} ${t.t === "?" ? s.vraag : ""} ${stijlVan(t.id)}`}
+          className={`${s.getal} ${t.t === "?" ? s.vraag : ""} ${stijlVan(t.id, t.k)}`}
           style={{ left: t.x, top: t.y, fontSize: t.grootte, color: t.kleur }}
           aria-hidden
         >

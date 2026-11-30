@@ -549,9 +549,12 @@ async function keuze(l: Lesgids, o: Keuzevraag): Promise<Uitkomst> {
  * (14.32); de oranje ring om het doel mag (7.8e). Na 5,5 s stilte vanzelf het hulphandje met 1 korte zin (6.10b).
  * Fout getal: reactie op de denkfout uit de fouttabel + het handje; 2e fout: uitleg en samen doen, alleen het doel werkt.
  */
-async function zetUur(l: Lesgids, doel: number): Promise<Uitkomst> {
-  const vraagId = `stap14-zet-${doel}`;
-  zet(l, { doel: ZIN.zetKop(doel), ring: doel, ringWijzer: "uur", ringPuls: false, licht: "uur", minuutwijzer: "fel", uurwijzer: "fel", hand: null });
+async function zetUur(l: Lesgids, doel: number, vrij = false): Promise<Uitkomst> {
+  /* `vrij` (29 nov 2026): de wijzer op het zelf gekozen getal; telt niet mee en wordt niet bewaard. */
+  const vraagId = vrij ? "uitleg-eigen-getal" : `stap14-zet-${doel}`;
+  /* 15.63 (Sara, 29/30 nov 2026): de opdracht staat rechtsboven bij Bliepo, niet los bovenaan in het vlak. De kop
+     "Kleine wijzer op de …" (ZIN.zetKop) boven de klok staat daarom niet meer in beeld (WEGGEHAALD.md, 30 nov). */
+  zet(l, { doel: null, ring: doel, ringWijzer: "uur", ringPuls: false, licht: "uur", minuutwijzer: "fel", uurwijzer: "fel", hand: null });
   let eerder: Fout | null = null;
   const al: string[] = [];
   /* 3 rondes: 1e poging, 2e poging, en (na de 2e fout) samen doen: alleen het doel werkt. */
@@ -563,16 +566,17 @@ async function zetUur(l: Lesgids, doel: number): Promise<Uitkomst> {
     let gedaan = false;
     let aanwijzing: ReturnType<typeof setTimeout> | undefined;
     if (poging === 1) {
-      log(l, "vraag", { zin: ZIN.zetOpdracht(doel) });
+      const opdracht = vrij ? ZIN.zetJouwOpdracht(doel) : ZIN.zetOpdracht(doel);
+      log(l, "vraag", { zin: opdracht });
       /* De pijl alleen tijdens de opdrachtzin (PIJL-KLOK.md); daarna wacht de les op de opdracht. */
-      await zegOpdracht(l, ZIN.zetOpdracht(doel), melding);
+      await zegOpdracht(l, opdracht, melding);
       log(l, "vraag-klaar");
       /* Het hulphandje komt vanzelf, samen met de aanmoediging (ronde 15). */
       aanwijzing = setTimeout(() => {
         if (gedaan) return;
         log(l, "aanwijzing");
         zet(l, { hand: doel });
-        void zeg(l, ...handZinnen(l, K(l).kies("zetHand", VAR.zetHand(doel)))).catch(() => {});
+        void zeg(l, ...handZinnen(l, vrij ? ZIN.zetJouwHand(doel) : K(l).kies("zetHand", VAR.zetHand(doel)))).catch(() => {});
       }, AANWIJZING_MS);
     }
     const g = await melding;
@@ -592,6 +596,7 @@ async function zetUur(l: Lesgids, doel: number): Promise<Uitkomst> {
       /* Ook na de kleine stap (samen doen) een zin (keuring 20 november 2026, 15.39 punt 2, 15.49; was: alleen 1,1 s wachten). */
       await zegDoor(l, poging > 1 ? bevestig(l) : lofZinnen(l, {})[0]);
       await l.wacht(1100 - DOOR_NA_MS);
+      if (vrij) return "goed";
       return noteer(l, vraagId, poging === 1 ? "goed" : kleineStap ? "voorgedaan" : "naFout");
     }
     bliepoScherm("fout");
@@ -611,6 +616,7 @@ async function zetUur(l: Lesgids, doel: number): Promise<Uitkomst> {
     await zegOpdracht(l, zinnen, new Promise(() => {}));
     eerder = f;
   }
+  if (vrij) return "voorgedaan";
   return noteer(l, vraagId, "voorgedaan");
 }
 
@@ -652,6 +658,8 @@ const gouden: Lesdraaiboek = {
   titel: "Hoe laat is het?",
   synthesis: "Gouden les · inhoud Squla groep 3 · Klokkijken · Hoe laat is het? · level 1 (squla-klok-hoelaat-1) · verloop draaiboek klokkijken (Hour Hand Hunt)",
   indeling: "synthesis",
+  /* De donkere achtergrond, zoals alle andere gouden lessen (Sara, 30 november 2026). */
+  nacht: true,
   browserstem: true,
   /* Tekst en pijl zoals Synthesis (10 nov 2026, DEFINITIEF; BOUWREGELS 15.27, PIJL-KLOK.md). */
   pijlZoalsSynthesis: true,
@@ -770,7 +778,7 @@ const gouden: Lesdraaiboek = {
       await zegDoor(l, K(l).kies("samenBeginnen", VAR.samenBeginnen));
     }
 
-    if (uitleg) await uitlegRoute(l);
+    if (uitleg) await uitlegRoute(l, start === "Ja");
 
     /* Stap 19. Het oefenblok: de 13 klokken van squla-klok-hoelaat-1. */
     const fouten = await oefenblok(l, vanaf, proefMis);
@@ -841,15 +849,21 @@ async function snelNaarEinde(l: Lesgids) {
 }
 
 /** Stap 2 t/m 18 van het draaiboek: de route na "Nee" (en na een mislukte proef). */
-async function uitlegRoute(l: Lesgids) {
+async function uitlegRoute(l: Lesgids, nietGelukt = false) {
   st(l).metUitleg = true;
   /* Verdergaan (15.53): een vraag van de uitleg die al gemaakt is, komt niet terug, en ook niet wat ervoor hoort (een zin,
      een opdracht, de klok die uitrolt). Wat in beeld moet staan, wordt dan meteen klaargezet. */
   const al = (id: string) => klaarAl(l, id);
+  const al4 = al("stap4-hoe-heet");
+  /* Eerst zeggen WAAROM we naar de getallen gaan kijken (29 nov 2026, Sara: de getallenlijn kwam zomaar). */
+  if (nietGelukt && !al4) {
+    zet(l, { verhaal: null });
+    await zegDoor(l, ZIN.brugLastig);
+  }
   zet(l, { stand: { tijd: u(3) }, wijzers: false, verhaal: null });
   await l.wacht(600);
+  if (!nietGelukt && !al4) await zegDoor(l, ZIN.brugNee);
 
-  const al4 = al("stap4-hoe-heet");
   if (!al4) {
     /* Stap 3. De klok rolt uit tot een getallenlijn (± 3 s in het draaiboek). */
     speelLesgeluid("klokDraai");
@@ -883,25 +897,40 @@ async function uitlegRoute(l: Lesgids) {
       zet(l, { hand: 5 });
       void zeg(l, ...handZinnen(l, ZIN.tikGetalHand)).catch(() => {});
     }, AANWIJZING_MS);
-    await getikt;
+    const keus = (await getikt) as { n?: number };
+    const eigen = keus.n && keus.n >= 1 && keus.n <= 12 ? keus.n : 5;
     klaar = true;
     clearTimeout(hint);
     log(l, "tik", { x: "getal" });
     haak(l, null);
     zet(l, { actief: false, tikGetal: false, hand: null });
+    /* Het gekozen getal reist mee: de rij buigt rond en de oranje ring staat om dat getal. */
+    await zegDoor(l, ZIN.jijKoos(eigen));
     speelLesgeluid("klokDraai");
     zet(l, { vorm: "klok" });
-    await l.wacht(2600);
+    await l.wacht(1400);
+    zet(l, { ring: eigen, ringWijzer: "uur", getalKleur: { n: eigen, wijzer: "uur" } });
+    await zegDoor(l, ZIN.daarIsJouw(eigen));
 
     /* Stap 6. En hoe heet dit nu? */
     await keuze(l, {
       id: "stap6-hoe-heet-nu",
       voordoen: () => [],
     });
+    /* Nu doet het kind iets met zijn getal: de kleine wijzer erop zetten (hij begint er recht tegenover). */
+    zet(l, { ring: null, getalKleur: null, stand: { tijd: u(((eigen + 5) % 12) + 1) }, wijzers: true, licht: "uur", minuutwijzer: "flets" });
+    speelLesgeluid("plop");
+    await l.wacht(500);
+    await zegDoor(l, ZIN.zetJouw);
+    await zetUur(l, eigen, true);
+    zet(l, { ring: null, getalKleur: null, doel: null, licht: null, actief: false, beweegbaar: false });
   } else zet(l, { vorm: "klok" });
 
   /* Stap 7. Het hoogste punt; het driehoekje komt pas NA het antwoord (goed of samen voordoen; Ronde 33 punt 1, 15.17). */
   if (!al("stap7-hoogste")) {
+    /* De kleine wijzer laat zien welke plek bedoeld is (was: "de bovenkant", daar staan 11, 12 en 1). */
+    zet(l, { stand: { tijd: u(12), draai: true }, wijzers: true, licht: "uur", minuutwijzer: "flets" });
+    await l.wacht(900);
     await keuze(l, {
       id: "stap7-hoogste",
       bijGoed: () => zet(l, { driehoek: 12 }),
@@ -915,6 +944,8 @@ async function uitlegRoute(l: Lesgids) {
 
   /* Stap 8. Het laagste punt; het driehoekje komt pas NA het antwoord (goed of samen voordoen). */
   if (!al("stap8-laagste")) {
+    zet(l, { stand: { tijd: u(6), draai: true }, wijzers: true, licht: "uur", minuutwijzer: "flets" });
+    await l.wacht(900);
     await keuze(l, {
       id: "stap8-laagste",
       bijGoed: () => zet(l, { driehoek: 6 }),
@@ -925,6 +956,9 @@ async function uitlegRoute(l: Lesgids) {
     });
     zet(l, { driehoek: null, ring: null, getalKleur: null });
   }
+
+  /* Daarna de wijzers weer weg: bij stap 11 komen ze "met z'n 2-en" in beeld. */
+  zet(l, { wijzers: false, licht: null, minuutwijzer: "fel", stand: { tijd: u(3) } });
 
   /* Stap 9. Wat komt na de 6? Met de klok mee (de blauwe pijl). */
   if (!al("stap9-na-6")) {

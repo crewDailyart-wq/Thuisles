@@ -183,7 +183,7 @@ const uitleg = VRAGEN.flatMap((v) =>
 ).join("\n");
 
 const introRijen = INTRO_VRAGEN.flatMap((q) =>
-  Object.entries(q.fouten).map(([a, f]) => `| ${q.id}: ${q.vraag.join(" ")} (keuzes ${q.keuzes.join(" / ")}) | ${a} | \`${f.code}\` — ${f.denkfout} | ${kaal(f.eerste)} | ${kaal(f.hint)} (rondje om ${f.ring === "teller" ? "de teller" : "de plusknop"}) | ${kaal(f.tweede.join(" "))} ${ZIN.samen[0]} ${kaal(q.samen.opdracht.join(" "))} … ${kaal(q.samen.klaar.join(" "))} |`),
+  Object.entries(q.fouten).map(([a, f]) => `| ${q.id}: ${q.vraag.join(" ")} (keuzes ${q.keuzes.join(" / ")}) | ${a} | \`${f.code}\` — ${f.denkfout} | ${kaal(f.eerste)} | ${kaal(f.hint)} (gele rand om ${f.ring === "teller" ? "de teller" : "de plusknop"}) | ${kaal(f.tweede.join(" "))} ${ZIN.samen[0]} ${kaal(q.samen.opdracht.join(" "))} … ${kaal(q.samen.klaar.join(" "))} |`),
 ).join("\n");
 
 const tekst = `# FOUTTABEL — gouden les Minsommen (squla-min-machine-1-gouden, "Minsommen: hoeveel over?")
@@ -195,7 +195,7 @@ Gemaakt op 10 november 2026 **uit de code** met \`npx tsx scripts/fouttabel-mins
 In de les staan de getallen bij de machine in de kleur van de blokjes; bij een kale som (bord, midden) wit; bij het samen voordoen in de kleur van de stippen. Hier zonder kleur.
 
 **Zo werkt het bij een fout — 2 POGINGEN (BOUWREGELS 15.9 en 15.11):**
-- **1e fout:** Bliepo's scherm 1,5 seconde rood (geen fout-geluidje), de knoppen weg; de machine of de som blijft staan. Bliepo zegt de eerste zin en de hint (de hint zegt HOE je het uitrekent: terugtellen vanaf het begingetal); het rode rondje staat om het getal dat eraf gaat zolang hij praat. Daarna gaat de les vanzelf door (15.27) en komen dezelfde 3 keuzes terug.
+- **1e fout:** Bliepo's scherm 1,5 seconde rood (geen fout-geluidje), de knoppen weg; de machine of de som blijft staan. Bliepo zegt de eerste zin en de hint (de hint zegt HOE je het uitrekent: terugtellen vanaf het begingetal); het getal dat eraf gaat krijgt een felle gele rand zolang hij praat. Daarna gaat de les vanzelf door (15.27) en komen dezelfde 3 keuzes terug.
 - **Richting en verklappen (15.17):** zou "meer dan" of "minder dan" maar 1 keuze overlaten, dan noemt Bliepo de richting niet (alleen "Je koos 7.") en zegt hij alleen hoe je terugtelt. Het script hierboven rekent dat per fout antwoord na en stopt bij een verklapper.
 - **2e fout:** een korte uitleg bij de denkfout (nu mag de richting, want het antwoord komt daarna toch in beeld), "Kom, we doen het samen." Dan het samen voordoen zoals het draaiboek bij 10 − 4 (§3 E): de stippen in beeld, de som bovenaan en de TELLER (15.20: pas nu); het kind tikt zelf zoveel stippen weg als er in de som staat (meer kan niet), Bliepo telt hardop mee (§3 F). Daarna "Er blijven … over. … − … = …" en de les gaat door. Na ± 6 s stilte komt vanzelf het hulphandje bij een stip die nog weg moet.
 - **Twee keer dezelfde denkfout:** Bliepo zegt "weer" en legt het anders uit (laatste kolom van §3). Alleen als hij de 1e keer al zei wat er mis was.
@@ -223,13 +223,13 @@ Voor de 15 vragen komt een korte uitleg van de machine (draaiboek Minsommen, ond
 
 **Wat Bliepo zegt en het kind ziet (stippen en teller paars: het getal hoort bij de stippen, 2.1):**
 1. Na de groet en de beginzin van de les: "${INTRO.begin[0]}" (of: "${INTRO.begin[1]}") De lege machine, teller 0, plusknop dof.
-2. Opdracht: "${INTRO.plusEerst.join(" ")}" (rondje om de plusknop; geen pijl; na ± 6 s het hulphandje bij de plusknop met "Je bent goed bezig. ${INTRO.plusHand[0]}" (aanmoediging en zin wisselen, nooit 2 keer achter elkaar dezelfde)). Na de tik: 1 stip, teller 1.
-3. "${kaal(INTRO.eersteStip)}" (rondje om de teller; vanzelf door).
+2. Opdracht: "${INTRO.plusEerst.join(" ")}" (gele rand om de plusknop; geen pijl; na ± 6 s het hulphandje bij de plusknop met "Je bent goed bezig. ${INTRO.plusHand[0]}" (aanmoediging en zin wisselen, nooit 2 keer achter elkaar dezelfde)). Na de tik: 1 stip, teller 1.
+3. "${kaal(INTRO.eersteStip)}" (gele rand om de teller; vanzelf door).
 4. Opdracht: "${kaal(INTRO.meer.join(" "))}" (geen pijl; hulphandje als bij 2; de knop wordt dof bij 3 stippen).
 5. Vraag 1 en vraag 2 hieronder, met de keuzes tegelijk (de tik is het antwoord, geen "Weet ik niet").
 6. "${INTRO.einde[0]}" (of: "${INTRO.einde[1]}") Dan de eerste minsom (de machine met blokjes).
 
-**Goed in 1 keer:** een lofzin uit het rijtje + 1 zin die uitlegt waarom (afwisselend). **Goed na een fout:** alleen een korte bevestiging + die zin. **1e fout:** scherm 1,5 s rood, de knoppen weg, de eerste zin en de hint (met het rondje), dan dezelfde vraag iets anders gezegd. **2e fout:** de uitleg, "Kom, we doen het samen.", het kind tikt zelf 1 keer op de plusknop (de kleine stap), Bliepo zegt wat er nu klopt, en de les gaat door.
+**Goed in 1 keer:** een lofzin uit het rijtje + 1 zin die uitlegt waarom (afwisselend). **Goed na een fout:** alleen een korte bevestiging + die zin. **1e fout:** scherm 1,5 s rood, de knoppen weg, de eerste zin en de hint (met de gele rand), dan dezelfde vraag iets anders gezegd. **2e fout:** de uitleg, "Kom, we doen het samen.", het kind tikt zelf 1 keer op de plusknop (de kleine stap), Bliepo zegt wat er nu klopt, en de les gaat door.
 
 | Vraag | Fout antwoord | Denkfout (bewaard als) | Eerste zin van Bliepo | Hint | 2e fout: uitleg en samen voordoen |
 |---|---|---|---|---|---|

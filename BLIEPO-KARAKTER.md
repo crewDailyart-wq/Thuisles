@@ -361,15 +361,15 @@ Voorbeeld (gouden klokles, staat in FOUTTABEL-squla-klok-gouden.md): klok op 3 u
 2. We zoeken het samen.
 3. Ik help je een stukje.
 4. Goed dat je het probeert.
-5. Kom, we kijken samen.
+5. Ik kijk even met je mee. *(was: "Kom, we kijken samen.": daarna komt alleen een hint, niet samen kijken; 30 nov 2026)*
 6. Ik geef je een tip.
-7. Ik bedoelde een andere.
+7. Dat is hem nog niet. *(was: "Ik bedoelde een andere.", woordencontrole 30 nov 2026)*
 8. Dat geeft niks, zo leer je het.
 9. Rustig maar, we doen het stap voor stap.
 10. Probeer het nog 1 keer, met een tip.
 11. Even in mijn geheugen kijken… ik heb een tip! *(robot)*
 12. Mijn geheugen zegt: samen lukt dit vast. *(robot)*
-13. Ik weet een hulpje voor jou. *(robot-plek)*
+13. Ik weet iets wat je helpt. *(was: "Ik weet een hulpje voor jou.")* *(robot-plek)*
 
 Telling: 13 zinnen, waarvan 3 robotzinnen. *(19 november 2026, Ronde 51 punt 12: gelijk gemaakt aan de code. "Er is nog een betere keuze." en "Ik zie een andere die beter past." zijn weg: ze verklapten bijna dat er een betere keuze is, en de code gebruikte ze niet. Reden in WEGGEHAALD.md.)*
 

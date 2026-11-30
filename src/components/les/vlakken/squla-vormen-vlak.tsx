@@ -278,6 +278,8 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     /** Het rode rondje om wat Bliepo aanwijst (houder: het beeld zelf), en een tweede voor de puzzelhint (houder: het hele vlak). */
     rondjes: ReturnType<typeof maakRondjes> | null = null;
     pzRondjes: ReturnType<typeof maakRondjes> | null = null;
+    /** Alleen de gouden les (15.61): een felle gele rand om de lege plek waar het stukje hoort, in plaats van een rondje. */
+    pzRand: import("phaser").GameObjects.Graphics | null = null;
     hintTeller = 0;
     /** De puzzelhints die nu een rondje hebben (elke hint houdt zijn eigen 2,7 s, zoals het oude knipperkader). */
     hintVakken = new Map<string, RondjeVak>();
@@ -333,6 +335,40 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     texG(basis: string, kleur: number) {
       const naam = `${basis}|g${kleur.toString(16)}`;
       this.bak(basis, naam, kleur);
+      return naam;
+    }
+
+    /**
+     * Alleen de gouden les (Sara, 29/30 nov 2026, BOUWREGELS 15.61): wat Bliepo noemt krijgt GEEN rondje meer, maar alleen een
+     * felle gele rand om precies dat deel (zoals squla-splitsen-vlak). 1 keer gebakken (HARDE REGEL 7); de schaal blijft gelijk.
+     */
+    texRand(basis: string) {
+      const naam = `${basis}|rand`;
+      if (this.textures.exists(naam)) return naam;
+      const bron = this.textures.get(basis).getSourceImage() as HTMLCanvasElement;
+      const w = bron.width;
+      const h = bron.height;
+      const m = Math.min(w, h);
+      const dik = Math.max(4, Math.min(m * 0.045, 9));
+      const pad = Math.ceil(dik * 4);
+      const doek = document.createElement("canvas");
+      doek.width = w + 2 * pad;
+      doek.height = h + 2 * pad;
+      const c = doek.getContext("2d")!;
+      const vorm = document.createElement("canvas");
+      vorm.width = w;
+      vorm.height = h;
+      const v = vorm.getContext("2d")!;
+      v.drawImage(bron, 0, 0);
+      v.globalCompositeOperation = "source-in";
+      v.fillStyle = "#fff23a";
+      v.fillRect(0, 0, w, h);
+      c.shadowColor = "#ffd400";
+      c.shadowBlur = dik * 2.5;
+      for (let i = 0; i < 16; i++) c.drawImage(vorm, pad + Math.cos((i / 16) * 2 * Math.PI) * dik, pad + Math.sin((i / 16) * 2 * Math.PI) * dik);
+      c.shadowBlur = 0;
+      c.drawImage(bron, pad, pad);
+      this.textures.addCanvas(naam, doek);
       return naam;
     }
 
@@ -422,7 +458,9 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
         /* Aanwijzen gaat met een rondje (hieronder), niet met een gele gloed. */
         const gekozen = !grijs && !groen && in_(st.gekozen ?? [], id, groep);
         const k = grijs ? null : groen ? GOED : gekozen ? WARM : null;
-        const doel = k === null ? sl : this.texG(sl, k);
+        /* Gouden les (15.61): wat Bliepo noemt krijgt de felle rand in plaats van een rondje. */
+        const rand = this.gouden && k === null && !grijs && in_(st.licht, id, groep);
+        const doel = rand ? this.texRand(sl) : k === null ? sl : this.texG(sl, k);
         if (im.texture.key !== doel) im.setTexture(doel);
       }
       this.zetRondjes();
@@ -434,6 +472,11 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
      */
     zetRondjes() {
       if (!this.rondjes) return;
+      /* Gouden les (15.61): geen rondjes meer; de rand zit al om het genoemde deel (tekenStaat). */
+      if (this.gouden) {
+        this.rondjes.zet(new Map());
+        return;
+      }
       const st = this.staat;
       const in_ = (lijst: string[], id: string, groep: string) => lijst.includes(id) || lijst.includes(groep);
       let vakken: { sl: string; v: RondjeVak }[] = [];
@@ -576,6 +619,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       this.keuzeRing = null;
       this.pzRondjes?.vergeet();
       this.hintVakken.clear();
+      this.pzRand?.clear();
       this.gekozen = null;
       this.puzzel = p;
       this.pzBezig = false;
@@ -772,6 +816,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     hintWeg() {
       this.hintVakken.clear();
       this.pzRondjes?.zet(new Map());
+      this.pzRand?.clear();
     }
 
     hint() {
@@ -784,12 +829,23 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       if (!this.pzRondjes) this.pzRondjes = maakRondjes(this, this.add.container(0, 0).setDepth(30), this.rustig);
       const sl = `hint-${++this.hintTeller}`;
       this.hintVakken.set(sl, { x: st.thuis.x, y: st.thuis.y, b: w * 0.7, h: w * 0.7 });
-      this.pzRondjes.zet(new Map(this.hintVakken));
+      if (this.gouden) {
+        /* Gouden les (15.61): alleen een felle gele rand precies om de lege plek, geen rondje. */
+        if (!this.pzRand) this.pzRand = this.add.graphics().setDepth(30);
+        this.pzRand.clear();
+        for (const v of this.hintVakken.values()) {
+          const z = w * 0.96;
+          this.pzRand.lineStyle(14, 0xffd400, 0.35).strokeRoundedRect(v.x - z / 2, v.y - z / 2, z, z, 10);
+          this.pzRand.lineStyle(6, 0xfff23a, 1).strokeRoundedRect(v.x - z / 2, v.y - z / 2, z, z, 10);
+        }
+      } else this.pzRondjes.zet(new Map(this.hintVakken));
       /* Het rondje blijft zolang Bliepo erover praat: de les roept `hintWeg` aan als hij klaar is (besluit 4).
          Veiligheid: na 20 s gaat het rondje van déze hint in elk geval weg. */
       this.time.delayedCall(20000, () => {
         if (!this.hintVakken.delete(sl)) return;
-        this.pzRondjes?.zet(new Map(this.hintVakken));
+        if (this.gouden) {
+          if (!this.hintVakken.size) this.pzRand?.clear();
+        } else this.pzRondjes?.zet(new Map(this.hintVakken));
       });
     }
 

@@ -36,7 +36,9 @@ export type Hand = { plek: Punt; sleutel: string };
 
 export type GoudenMMProps = MMProps & {
   kaarten?: Kaarten | null;
-  tellers?: (number | null)[] | null;
+  tellers?: (number | string | null)[] | null;
+  /** Uitleg bij de koekjes (29 nov 2026, Sara): de bovenste rij (10) of wat eronder ligt krijgt een felle rand. */
+  rijLicht?: { vak: number | "alle"; rij: "boven" | "onder" } | null;
   tellerKleur?: string;
   kraal?: { volgende: number } | null;
   /** Het hulphandje (niet `hand`: dat is in het oude vlak het lichtje bij slepen). */
@@ -47,25 +49,27 @@ const staand = () => typeof window !== "undefined" && window.innerHeight > windo
 
 /** Waar de dingen staan (punten van het vlak), uit dezelfde indeling als het oude vlak. */
 export function mmPlekken(o: MMOpgave | null) {
-  if (!o) return { kaarten: [], items: [], boven: [] as Punt[] };
+  if (!o) return { kaarten: [], items: [], boven: [] as Punt[], kaartDingen: [] as (Punt & { cel: number })[][] };
   const ind = mmIndeling(o, staand());
   const kaarten = ind.vakken.filter((v) => v.soort === "kaart");
   const items: (Punt & { cel: number })[] = [];
   const boven: Punt[] = [];
+  const kaartDingen: (Punt & { cel: number })[][] = [];
   for (const v of ind.vakken) {
     const mx = v.x + v.b / 2;
     const my = v.y + v.h / 2;
     const gp = v.groep;
+    if (v.soort === "kaart" && gp) kaartDingen.push(gp.plekken.map((p) => ({ x: mx + p.x, y: my + p.y, cel: gp.cel })));
     if (v.soort === "groep" && gp) {
       for (const p of gp.plekken) items.push({ x: mx + p.x, y: my + p.y, cel: gp.cel });
       const top = Math.min(...gp.plekken.map((p) => p.y)) - gp.cel / 2;
       boven.push({ x: mx, y: my + top - 44 });
     } else boven.push({ x: mx, y: v.y - 34 });
   }
-  return { kaarten, items, boven };
+  return { kaarten, items, boven, kaartDingen };
 }
 
-export function GoudenMMVlak({ kaarten = null, tellers = null, tellerKleur = "#ffffff", kraal = null, hulphand = null, ...rest }: GoudenMMProps & Vlakbasis) {
+export function GoudenMMVlak({ kaarten = null, rijLicht = null, tellers = null, tellerKleur = "#ffffff", kraal = null, hulphand = null, ...rest }: GoudenMMProps & Vlakbasis) {
   const sleutel = rest.opgave ? JSON.stringify(rest.opgave) : "";
   const plek = useMemo(() => mmPlekken(sleutel ? (JSON.parse(sleutel) as MMOpgave) : null), [sleutel]);
   /*
@@ -79,7 +83,8 @@ export function GoudenMMVlak({ kaarten = null, tellers = null, tellerKleur = "#f
     <div className={s.wortel} style={kleiner ? { transform: "scale(0.88)", transformOrigin: "0 50%" } : undefined} data-kleiner={kleiner ? "" : undefined}>
       {/* De gele getallen achter de rijen van het oude vlak niet: hier staat het getal boven de groep, in de kleur van de voorwerpen. */}
       <style>{`.${s.wortel} .${oud.rijgetal}{display:none}`}</style>
-      <SqulaMeerMinder {...rest} actief={false} bordjes={null} />
+      {/* 15.61 (Sara, 30 nov 2026): bij het tellen alleen een felle rand om wat geteld is; geen rondje, niets vaag. */}
+      <SqulaMeerMinder {...rest} actief={false} bordjes={null} randLicht />
       {kaarten &&
         plek.kaarten.map((v, k) => (
           <button
@@ -104,9 +109,17 @@ export function GoudenMMVlak({ kaarten = null, tellers = null, tellerKleur = "#f
             )}
           </button>
         ))}
+      {rijLicht &&
+        plek.kaartDingen.map((dingen, k) => {
+          if (rijLicht.vak !== "alle" && rijLicht.vak !== k) return null;
+          const boven = Math.min(...dingen.map((d) => d.y));
+          return dingen
+            .filter((d) => (rijLicht.rij === "boven" ? d.y <= boven + 1 : d.y > boven + 1))
+            .map((d, i) => <span key={`l-${k}-${i}-${rijLicht.rij}`} className={s.rand} style={{ left: d.x, top: d.y, width: d.cel * 0.86, height: d.cel * 0.86 }} aria-hidden data-rand={rijLicht.rij} />);
+        })}
       {tellers?.map((n, i) =>
         n === null || n === undefined || !plek.boven[i] ? null : (
-          <div key={`t-${i}`} className={s.teller} style={{ left: plek.boven[i].x, top: plek.boven[i].y, color: tellerKleur }} aria-hidden data-teller={n}>
+          <div key={`t-${i}`} className={typeof n === "string" ? `${s.teller} ${s.som}` : s.teller} style={{ left: plek.boven[i].x, top: plek.boven[i].y, color: tellerKleur }} aria-hidden data-teller={n}>
             {n}
           </div>
         ),

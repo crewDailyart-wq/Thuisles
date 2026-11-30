@@ -456,7 +456,12 @@ function onderTafel(l: Lesgids): Punt {
 
 /** De keuzeknoppen bij Bliepo tegelijk met de zinnen. Een tik tijdens de zin telt. Geen pijl (l.kies vervangt hem). */
 async function kiesAntwoord(l: Lesgids, opties: string[], zinnen: string[]): Promise<string> {
-  const p = l.kies(opties, { direct: true, weetniet: false });
+  /* 15.72 (Sara, 29/30 nov 2026): bij meten staan de keuzes in het midden ONDER de tekening, ruim naast elkaar, op
+     dezelfde hoogte als de kaartjes van "kies er 2" (kaartenVan). De vraag blijft rechtsboven bij Bliepo. */
+  /* Alleen waar het echt past: de grote knoppen in het midden mogen niet tot aan de microfoonknop lopen (gemeten: 3 lange
+     keuzes als "Ze zijn even groot." / "Mat 1 is groter." raakten hem bijna). Past het niet, dan blijven ze rechts. */
+  const breed = opties.reduce((t, o) => t + o.length * 15 + 60, 0) + (opties.length - 1) * 24;
+  const p = l.kies(opties, { direct: true, weetniet: false, ...(breed <= 880 ? { midden: 590 } : {}) });
   log(l, "vraag", { zin: zinnen.join(" "), opties });
   /* De vraag is 1 uiting (LESRECEPT, geleerd bij Tellen en Meer-minder). */
   const z = zeg(l, zinnen.join(" "));
@@ -918,6 +923,8 @@ async function speelVraag(l: Lesgids, v: Vraag, o: { eerste: boolean; terug: boo
   }
   /* Eerst wat er in beeld is (1 stuk, met de pijl), dan de vraag: zo blijft elk stuk kort genoeg voor het vaste tekstvak (15.30). */
   if (v.intro) await zegDoor(l, ...v.intro);
+  /* Het eerste beeld staat er al sinds het welkomstscherm, nog zonder kaartjes. */
+  if (o.ctx && v.soort === "twee") pasM(l, { kaarten: c.kaarten });
   const tel: Tel = { lijst: [] };
   let zinnen = ZIN.vraag(v);
   let eerder: Fout | null = null;
@@ -1004,7 +1011,7 @@ const gouden: Lesdraaiboek = {
   /* Het nieuwe eindscherm (15.55, EINDSCHERM-INBOUW.md, 27 nov 2026). De oude kaart (KaartOppervlakte) blijft in
      squla-meten-vlak.tsx staan; deze les gebruikt hem niet meer. */
   eindscherm: true,
-  eindLeerzin: "Je kunt nu tellen hoeveel hokjes iets bedekt.",
+  eindLeerzin: "Je kunt nu met hokjes tellen hoe groot iets is.",
   eindPlaatje: "/voorwerpen/picknickkleed.png",
   eindOnderwerp: "Hoe groot is het?",
   eindKaartZin: EIND_TIK_KAART,
@@ -1016,7 +1023,8 @@ const gouden: Lesdraaiboek = {
     /* Het voorbeeld op het beginscherm (4.1): het beeld van vraag 1 (de muur met de schilderijen). */
     const c0 = maakCtx(VRAGEN[0]);
     const s = st(l);
-    s.m = { ...LEEG_M, nr: ++s.nr, ...beeldVan(VRAGEN[0], c0) };
+    /* Zonder de kaartjes (Sara, 29 nov 2026): die stonden op het welkomstscherm over de tekst en de pijl. Ze komen bij de vraag. */
+    s.m = { ...LEEG_M, nr: ++s.nr, ...beeldVan(VRAGEN[0], c0), kaarten: [] };
     l.vlak<GoudenMetenProps>(GoudenMetenVlak, { ...s.m, ...LEEG_G } as GoudenMetenProps);
     speelLesgeluid("verschijn");
     await l.wacht(600);

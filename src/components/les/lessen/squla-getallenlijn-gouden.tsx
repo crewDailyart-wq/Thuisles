@@ -441,6 +441,21 @@ function lichtBij(f: Licht, zinnen: string[]): GLLicht {
   return lichtVan(f);
 }
 
+/**
+ * 15.61 (Sara, 30 nov 2026): wat Bliepo noemt licht op. Noemt de hint niets in beeld, maar noemt Bliepo wel het getal dat
+ * het kind koos ("15 ligt verder dan het raketje."), dan krijgt dat getal op de lijn (of dat bordje) de felle rand. Nooit
+ * het antwoord: het gekozen getal is hier altijd fout.
+ */
+function lichtFout(f: Licht, zinnen: string[], x: string, b: GLBeeld): GLLicht {
+  const hint = lichtBij(f, zinnen);
+  if (hint) return hint;
+  const n = Number(x);
+  if (!Number.isFinite(n) || !getallenIn(zinnen.join(" ")).includes(n)) return null;
+  if (b.soort === "lijn" && (b.labels.includes(n) || (n >= b.van && n <= b.tot))) return { soort: "getal", n };
+  if (b.soort === "bordjes" && b.getallen.includes(n)) return { soort: "bordje", n };
+  return null;
+}
+
 /* ---------- het beeld ---------- */
 
 const LEEG: Partial<GLProps> = { bogen: [], extra: [], tik: null, grijs: false, wezens: null, licht: null, hulphand: null };
@@ -689,7 +704,8 @@ async function samenDoen(l: Lesgids, v: Vraag, c: Ctx) {
     zet(l, { licht: v.soort === "wie" ? { soort: "wezen", naam: v.goed as Wezen } : { soort: "getal", n: doelGetal } });
     speelLesgeluid("tik");
     await zegDoor(l, variant("samenDoel", ZIN.samenDoel(v)));
-    zet(l, { licht: null });
+    /* 15.68 (Sara, 29/30 nov 2026): geen vage plek. Het getal (of ding) houdt zijn felle rand tot het kind erop tikt, zodat
+       "Wil jij erop tikken?" precies 1 plek aanwijst. */
 
     /* De kleine stap: het kind tikt het getal (of het ding) aan. */
     const wie = v.soort === "wie";
@@ -712,7 +728,7 @@ async function samenDoen(l: Lesgids, v: Vraag, c: Ctx) {
       } else log(l, "tik", { x: wie ? v.goed : tikGetal, samen: true });
     } finally {
       hand.stop();
-      zet(l, { tik: null, wezens: null });
+      zet(l, { tik: null, wezens: null, licht: null });
     }
     if (v.soort === "meer") zet(l, { raketje: v.meer!.b });
   }
@@ -785,7 +801,7 @@ async function speelVraag(l: Lesgids, v: Vraag, eersteVraag: boolean, stopNaFout
     zet(l, { wezens: null });
     if (poging === 1) {
       /* 1e fout: het rondje om wat Bliepo noemt (nooit om het antwoord, 15.17). */
-      zet(l, { licht: lichtBij(f.licht, fz) });
+      zet(l, { licht: lichtFout(f.licht, fz, x, c.beeld) });
       await zegDoor(l, ...fz);
       zet(l, { licht: null });
       if (v.soort === "orden") zet(l, { orden: { actief: false, terug: ++s.terug } });
@@ -796,8 +812,10 @@ async function speelVraag(l: Lesgids, v: Vraag, eersteVraag: boolean, stopNaFout
       eersteZin = fz[0];
       continue;
     }
-    /* 2e fout (15.11): uitleg, dan samen springen; het kind doet de laatste stap. */
+    /* 2e fout (15.11): uitleg, dan samen springen; het kind doet de laatste stap. Het gekozen getal licht op als Bliepo het noemt (15.61). */
+    zet(l, { licht: lichtFout(null, fz, x, c.beeld) });
     await zegDoor(l, ...fz);
+    zet(l, { licht: null });
     await samenDoen(l, v, c);
     return noteer(l, v.id, "samen");
   }

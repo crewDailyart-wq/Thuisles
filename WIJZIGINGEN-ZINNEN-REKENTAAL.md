@@ -119,3 +119,13 @@ Sara besliste: in onze gouden lessen geen zinnen van Synthesis, ook niet vertaal
 | Les | Waar | Oud (vertaald uit Synthesis) | Nieuw (eigen zin) |
 |---|---|---|---|
 | gouden | vangnet op volgorde (variant 1) | Ik help je met deze. | Deze doen we samen. |
+
+## 30 november 2026 — helper B (Sara: "pas het aan in alle gouden lessen", BOUWREGELS 15.61 en 15.64)
+- Het rode rondje is een felle gele rand geworden. Daarom (16 vragen, kleine stap bij samen doen):
+  - oud: "Nu jij! Tik in het rode rondje." → nieuw: "Nu jij! Tik op de grote pannenkoek met de gele rand." (per vraag het voorwerp uit de eerste zin van dat rijtje: "de kleine beker", "het volle glas", …)
+  - oud: "Tik jij in het rode rondje?" (op volgorde) → nieuw: "Tik jij op de grootste appel met de gele rand?" / "… de grootste beker …"
+  - hulphandje, oud: "Tik in het rode rondje." / "Tik maar in het rode rondje." / "Hier is het. Tik in het rode rondje." → nieuw: "Tik op die met de gele rand." / "Tik maar op die met de gele rand." / "Hier is het. Tik erop."
+- Andersom (15.64), op volgorde, alles precies omgekeerd gezet:
+  - oud: "Je zette ze van groot naar klein." → nieuw: "Je zette ze andersom: van groot naar klein."
+  - oud: "De grootste staat nu vooraan." → nieuw: "Andersom! De grootste staat nu vooraan."
+  - "Van groot naar klein? Dat is net andersom." bleef.

@@ -21,7 +21,7 @@
  */
 
 import type { Lesdraaiboek, Lesgids } from "../soort";
-import { KaartSplitsenExtra, SplitsExtraVlak, type Knop, type Kop, type Som, type SplitsExtraProps } from "../vlakken/squla-splitsen-extra-vlak";
+import { KaartSplitsenExtra, SplitsExtraVlak, type Knop, type Kop, type Som, type SplitsExtraProps, type Wijs } from "../vlakken/squla-splitsen-extra-vlak";
 import { speelLesgeluid } from "@/lib/lesgeluiden";
 import { zetTestAntwoord } from "./squla-hulp";
 import { percentageGoed } from "@/lib/les-kleuren";
@@ -109,6 +109,15 @@ const S = (l: Lesgids): Stand => {
 };
 const zetDelen = (l: Lesgids) => zet(l, { delen: [...S(l).delen] as [number, number] });
 const zelfde = (p: Paar, a: number, b: number) => p[0] === a && p[1] === b;
+
+/** Waar gaat deze zin over? Die cirkel(s) lichten op zolang hij in beeld staat. */
+function wijsVan(zin: string): Wijs {
+  if (/delen onderaan|Onderaan staan|De delen zijn|2 delen samen|bij de 2 delen/i.test(zin)) return "delen";
+  if (/bovenaan|het totaal|Dat is het totaal/i.test(zin)) return "totaal";
+  if (/deel links|links sta|in het deel links/i.test(zin)) return "deel0";
+  if (/andere deel, rechts/i.test(zin)) return "deel1";
+  return null;
+}
 
 /* ---------- stap 7: de machine stap voor stap (doe-stappen zonder goed of fout) ---------- */
 
@@ -309,17 +318,14 @@ function nieuwPaar(T: number, gehad: Paar[]): Paar {
   return [1, T - 1];
 }
 
-/** De kop in het vlak als gewone zin (voor de vergelijking met Bliepo's opdracht). */
-const kopZin = (k: Kop) => `${k.voor}${k.n !== undefined ? ` {${k.n}:tegel}` : ""}${k.na ? ` ${k.na}` : ""}`;
-
 async function splitsOpdracht(l: Lesgids, o: Opdracht): Promise<{ uitkomst: Uitkomst; paar: Paar }> {
   const s = S(l);
   const st = B.st(l);
   st.vraag++;
   s.delen = [0, 0];
-  zet(l, { id: o.id, delen: [0, 0], totaal: o.vast ? o.T : null, actief: ALLE_KNOPPEN, kop: o.kop, ring: null, hand: null, lijst: s.lijst, telTotaal: 0 });
-  /* F11 (17 nov 2026, 15.31): de kop staat al in het vlak; is Bliepo's opdracht dezelfde zin, dan staat hij maar 1 keer op het scherm (Bliepo spreekt hem wel). */
-  l.opdracht?.(o.kop ? kopZin(o.kop) : null);
+  zet(l, { id: o.id, delen: [0, 0], totaal: o.vast ? o.T : null, actief: ALLE_KNOPPEN, kop: null, ring: null, hand: null, lijst: s.lijst, telTotaal: 0 });
+  /* 29 nov 2026 (Sara): de opdracht staat niet meer bovenaan in het vlak, alleen rechtsboven bij Bliepo. */
+  l.opdracht?.(null);
   await l.wacht(150);
   let eerder: Fout | null = null;
   let eersteX = "";
@@ -497,6 +503,12 @@ const gouden: Lesdraaiboek = {
   eindKaartZin: EIND_TIK_KAART,
   async speel(l) {
     stand.delete(l);
+    /* Elke zin van Bliepo licht op waar hij over gaat (29 nov 2026, Sara: duidelijk oplichten wat Bliepo noemt). */
+    const spreek = l.zeg.bind(l);
+    l.zeg = (...zinnen) => {
+      zet(l, { wijs: wijsVan(zinnen.join(" ")) });
+      return spreek(...zinnen);
+    };
     B.log(l, "start");
     if (l.snelEinde) return snelNaarEinde(l);
     /* Voortgangsbalk (15.54): 8 vragen (totaal, de som, een andere manier voor 5, het nieuwe totaal, 2x splitsen van 7,

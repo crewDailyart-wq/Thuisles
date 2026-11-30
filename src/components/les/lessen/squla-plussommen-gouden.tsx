@@ -558,8 +558,13 @@ async function verhaalVraag(l: Lesgids, v: Verhaal, eersteVraag: boolean): Promi
     log(l, "reactie", { soort: `fout${poging}`, vraag: v.id, x, denkfout: f.code, zin: fz.join(" ") });
     if (poging === 1) {
       /* 1e fout (draaiboek §3 D.2): de eerste zin (vanzelf door, 15.27), dan komen dezelfde keuzes terug met de hint
-         (een vraag: geen pijl). */
+         (een vraag: geen pijl). 15.61/15.68 (Sara, 30 nov 2026): noemt die zin 1 groepje ("… alleen daar."), dan krijgt
+         precies dat groepje de felle rand, zodat "hier" of "daar" nooit vaag is. */
+      const hierDaar = (fz[0] ?? "").replace(/\{([^}:]+):[a-zA-Z]+\}/g, "$1");
+      const welk = /\bhier\b/.test(hierDaar) === /\bdaar\b/.test(hierDaar) ? null : /\bhier\b/.test(hierDaar) ? 0 : 1;
+      if (welk !== null) zet(l, { licht: [welk] });
       await zegDoor(l, fz[0]);
+      if (welk !== null) zet(l, { licht: [] });
       vraagZinnen = fz.slice(1);
       eerder = f;
       eersteX = x;

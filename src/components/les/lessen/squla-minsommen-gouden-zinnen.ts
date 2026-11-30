@@ -198,7 +198,7 @@ export const INTRO = {
   /** Stap 1 van het draaiboek: waar de stippen voor dienen (keuring 20 nov: er staat geen machine in beeld, 15.36). Komt na de groet en de beginzin van de les. */
   begin: ["Kijk, hier zijn stippen en een plusknop. Die helpen ons straks bij het aftrekken.", "Eerst laat ik je de stippen en de plusknop zien. Die helpen ons straks bij het aftrekken."],
   /** Stap 1: de eerste opdracht (knop 1 keer uitleggen, 3.15). */
-  plusEerst: ["Tik op de plusknop onder de stippen."],
+  plusEerst: ["Tik op de plusknop met de gele rand."],
   /** Het hulphandje bij de plusknop (na de aanmoediging). */
   plusHand: ["Tik op de plusknop.", "Tik maar op de plus.", "Probeer de plusknop maar."],
   /** Stap 2: de eerste stip en de teller. */
@@ -213,11 +213,11 @@ export const INTRO = {
 export const INTRO_VRAGEN: IntroVraag[] = [
   {
     id: "intro-totaal",
-    vraag: [`Er komt ${g(1, K)} stip bij. Wat zie je aan het totaal?`],
+    vraag: [`Er komt ${g(1, K)} stip bij. Wat gebeurt er met het totaal?`],
     opnieuw: ["Wordt het totaal dan groter of kleiner?"],
     keuzes: ["Het wordt groter.", "Het wordt kleiner."],
     goed: "Het wordt groter.",
-    goedReactie: [`Er komt steeds ${g(1, K)} stip bij, dus het totaal wordt groter.`, "Elke nieuwe stip maakt het totaal groter.", "Meer stippen geven een groter totaal."],
+    goedReactie: [`Er komt steeds ${g(1, K)} stip bij, dus het totaal wordt groter.`, "Elke nieuwe stip maakt het totaal groter.", "Met meer stippen wordt het totaal groter."],
     fouten: {
       "Het wordt kleiner.": {
         code: "totaal-kleiner",
@@ -344,9 +344,9 @@ export const zelfdeKern = (a: string, b: string) => {
 };
 
 const SCHERM = {
-  machine: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; de machine blijft staan; rood rondje om het getal dat de machine eraf haalt zolang Bliepo de hint zegt; daarna dezelfde 3 knoppen terug",
-  bord: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; de som blijft op het bord; rood rondje om het getal dat eraf gaat zolang Bliepo de hint zegt; daarna dezelfde 3 knoppen terug",
-  midden: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; de som blijft in het midden; rood rondje om het getal dat eraf gaat zolang Bliepo de hint zegt; daarna dezelfde 3 knoppen terug",
+  machine: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; de machine blijft staan; felle gele rand om het getal dat de machine eraf haalt zolang Bliepo de hint zegt; daarna dezelfde 3 knoppen terug",
+  bord: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; de som blijft op het bord; felle gele rand om het getal dat eraf gaat zolang Bliepo de hint zegt; daarna dezelfde 3 knoppen terug",
+  midden: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; de som blijft in het midden; felle gele rand om het getal dat eraf gaat zolang Bliepo de hint zegt; daarna dezelfde 3 knoppen terug",
 } as const;
 
 /** Hoeveel keuzes er na de beperking over zijn (getallen). */
@@ -371,7 +371,7 @@ export function minFout(v: Minvraag, x: number): Fout {
   /* Hints zonder richting (mogen altijd): alleen hoe je het uitrekent; het rondje staat om het getal dat eraf gaat. */
   const hint = machine
     ? [`Begin bij ${A} en tel ${B} terug.`, `Tel ${B} terug vanaf ${A}.`, `Denk aan ${A} blokjes. Haal er in je hoofd ${B} weg.`, `Probeer het nog eens. Tel ${B} terug vanaf ${A}.`]
-    : [`Begin bij ${A} en tel ${B} terug.`, `Tel ${B} terug vanaf ${A}.`, `Steek ${A} vingers op. Doe er ${B} weg.`, "Probeer het nog eens. Je mag je vingers gebruiken."];
+    : [`Begin bij ${A} en tel ${B} terug.`, `Tel ${B} terug vanaf ${A}.`, `Steek ${A} vingers op. Doe er ${B} omlaag.`, "Probeer het nog eens. Je mag je vingers gebruiken."];
   /* ZONDER richting (als de richting maar 1 keuze zou overlaten, 15.17). Waar voor elk fout antwoord van deze les: alle
      foute keuzes liggen 1 of 2 naast het goede antwoord. */
   const dichtbij = [`Je koos ${X}. Je zit er dichtbij.`, `Je koos ${X}. Dat scheelt niet veel.`, `Bijna! ${X} is het net niet.`, `${X}? Dat is heel dichtbij.`, `Je tikte op ${X}. Het scheelt maar een klein beetje.`];

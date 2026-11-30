@@ -177,7 +177,7 @@ export const ZIN = {
   /** Het begin (geen startvraag: er is geen draaiboek met een startvraag). Samen met de groet 1 stuk; in beeld de hele
       weektrein. De eerste versie is de oude zin; geen versie is langer (dan past het met de groet in het tekstvak). */
   start: [
-    "In deze les leer je hoe een week in elkaar zit. Elke dag is een wagon van de weektrein.",
+    "In deze les leer je alles over de week. Elke dag is een wagon van de weektrein.",
     "Vandaag leren we hoe de week loopt. Elke dag is een wagon van de weektrein.",
     "Kijk, de weektrein! Elke wagon is een dag. Samen zijn ze een week.",
   ],
@@ -213,7 +213,7 @@ export const ZIN = {
   samenEerste: ["Vooraan, vlak achter de locomotief, hangt maandag. Daar begint de week.", "Kijk, de eerste wagon achter de locomotief is maandag.", "Maandag rijdt vooraan. Daar begint de week mee."],
   samenLaatste: ["Helemaal achteraan hangt zondag. Daar eindigt de week.", "Kijk, de allerlaatste wagon is zondag.", "Zondag rijdt achteraan. Daar eindigt de week mee."],
   /** "Nu jij": het kind tikt de kaart met het rondje. De dag noemt Bliepo niet nog een keer (hij zei hem net). */
-  samenKaartJij: ["Tik jij op de kaart in het rondje?", "Nu jij! Tik op de kaart in het rondje."],
+  samenKaartJij: ["Tik jij op de kaart met de witte rand?", "Nu jij! Tik op de kaart met de witte rand."],
   samenEersteKlaar: ["Ja, maandag is de eerste dag van de week.", "Goed zo! Maandag is de eerste dag van de week.", "Precies, de week begint met maandag."],
   /* Na het vangnet (Bliepo deed de stap zelf): "Kijk, …", nooit "Ja" alsof het kind het deed (keuring Meer-minder). */
   samenEersteZelf: ["Kijk, maandag is de eerste dag van de week.", "Kijk, ik tik hem aan. Maandag is de eerste dag."],
@@ -244,7 +244,7 @@ export const ZIN = {
   samenWeekendKlaar: [`Ja, het weekend heeft ${g(2)} dagen.`, `Goed zo! Het weekend heeft ${g(2)} dagen.`, `Precies, zaterdag en zondag: ${g(2)} dagen.`],
   samenWeekKlaar: [`Ja, een week heeft ${g(7)} dagen.`, `Goed zo! Een week heeft ${g(7)} dagen.`, `Precies, de week heeft ${g(7)} dagen.`],
   /** Het hulphandje bij de kleine stap. */
-  handKaart: ["Tik op de kaart in het rondje.", "Tik maar op de kaart in het rondje."],
+  handKaart: ["Tik op de kaart met de witte rand.", "Tik maar op de kaart met de witte rand."],
   /** Hetzelfde foute antwoord 2 keer: niet 2 keer dezelfde eerste zin (geleerd bij Tellen). Bliepo zegt wat hij ziet. */
   weerGekozen: (v: Vraag, x: string) => {
     const w = v.invoer === "getal" ? g(Number(x)) : kaartNaam(x);
@@ -257,7 +257,7 @@ export const ZIN = {
   extraN: (n: number) => [`We oefenen er nog ${g(n)} van net.`, `Nog ${g(n)} vragen om te oefenen.`],
   terugLastig: ["Die oefenen we een andere keer nog eens.", "Dit oefenen we een andere keer nog eens. Dat komt goed."],
   /** Het einde. */
-  slot: ["Nu weet je hoe een week in elkaar zit.", "Je hebt goed gewerkt vandaag! Je kent nu de dagen van de week.", "Mooi gewerkt! Je weet nu hoe de week loopt."],
+  slot: ["Nu ken je de week.", "Je hebt goed gewerkt vandaag! Je kent nu de dagen van de week.", "Mooi gewerkt! Je weet nu hoe de week loopt."],
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
 };
 
@@ -335,7 +335,7 @@ export type Fout = {
 };
 
 const SCHERM = {
-  kaart: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat van de kaart; een rood rondje om de gekozen kaart zolang Bliepo hem noemt (nooit om het antwoord); dan de hint met de vraag erachter en het kind mag opnieuw kiezen (alle 3 kaarten blijven, geen pijl)",
+  kaart: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het vinkje gaat van de kaart; de gekozen kaart wordt even groter met een dikke witte rand zolang Bliepo hem noemt (15.73; was: rood rondje) (nooit om het antwoord); dan de hint met de vraag erachter en het kind mag opnieuw kiezen (alle 3 kaarten blijven, geen pijl)",
   getal: "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; Bliepo zegt wat het kind koos (geen rondje: het antwoord is een knop, in beeld staat alleen de locomotief); dan komen dezelfde 3 knoppen terug met de hint en de vraag erachter (geen pijl)",
 };
 
@@ -359,17 +359,17 @@ export function overNa(v: Vraag, x: string, b: Bewering): string[] {
 
 /* Hints en uitleg in versies, zodat het kind niet steeds dezelfde zin hoort (eigen invulling, niet van Synthesis). Geen
    hint noemt het antwoord (15.17). Een hint zonder vraag krijgt de vraag meteen erachter (`opnieuwZin`); een hint die
-   zelf al met een eigen vraag eindigt (de oude hints, zoals "Welke dag zeg je als eerste?"), krijgt niets erachter: zo
+   zelf al met een eigen vraag eindigt (de oude hints, zoals "Welke dag noem je als eerste?"), krijgt niets erachter: zo
    staan er nooit 2 vragen achter elkaar (F16, 3.23). */
 const HINT = {
-  eerste: ["Zeg de dagen van de week op. Welke dag zeg je als eerste?", "Na het weekend begint een nieuwe week.", "Denk aan de dag waarop de schoolweek begint."],
-  laatste: ["Zeg de dagen van de week op. Welke dag zeg je als laatste?", "Na de laatste dag begint een nieuwe week.", "Denk aan het eind van de week."],
+  eerste: ["Noem de dagen van de week. Welke dag noem je als eerste?", "Na het weekend begint een nieuwe week.", "Denk aan de dag waarop de schoolweek begint."],
+  laatste: ["Noem de dagen van de week. Welke dag noem je als laatste?", "Na de laatste dag begint een nieuwe week.", "Denk aan het eind van de week."],
   weekendHoeveel: ["Het weekend zijn de vrije dagen.", "Denk aan de dagen waarop je vrij bent.", "Denk aan de dagen na vrijdag."],
   weekendWelke: [`In het weekend ben je vrij. Welke kaart heeft ${g(2)} vrije dagen?`, "Het weekend komt aan het eind van de week.", "Het weekend zijn de dagen zonder school."],
-  /* Meteen na: geen dagnaam van de vraag (de vraag erachter noemt hem al), behalve de oude hint "Zeg de dagen op, vanaf …". */
-  na: (d: number) => ["Het gaat om de dag die erachter komt.", "Zeg de dagen op, vanaf het begin van de week.", "De dag erna hoort op de lege plek.", `Zeg de dagen op, vanaf ${naam(d)}. Welke dag zeg je daarna?`],
-  naZondag: ["Na de laatste dag begint de week opnieuw.", "Na zondag begint een nieuwe week. Welke dag komt dan?", "Zeg de dagen op tot het eind. Dan begint de week weer."],
-  hoeveelWeek: ["Zeg de dagen op van maandag tot en met zondag. Hoeveel dagen zijn het?", "Denk aan alle dagen, van maandag tot en met zondag.", "Elke dag van de week heeft een eigen wagon."],
+  /* Meteen na: geen dagnaam van de vraag (de vraag erachter noemt hem al), behalve de oude hint "Noem de dagen, vanaf …" (was "Zeg de dagen op, vanaf …"; Sara: "noem"). */
+  na: (d: number) => ["Het gaat om de dag die erachter komt.", "Noem de dagen, vanaf het begin van de week.", "De dag erna hoort op de lege plek.", `Noem de dagen, vanaf ${naam(d)}. Welke dag noem je daarna?`],
+  naZondag: ["Na de laatste dag begint de week opnieuw.", "Na zondag begint een nieuwe week. Welke dag komt dan?", "Noem de dagen tot het eind. Dan begint de week weer."],
+  hoeveelWeek: ["Noem de dagen van maandag tot en met zondag. Hoeveel dagen zijn het?", "Denk aan alle dagen, van maandag tot en met zondag.", "Elke dag van de week heeft een eigen wagon."],
 };
 const UITLEG = {
   eersteLaatste: ["De eerste dag staat vooraan in de week, niet achteraan.", "De week begint niet met het weekend.", "De eerste dag hangt vooraan, vlak achter de locomotief."],
@@ -378,15 +378,15 @@ const UITLEG = {
   schooldagen: ["Het weekend zijn de vrije dagen aan het eind van de week.", "Na de schooldagen komt het weekend.", "Het weekend is korter dan de schoolweek."],
   weinigWeekend: ["Na vrijdag is er geen school meer, tot het maandag is.", "Zaterdag is vrij, en de dag erna ook.", "Het weekend begint na vrijdag en duurt tot maandag."],
   welkeSchool: ["Het weekend zijn de vrije dagen aan het eind van de week.", "Na de schooldagen komt het weekend.", "In het weekend ga je niet naar school."],
-  welkeErbij: ["Op allebei de dagen van het weekend ben je vrij.", "In het weekend is er op geen enkele dag school.", "Het weekend begint na de laatste schooldag."],
+  welkeErbij: ["Op allebei de dagen van het weekend ben je vrij.", "In het weekend is er helemaal geen school.", "Het weekend begint na de laatste schooldag."],
   voorNa: (d: number) =>
     d === 6
-      ? ["Meteen na is de dag die erna komt, niet de dag ervoor.", "Erna betekent: later, niet eerder.", "Een nieuwe week begint weer vooraan in de trein."]
-      : ["Meteen na is de dag erachter, niet de dag ervoor.", "Erna betekent: later, niet eerder.", "De dag erna komt later in de week."],
+      ? ["Meteen na is de dag die erna komt, niet de dag ervoor.", "Erna is later, niet eerder.", "Een nieuwe week begint weer vooraan in de trein."]
+      : ["Meteen na is de dag erachter, niet de dag ervoor.", "Erna is later, niet eerder.", "De dag erna komt later in de week."],
   ander: (d: number) =>
     d === 6
       ? ["Na zondag begint de week opnieuw vooraan in de trein.", "Na het eind van de week begin je weer vooraan.", "Een nieuwe week begint weer met de eerste dag."]
-      : [`Meteen na ${naam(d)} komt de dag die er direct achter hangt.`, "Meteen na betekent: de dag direct erachter.", "Je slaat geen dag over. Het is de dag direct erachter."],
+      : [`Meteen na ${naam(d)} komt de dag die er direct achter hangt.`, "Meteen na is de dag direct erachter.", "Je slaat geen dag over. Het is de dag direct erachter."],
   weinigWeek: ["Elke dag van maandag tot en met zondag telt mee.", "Vergeet het weekend niet. Dat hoort ook bij de week.", "Ook zaterdag en zondag horen bij de week."],
   veelWeek: [`Elke dag van de week telt maar ${g(1)} keer mee.`, "Na zondag begint een nieuwe week. Die tel je niet mee.", "Je telt van maandag tot en met zondag, niet verder."],
 };
@@ -423,7 +423,7 @@ export function tijdFout(v: Vraag, x: string): Fout {
   if (v.soort === "weekendWelke") {
     if (code === "schooldagen") return maak({ eerste: [`Je koos ${n}. Dat zijn schooldagen.`, `${N}? Op die dagen ga je naar school.`, `Je tikte op ${n}. Dan is er nog school.`], hint: HINT.weekendWelke, uitleg: UITLEG.welkeSchool }, alleen);
     /* Niet "Op maandag ga je naar school.": de dag klonk dan 2 keer achter elkaar. */
-    return maak({ eerste: [`Je koos ${n}. Daar zit een schooldag bij.`, `${N}? Op een van die dagen is er school.`, `Je tikte op ${n}. Niet allebei die dagen zijn vrij.`], hint: HINT.weekendWelke, uitleg: UITLEG.welkeErbij }, alleen);
+    return maak({ eerste: [`Je koos ${n}. Daar zit een schooldag bij.`, `${N}? Op een van die dagen is er school.`, `Je tikte op ${n}. Op ${g(1)} van die dagen moet je naar school.`], hint: HINT.weekendWelke, uitleg: UITLEG.welkeErbij }, alleen);
   }
 
   /* Welke dag komt meteen na …? */

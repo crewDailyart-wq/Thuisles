@@ -137,8 +137,8 @@ for (const v of VRAGEN)
       klopt(new RegExp(`\\b${v.a} en ${v.b} samen is meer dan ${x}\\b`), s > x, "samen is meer dan het gekozen getal");
       klopt(new RegExp(`${g2(x)}\\? Dat is meer dan ${v.a} en ${v.b} samen`), x > s, "meer dan samen");
       klopt(new RegExp(`${g2(x)}\\? Dat is minder dan ${v.a} en ${v.b} samen`), x < s, "minder dan samen");
-      klopt(/te veel|zo veel (zijn het er|is het) niet|(?<!niet )\bminder\./, x > s, "te veel");
-      klopt(/te weinig|het zijn er meer|het is meer\.|(?<!niet )\bmeer\.$/, x < s, "te weinig");
+      klopt(/te veel|zo veel (zijn het er|is het) niet|(?<!niet )\bminder\.|een paar kleiner\./, x > s, "te veel");
+      klopt(/te weinig|het zijn er meer|het is meer\.|een paar groter\.|(?<!niet )\bmeer\.$/, x < s, "te weinig");
       klopt(/\b1 te veel|\b1 minder|net iets te veel|iets te veel/, x === s + 1, "precies 1 te veel");
       klopt(/\b1 te weinig|\b1 meer|net iets te weinig|iets te weinig/, x === s - 1, "precies 1 te weinig");
       klopt(/een paar/, Math.abs(x - s) >= 2, "een paar, maar het scheelt er maar 1");

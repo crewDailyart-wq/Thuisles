@@ -135,3 +135,33 @@ Fout: bij weinig goed (bijvoorbeeld 20% goed) zei Bliepo aan het eind "Klaar! Wa
 - Regel (BOUWREGELS 15.56): de eindzin hoort bij het PERCENTAGE goed in 1 keer, in 4 trappen: 100% (alles in 1 keer goed), 70 tot 99% (gewoon), 40 tot 70% (inzet prijzen, niet het resultaat: "flink geoefend") en onder 40% (warm en eerlijk, geen lof voor de uitslag: oefenen, de les is af). Nooit "slecht", "fout" of mislukking.
 - Gedaan in Tellen extra (4 nieuwe zinnen onder 40%, 2 zinnen bij 40 tot 70% aangepast, gecontroleerd door Fable).
 - Andere lessen (20 andere gouden lessen met een eindzin): nergens zegt een les "goed gedaan" bij een heel slecht resultaat (bij de helft of meer niet in 1 keer goed staat daar "Je hebt goed doorgezet. Volgende keer gaat het nog beter."); wel hebben ze maar 2 trappen, dus bij 50 tot 70% goed staat nog "Goed gedaan!" en onder 40% dezelfde zin als bij 50% fout. Pas aanpassen als Sara het nieuwe eindscherm voor alle lessen goedkeurt (dan komen de 4 trappen overal).
+
+## F24 · Getal in een andere kleur dan de dingen (Sara, 29 november 2026)
+Splitsen extra: "7" stond blauw in de tekst, de 7 stippen waren rood. Regel 15.62.
+
+## F25 · Rondje om het hele voorwerp (Sara, 29 november 2026)
+Splitsen: het rondje ging om de hele doos, terwijl Bliepo het over de ballen had. Regel 15.61.
+
+## F26 · "Andersom" niet gezegd (Sara, 29 november 2026)
+Het kind legde 3 en 5 in plaats van 5 en 3; Bliepo zei alleen wat er in het paarse vak lag. Regel 15.64.
+
+## F27 · Vage reactie bij een goed antwoord (Sara, 29 november 2026)
+"Ja, 17 is evenveel." Een kind snapt niet dat het goed koos. Gevonden in De meeste (kralen) en 1 zin in Rekenmix 2. Regel 15.65.
+
+## F28 · Opdracht los bovenaan, deels achter een cirkel (Sara, 29 november 2026)
+Splitsen extra: de opdracht stond linksboven en viel achter de grote cirkel. Regel 15.63.
+
+## F29 · Toch "goed" na verkeerd slepen bij samen doen (Sara, 29 november 2026)
+Splitsen: Bliepo legde 2 pionnen in paars; het kind deed er 1 bij in paars en 2 in oranje; er kwam toch "goed". Regel 15.66.
+
+## F30 · Uitleg niet precies genoeg (Sara, 29 november 2026)
+De meeste: bij de koekjes werd niet gezegd dat de bovenste rij er 10 zijn en wat er eronder bij komt. Getallenlijn: "Tik jij de 14 aan?" zonder te zeggen dat die op de getallenlijn staat, en de 14 lichtte niet op na het tikken. Regel 15.67.
+
+## F31 · Getallenlijn kwam zomaar, en "de bovenkant" was vaag (Sara, 29 november 2026)
+Klok: midden in de les rolde de klok uit zonder uitleg waarom; het aangetikte getal deed niets; "welk getal zie je aan de bovenkant?" kon 12 of 1 zijn. Regel 15.68.
+
+## F32 · Goed Nederlands, maar raar voor een kind (Sara, 29 november 2026)
+Sara: "soms zijn woorden of zinnen grammaticaal correct maar alsnog raar voor een kind". Voorbeeld: "benoem" is te stijf, "noem" is gewoner. Regel 15.69.
+
+## F33 · Dingen over elkaar, en de verder-knop op de verkeerde plek (Sara, 29 november 2026)
+Meten: de kaartjes stonden op het welkomstscherm over de tekst en de pijl. Wagonlessen: het groene vinkje lag over de wagon ernaast, en de knop "Volgende tekst" (alleen voor Sara, doorklikstand) stond soms onder de keuzes. Regels 15.70 en 15.71.

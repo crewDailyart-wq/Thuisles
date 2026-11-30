@@ -966,24 +966,59 @@ function maakScene(Phaser: PhaserModule, rustig: boolean, plaatjesAan = false) {
       this.zetLicht(this.licht);
     }
 
+    /**
+     * Wat Bliepo noemt licht op (Sara, 29/30 nov 2026, BOUWREGELS 15.61): GEEN rood rondje meer, maar alleen een felle gele
+     * rand om precies dat voorwerp; het voorwerp houdt zijn eigen kleur, er ligt niets overheen en de rest blijft gewoon.
+     * Het rondje (`rt-rondje`, `this.rondjes`) wordt niet meer getoond (WEGGEHAALD.md, 30 nov 2026).
+     */
     zetLicht(ids: string[]) {
       this.licht = [...ids];
-      const p = this.p;
-      const vakken = p ? ids.map((id) => plekVan(p, id)).filter((x): x is Plek => !!x) : [];
-      while (this.rondjes.length < vakken.length) this.rondjes.push(this.add.image(0, 0, "rt-rondje").setDepth(8).setVisible(false));
-      this.rondjes.forEach((r, i) => {
-        const v = vakken[i];
-        if (!v) {
-          r.setVisible(false);
-          return;
-        }
-        const rot = ((([...ids[i]].reduce((a, c) => a + c.charCodeAt(0), 0) * 37) % 50) / 10 - 2.5) * (Math.PI / 180);
-        r.setPosition(v.x, v.y - v.h / 2)
-          .setDisplaySize(v.b * 1.15 + 44, v.h * 1.4 + 50)
-          .setRotation(rot)
-          .setAlpha(1)
-          .setVisible(true);
-      });
+      this.rondjes.forEach((r) => r.setVisible(false));
+      for (const [id, doos] of this.dozen) {
+        const im = doos.list[0] as Img | undefined;
+        if (!im || !im.active) continue;
+        const basis = (im.getData("basis") as string | undefined) ?? im.texture.key;
+        if (!im.getData("basis")) im.setData("basis", basis);
+        const doel = ids.includes(id) ? this.texRand(basis) : basis;
+        if (doel && im.texture.key !== doel) im.setTexture(doel);
+      }
+    }
+
+    /**
+     * Sterk oplichten (zoals squla-splitsen-vlak, door Sara "perfect" gevonden): hetzelfde plaatje met een felle gele rand
+     * en gloed erbuiten, 1 keer gebakken (HARDE REGEL 7). Bij een plaatje met de zachte hologram-gloed (`…-g`) komt de rand
+     * om het plaatje zelf (de canvas eronder); de schaal en het midden blijven gelijk.
+     */
+    texRand(basis: string): string {
+      const bronSl = basis.endsWith("-g") && this.textures.exists(basis.slice(0, -2)) ? basis.slice(0, -2) : basis;
+      const naam = `${bronSl}-rand`;
+      if (this.textures.exists(naam)) return naam;
+      const bron = this.textures.get(bronSl).getSourceImage() as HTMLCanvasElement | HTMLImageElement;
+      if (!(bron instanceof HTMLCanvasElement) && !(bron instanceof HTMLImageElement)) return basis;
+      const w = bron.width;
+      const h = bron.height;
+      const m = Math.min(w, h);
+      const dik = Math.max(4, Math.min(m * 0.04, 9));
+      const pad = Math.ceil(dik * 4);
+      const doek = document.createElement("canvas");
+      doek.width = w + 2 * pad;
+      doek.height = h + 2 * pad;
+      const c = doek.getContext("2d")!;
+      const vorm = document.createElement("canvas");
+      vorm.width = w;
+      vorm.height = h;
+      const v = vorm.getContext("2d")!;
+      v.drawImage(bron, 0, 0);
+      v.globalCompositeOperation = "source-in";
+      v.fillStyle = "#fff23a";
+      v.fillRect(0, 0, w, h);
+      c.shadowColor = "#ffd400";
+      c.shadowBlur = dik * 2.5;
+      for (let i = 0; i < 16; i++) c.drawImage(vorm, pad + Math.cos((i / 16) * 2 * Math.PI) * dik, pad + Math.sin((i / 16) * 2 * Math.PI) * dik);
+      c.shadowBlur = 0;
+      c.drawImage(bron, pad, pad);
+      this.textures.addCanvas(naam, doek);
+      return naam;
     }
 
     golfBij(id: string) {

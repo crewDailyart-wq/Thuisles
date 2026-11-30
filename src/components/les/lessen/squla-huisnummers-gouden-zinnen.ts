@@ -311,9 +311,9 @@ export const hintVan = (v: Vraag): string => hintsVan(v)[0];
 /** Noemt deze hint het buurhuis? Dan krijgt dat huis het rode rondje (7.8: een rondje alleen als Bliepo iets noemt). */
 export const hintNoemtHuis = (hint: string) => /\bhuis\b|begin bij/i.test(kaal(hint));
 
-const SCHERM_KIES = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; een rood rondje om het huis dat Bliepo noemt (het buurhuis, nooit het antwoord); dan de vraag in andere woorden en dezelfde keuzes terug (geen pijl)";
-const SCHERM_TYP = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het invulvak wordt leeg; een rood rondje om het buurhuis; dan de vraag in andere woorden en het lege invulvak terug";
-const SCHERM_SLEEP = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het huis glijdt terug naar beneden (geen schudden, geen rood); een rood rondje om het buurhuis; dan de opdracht opnieuw";
+const SCHERM_KIES = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); de knoppen weg; het huis dat Bliepo noemt wordt even groter met een witte rand (het buurhuis, nooit het antwoord; 15.73); dan de vraag in andere woorden en dezelfde keuzes terug (geen pijl)";
+const SCHERM_TYP = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het invulvak wordt leeg; het buurhuis wordt even groter met een witte rand (15.73); dan de vraag in andere woorden en het lege invulvak terug";
+const SCHERM_SLEEP = "Bliepo's scherm 1,5 s rood (geen fout-geluidje); het huis glijdt terug naar beneden (geen schudden, geen rood); het buurhuis wordt even groter met een witte rand (15.73); dan de opdracht opnieuw";
 
 type Ruw = Omit<Fout, "eerste" | "hint" | "uitleg" | "weer">;
 const maak = (d: Ruw): Fout => ({ ...d, eerste: d.v.eerste[0] ?? "", hint: d.v.hint[0], uitleg: d.v.uitleg[0] ?? "", weer: d.v.weerEerste.length ? [d.v.weerEerste[0], d.v.weerUitleg[0]] : [] });
@@ -513,7 +513,7 @@ function huisFoutRuw(x: number, v: Vraag): Fout {
         eerste: [`${X} komt voor ${w(min)}. We zoeken het nummer erna.`, `${koos} Dat nummer komt al voor ${w(min)}.`, `${vraagt} Zo tel je terug, maar we zoeken het nummer erna.`],
         hint,
         uitleg: ["Verder tellen gaat naar de grotere nummers.", "Het nummer erna is altijd groter."],
-        weerEerste: [`Je ${ww} weer een nummer dat voor de straat komt.`, "Weer de andere kant op, zie ik.", "Dat is weer terug tellen."],
+        weerEerste: [`Je ${ww} weer een nummer dat voor ${w(min)} komt.`, "Weer de andere kant op, zie ik.", "Dat is weer terug tellen."],
         weerUitleg: ["Bij verder tellen wordt het nummer steeds groter.", "We gaan naar rechts. Daar staan de grotere nummers."],
       },
       scherm,

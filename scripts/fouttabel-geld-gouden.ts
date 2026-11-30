@@ -111,7 +111,7 @@ const bekend = (v: Vraag, x: Ding, z: string): string | null => {
     return null;
   }
   /* Een ander getal, en hoe het gekozen geld eruitziet. */
-  if (/^Kijk maar, dat getal staat erop\.$/.test(z)) return geld ? null : "een knoop heeft geen getal";
+  if (/^Kijk maar welk getal erop staat\.$/.test(z)) return geld ? null : "een knoop heeft geen getal";
   if ((m = z.match(/^Dat is ook een (munt|briefje), maar een (andere?)\.$/))) return geld && m[1] === vormVan(xs) && vormVan(xs) === vormVan(d) && xs !== d && (m[2] === "ander") === isBriefje(xs) ? null : "klopt niet met de vorm (of: een ander briefje, een andere munt)";
   if (/^(We zoeken een ander getal|Op dit geld staat een ander getal)\.$/.test(z)) return geld && getal(xs) !== getal(d) && (!/dit geld/.test(z) || v.soort === "wat") ? null : "het getal is niet anders";
   if ((m = z.match(/^Die munt is (zilver|goud) in het midden\.$/))) return (xs === "m1" || xs === "m2") && FEIT.midden[xs] === m[1] ? null : "klopt niet met het midden van de munt";
@@ -120,7 +120,7 @@ const bekend = (v: Vraag, x: Ding, z: string): string | null => {
   if ((m = z.match(/^Je koos weer een (munt|briefje) met een ander getal\.$/)) || (m = z.match(/^Weer een (munt|briefje) met een ander getal, zie ik\.$/))) return geld && m[1] === vormVan(xs) && getal(xs) !== getal(d) ? null : "klopt niet met wat het kind koos";
   /* De knoop. */
   if (/^(Een knoop heeft gaatjes|Maar een knoop heeft gaatjes|Daar zitten gaatjes in|Met een knoop kun je niet betalen|Daar kun je niet mee betalen|Die heeft gaatjes, een munt niet|Een knoop is geen geld|Een knoop zit aan je jas|Het is geen geld|Met een knoop kun je niets kopen)\.$/.test(z)) return !geld ? null : "gaat over een knoop";
-  if (/^Hier niet\.$/.test(z)) return !geld && v.soort === "wat" ? null : "klopt niet";
+  if (/^In geld niet\.$/.test(z)) return !geld && v.soort === "wat" ? null : "klopt niet";
   /* De zwevende munten. */
   if (/^Die zoeken we niet\.$/.test(z)) return v.soort === "bellen" && x !== d ? null : "klopt niet";
   if (/^(Je tikte weer op een andere munt|Weer een andere munt, zie ik)\.$/.test(z)) return v.soort === "bellen" && geld && !isBriefje(xs) && xs !== d ? null : "klopt niet";
@@ -130,7 +130,7 @@ const bekend = (v: Vraag, x: Ding, z: string): string | null => {
   if (/^Tik ze aan\.$/.test(z)) return v.soort === "bellen" ? null : "klopt niet";
   /* Wat altijd waar is over munten en briefjes (uitleg). */
   if (/^(Een munt is rond|Een munt is rond en van metaal|Een briefje is een rechthoek|Een briefje is van papier, met 4 hoeken|Een briefje is een rechthoek van papier|Een briefje is van papier|Munten zijn rond en van metaal|Briefjes zijn van papier|Munten zijn rond, briefjes niet|Briefjes zijn rechthoeken, munten niet|Een briefje niet|Een munt niet|Geld dat rond is, is een munt|Geld van papier is een briefje|Een briefje is niet rond|Een munt is niet van papier)\.$/.test(z)) return null;
-  if (/^(Het getal op het geld zegt hoeveel het waard is|Elk geld heeft een eigen getal|Op geld staat altijd een getal|Zo weet je hoeveel het is|Een 0 erachter maakt het getal groter|Elk cijfer hoort bij het getal, ook de 0|Ook de 0 hoort bij het getal|Met een 0 erachter is het een ander getal|Een 0 erachter maakt een ander getal|Een getal kan meer cijfers hebben|Lees ze allemaal|Kijk naar alle cijfers van het getal|Kijk naar de vorm)\.$/.test(z)) return null;
+  if (/^(Het getal op het geld zegt hoeveel het waard is|Op elke munt en elk briefje staat een eigen getal|Op geld staat altijd een getal|Zo weet je hoeveel het is|Een 0 erachter maakt het getal groter|Elk cijfer hoort bij het getal, ook de 0|Ook de 0 hoort bij het getal|Met een 0 erachter is het een ander getal|Een 0 erachter maakt een ander getal|Een getal kan meer cijfers hebben|Lees ze allemaal|Kijk naar alle cijfers van het getal|Kijk naar de vorm)\.$/.test(z)) return null;
   if (/^Het getal op een (munt zegt hoeveel hij waard is|briefje zegt hoeveel euro het is)\.$/.test(z)) return null;
   if (/^De munt van 1 euro is zilver in het midden\.$/.test(z)) return FEIT.midden.m1 === "zilver" && !isBriefje(d) ? null : "klopt niet";
   if (/^Die van 2 euro is goud\.$/.test(z)) return FEIT.midden.m2 === "goud" && !isBriefje(d) ? null : "klopt niet";
@@ -145,7 +145,7 @@ const bekend = (v: Vraag, x: Ding, z: string): string | null => {
   /* Hints bij "Wat is dit?" (1 geld in beeld). */
   if (/^(Dit geld is een rechthoek van papier: een briefje|Kijk naar de vorm: dit is een briefje|Dit geld is niet rond|Het is een briefje|Dit geld is een rechthoek, geen rondje|Dit geld is van papier|Het is geen munt)\.$/.test(z)) return v.soort === "wat" && isBriefje(d) ? null : "dit geld is geen briefje";
   if (/^(Lees het getal erop|Lees ook het getal|Lees het maar)\.$/.test(z)) return v.soort === "wat" ? null : "past niet bij het geld in beeld";
-  if (/^(Lees het getal op dit briefje|Lees het hele getal op dit briefje|Kijk naar alle cijfers op dit briefje|Kijk naar de kleur van dit briefje|Tel de cijfers op dit briefje|Welke kleur heeft dit briefje\?)$/.test(z.replace(/\.$/, ""))) return v.soort === "wat" && isBriefje(d) ? null : "dit geld is geen briefje";
+  if (/^(Lees het getal op dit briefje|Lees het hele getal op dit briefje|Kijk naar alle cijfers op dit briefje|Kijk naar de kleur van dit briefje|Kijk hoeveel cijfers er op dit briefje staan|Welke kleur heeft dit briefje\?)$/.test(z.replace(/\.$/, ""))) return v.soort === "wat" && isBriefje(d) ? null : "dit geld is geen briefje";
   if (/^(Kijk naar het midden van deze munt|Lees het getal op deze munt|Kijk welk getal er op deze munt staat|Welke kleur heeft het midden van deze munt\?|Op deze munt staat een getal|Dit is geld: een munt|Dit is een munt|Er staat een getal op|Op een munt staat een getal|Dit geld is rond: het is een munt|Dit geld is rond, geen rechthoek|Dit geld is rond|Het is geen briefje)$/.test(z.replace(/\.$/, ""))) return v.soort === "wat" && !isBriefje(d) ? null : "dit geld is geen munt";
   return `onbekende zin (niet na te lopen): "${z}"`;
 };
@@ -466,7 +466,7 @@ console.log(`Hints per denkfout: ${[...hintsPerCode].map(([c, h]) => `${c} ${h.s
 const naamGeld = (x: Ding) => (x === "knoop" ? "knoop" : `${isBriefje(x) ? "briefje" : "munt"} van ${getal(x)} ${eenheid(x)}`);
 const vraagNaam = (v: Vraag) =>
   v.soort === "waar" ? `${v.nr}. Waar zie je een ${naamGeld(v.doel)}? (${v.keuzes.map(naamGeld).join(" / ")})` : v.soort === "wat" ? `${v.nr}. Wat is dit? (${naamGeld(v.ding)}; knoppen ${v.opties.map(knop).join(" / ")})` : `${v.nr}. Zwevende munten: tik op alle munten van 1 euro (${v.bellen.map(naamGeld).join(", ")})`;
-const rondjeTekst = (f: Fout) => (f.rondje === "gekozen" ? "rood rondje om het gekozen geld bij de eerste zin" : f.rondje === "geld" ? "rood rondje om het geld in beeld bij de hint" : "geen rondje");
+const rondjeTekst = (f: Fout) => (f.rondje === "gekozen" ? "felle gele rand om het gekozen geld bij de eerste zin" : f.rondje === "geld" ? "felle gele rand om het geld in beeld bij de hint" : "geen rand");
 const rijen = VRAGEN.flatMap((v) =>
   Object.entries(foutenVan(v)).map(([a, f]) => `| ${vraagNaam(v)} | ${v.soort === "wat" ? a : naamGeld(a as Ding)} | \`${f.code}\` — ${f.denkfout} | ${kaal(f.eerste)} | ${kaal(f.hint)} | ${f.scherm}; ${rondjeTekst(f)} |`),
 ).join("\n");
@@ -474,7 +474,7 @@ const samenZin = (v: Vraag) => {
   const d = doelVan(v);
   if (v.soort === "waar") return `Rondje om het goede kaartje: "${kaal(ZIN.samenWaar(d)[0])}" — "${kaal(ZIN.samenWaarJij(d)[0])}" (het kind tikt het aan; handje na ± 6 s) — "${kaal(ZIN.samenWaarKlaar(d)[0])}" (vangnet: "${kaal(ZIN.samenWaarZelf(d)[0])}")`;
   if (v.soort === "wat") return `Rondje om het geld: "${kaal(ZIN.samenWatVorm(d)[0])}" "${kaal(ZIN.samenWatGetal(d)[0])}" — "${kaal(ZIN.samenWatJij(d)[0])}" (het kind tikt het geld aan) — "${kaal(ZIN.samenWatKlaar(d)[0])}" (vangnet: "${kaal(ZIN.samenWatZelf(d)[0])}")`;
-  return `Bliepo wijst de munten van 1 euro aan die nog niet gevonden zijn, 1 rondje tegelijk ("${kaal(ZIN.samenBelEen[0])}" "${kaal(ZIN.samenBelNog[0])}"); de laatste: "${kaal(ZIN.samenBelJij[0])}" (het kind tikt hem aan) — "${kaal(ZIN.samenBelKlaar(3)[0])}" (vangnet: "${kaal(ZIN.samenBelZelf[0])}")`;
+  return `Bliepo wijst de munten van 1 euro aan die nog niet gevonden zijn, 1 gele rand tegelijk ("${kaal(ZIN.samenBelEen[0])}" "${kaal(ZIN.samenBelNog[0])}"); de laatste: "${kaal(ZIN.samenBelJij[0])}" (het kind tikt hem aan) — "${kaal(ZIN.samenBelKlaar(3)[0])}" (vangnet: "${kaal(ZIN.samenBelZelf[0])}")`;
 };
 const uitleg = VRAGEN.flatMap((v) =>
   Object.entries(foutenVan(v)).map(([a, f]) => `| ${v.nr} | ${v.soort === "wat" ? a : naamGeld(a as Ding)} (\`${f.code}\`) | ${kaal(f.eerste)} ${kaal(f.uitleg)} + "Kom, we kijken samen." (5 versies) | ${f.weer.length ? f.weer.map(kaal).join(" ") : "— (dan de uitleg links)"} | ${samenZin(v)} |`),
@@ -547,9 +547,9 @@ Gemaakt op 11 november 2026, bijgewerkt op 18 november 2026 (warme zinnen in var
 In de les staan de getallen in de kleur van het geld (munten geel, 5 grijs-wit, 10 rood, 20 blauw, 50 oranje, 100 groen). Het getal dat het kind zoekt is in de vraag en de hint wit (anders verklapt de kleur het antwoord, 14.22). Hier zonder kleur.
 
 **Zo werkt het bij een antwoord dat niet goed is — 2 POGINGEN (BOUWREGELS 15.9 en 15.11):**
-- **1e keer:** Bliepo's scherm 1,5 seconde rood (geen geluidje, geen rood op de keuze). Bliepo zegt wat het kind koos, met een rood rondje om dat geld zolang hij het noemt (bij "Wat is dit?" gaan de knoppen weg). Daarna komt de hint met de vraag erachter ("Waar zie je …?", "Wat is het?"), en tegelijk mag het kind opnieuw kiezen. Bij de zwevende munten is de hint de nieuwe opdracht. Zo staat er altijd een vraag of opdracht in beeld (15.37). Alles gaat vanzelf door (15.27).
-- **Verklappen (15.17):** de eerste zin en de hint noemen het goede geld niet, het rondje staat nooit om het antwoord, en er blijven altijd minstens 2 keuzes over. Het script rekent dat voor ELKE variant na en stopt bij een verklapper.
-- **2e keer:** wat het kind koos, een korte uitleg (geen opdracht), "Kom, we kijken samen." (5 versies) en dan samen voordoen (laatste kolom): nu staat het rondje om het goede geld, Bliepo zegt wat het is en waarom, en het kind tikt het aan (de kleine stap). Na ± 6 s stilte komt vanzelf het hulphandje. Vangnet: 20 s niets of 3 keer iets anders, dan doet Bliepo het zelf ("Kijk, …", geen "Ja"). Daarna gaat de les door.
+- **1e keer:** Bliepo's scherm 1,5 seconde rood (geen geluidje, geen rood op de keuze). Bliepo zegt wat het kind koos, met een felle gele rand om dat geld zolang hij het noemt (bij "Wat is dit?" gaan de knoppen weg). Daarna komt de hint met de vraag erachter ("Waar zie je …?", "Wat is het?"), en tegelijk mag het kind opnieuw kiezen. Bij de zwevende munten is de hint de nieuwe opdracht. Zo staat er altijd een vraag of opdracht in beeld (15.37). Alles gaat vanzelf door (15.27).
+- **Verklappen (15.17):** de eerste zin en de hint noemen het goede geld niet, de rand staat nooit om het antwoord, en er blijven altijd minstens 2 keuzes over. Het script rekent dat voor ELKE variant na en stopt bij een verklapper.
+- **2e keer:** wat het kind koos, een korte uitleg (geen opdracht), "Kom, we kijken samen." (5 versies) en dan samen voordoen (laatste kolom): nu krijgt het goede geld de gele rand, Bliepo zegt wat het is en waarom, en het kind tikt het aan (de kleine stap). Na ± 6 s stilte komt vanzelf het hulphandje. Vangnet: 20 s niets of 3 keer iets anders, dan doet Bliepo het zelf ("Kijk, …", geen "Ja"). Daarna gaat de les door.
 - **Twee keer dezelfde denkfout:** Bliepo zegt "weer" en legt het anders uit (4e kolom).
 - **Hetzelfde antwoord 2 keer:** de eerste zin wordt "Je koos weer …" (3 versies).
 - **Een ander antwoord bij de 2e keer:** nooit dezelfde eerste zin als de 1e keer; 1 van de versies is "Nu koos je …" / "Nu tikte je op …".

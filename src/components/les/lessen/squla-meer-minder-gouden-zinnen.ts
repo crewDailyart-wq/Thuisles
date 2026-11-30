@@ -119,9 +119,14 @@ export const ZIN = {
   samenHand: ["Tik op de volgende kraal.", "Tik maar op de volgende kraal.", "Welke kraal komt nu? Tik erop."],
   samenTel: (k: number) => `${kr(k)}.`,
   /** Het laatste getal is het aantal. Het getal staat er 1 keer (was: "Het zijn 12 kralen. 12 is evenveel."). */
-  samenKlaar: (n: number) => [`En ${kr(n)}! Zoveel kralen zijn het.`, `En de laatste is ${kr(n)}. Zoveel kralen zijn het.`, `We hebben ${kr(n)} kralen geteld. Dat getal is evenveel.`],
+  samenKlaar: (n: number) => [`En ${kr(n)}! Zoveel kralen zijn het.`, `En de laatste is ${kr(n)}. Zoveel kralen zijn het.`, `We hebben ${kr(n)} kralen geteld. Dat is het goede getal.`],
   /** Samen tellen bij de koekjes: Bliepo telt elke kaart, het getal staat erboven; het kind tikt de kaart (de kleine stap). */
   samenKaart: (n: number, j: number) => [`Hier liggen er ${ko(n)}.`, `Op deze kaart ${ko(n)}.`, `En hier ${ko(n)}.`][j] ?? `Hier liggen er ${ko(n)}.`,
+  /* 29 november 2026 (Sara): per kaart eerst de bovenste rij (10), dan wat eronder ligt, dan samen. */
+  samenBoven: (j: number) => [`Kijk bij de 1e kaart. De bovenste rij is vol: dat zijn ${ko(10)} koekjes.`, `Nu de 2e kaart. Boven liggen er weer ${ko(10)}.`, `En de 3e kaart. Ook daar liggen boven ${ko(10)} koekjes.`][j] ?? `Boven liggen er ${ko(10)}.`,
+  samenOnder: (rest: number) => (rest === 1 ? `Eronder ligt nog ${ko(1)} koekje.` : `Eronder liggen er nog ${ko(rest)}.`),
+  samenSom: (rest: number) => `${ko(10)} en ${ko(rest)} is samen ${ko(10 + rest)}.`,
+  samenPrecies: (j: number) => [`Kijk bij de 1e kaart. Alleen de bovenste rij: precies ${ko(10)} koekjes.`, `Op de 2e kaart ligt alleen de bovenste rij: ${ko(10)} koekjes.`, `Op de 3e kaart ligt alleen de bovenste rij: ${ko(10)} koekjes.`][j] ?? `Hier liggen er precies ${ko(10)}.`,
   samenMeeste: (max: number) => [`${ko(max)} is het meest. Tik op die kaart.`, `${ko(max)} is het grootste getal. Tik op die kaart.`, `De meeste koekjes, dat zijn er ${ko(max)}. Tik op die kaart.`],
   samenKaartHand: ["Tik op de kaart met het grootste getal.", "Zoek het grootste getal. Tik op die kaart."],
   samenKaartKlaar: (max: number) => [`Ja, daar liggen de meeste koekjes: ${ko(max)}.`, "Ja, op deze kaart liggen de meeste koekjes.", `Ja, ${ko(max)} koekjes. Dat zijn de meeste.`],
@@ -144,7 +149,8 @@ export { OVERGANG } from "./squla-klok-gouden-zinnen";
  * Reactie na de lof bij de kralen (BLIEPO-KARAKTER.md §4 Tellen zin 6 en 10, Vergelijken zin 33, plus zinnen zonder "Ja").
  * De robotzin (laatste) hooguit 1 keer per les.
  */
-export const TELREACTIE = (n: number) => rij([`Ja, het zijn ${kr(n)} kralen.`, `Ja, ${kr(n)} is evenveel.`, `Het zijn er ${kr(n)}.`, `${kr(n)} kralen, precies evenveel.`, `Zie je, ${kr(n)} past bij de kralen.`, `Er liggen ${kr(n)} kralen.`, `Dat klopt, het zijn ${kr(n)} kralen.`], [4]);
+/* 29 november 2026 (Sara): het kind moet horen dat het het goede antwoord koos (was o.a. "Ja, 17 is evenveel."). */
+export const TELREACTIE = (n: number) => rij([`Ja, het zijn ${kr(n)} kralen.`, `Ja, ${kr(n)} is het goede antwoord.`, `Je koos het goede getal. Er liggen ${kr(n)} kralen.`, `Jouw antwoord klopt: het zijn ${kr(n)} kralen.`, `Je tikte het goede getal aan: ${kr(n)}.`, `${kr(n)} is goed. Zoveel kralen liggen er.`, `Dat klopt, het zijn ${kr(n)} kralen.`], [4]);
 export const TELREACTIE_JA = [0, 1];
 export const TELREACTIE_ROBOT = 4;
 
@@ -322,7 +328,8 @@ const SCHERM_DRIE =
 
 /** Het tweede deel van de hint (na "Ik leg de koekjes in rijen van 10."), in varianten. */
 /* Het getal 10 staat er 1 keer (was: "… in rijen van 10. Kijk wat er onder de rij van 10 nog ligt."): de rij van 10 is de bovenste rij. */
-const HINT_DRIE = ["Kijk wat er onder de bovenste rij nog ligt.", "Wat ligt er op elke kaart onder de bovenste rij?", "In rijen tel je ze makkelijker."];
+/* 29 november 2026 (Sara: uitleg heel precies): de bovenste rij is 10, tel erbij wat eronder ligt. */
+const HINT_DRIE = ["Boven liggen er 10. Kijk eronder.", "Bovenaan liggen er 10. Tel wat eronder ligt.", "De bovenste rij is 10. Kijk eronder."];
 /** De hele hint: elke variant van "Ik leg …" met een tweede deel (de les kiest de 2 delen los, steeds een andere). */
 export const HINT_DRIE_DELEN = { opRij: ZIN.opRij, kijk: HINT_DRIE };
 

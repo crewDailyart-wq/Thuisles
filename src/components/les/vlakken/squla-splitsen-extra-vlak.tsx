@@ -28,6 +28,7 @@ import { HulphandDom } from "../holo/hulphand-dom";
 export type Knop = "min0" | "plus0" | "min1" | "plus1";
 export type Ring = "deel0" | "deel1" | "totaal" | Knop | null;
 export type Som = { a: number; b: number; t: number };
+export type Wijs = "totaal" | "delen" | "deel0" | "deel1" | null;
 export type Kop = { voor: string; n?: number; na?: string };
 
 export type SplitsExtraProps = {
@@ -36,6 +37,8 @@ export type SplitsExtraProps = {
   totaal?: number | null;
   actief?: Knop[];
   ring?: Ring;
+  /** Waar de zin van Bliepo nu over gaat (29 nov 2026, Sara): die cirkel(s) lichten sterk op. */
+  wijs?: Wijs;
   kop?: Kop | null;
   lijst?: Som[];
   telTotaal?: number;
@@ -72,15 +75,16 @@ export function stippen(n: number, r: number): { x: number; y: number }[] {
 
 const kleurVan = (n: number) => (n === 0 ? "#9aa3c2" : wisselKleur(n));
 
-function Cirkel({ x, y, r, n, tel, ring, naam }: { x: number; y: number; r: number; n: number; tel?: number; ring: boolean; naam: string }) {
+/* 29 nov 2026 (Sara): wat Bliepo noemt krijgt een felle rand (de stippen zelf blijven hun kleur). Geen rondje meer. */
+function Cirkel({ x, y, r, n, tel, licht, naam }: { x: number; y: number; r: number; n: number; tel?: number; licht: boolean; naam: string }) {
   const kleur = kleurVan(n);
   const pt = stippen(n, r);
   const d = Math.min(r * 0.3, 14);
   return (
-    <g data-cirkel={naam} data-aantal={n}>
-      {ring && <circle cx={x} cy={y} r={r + 14} fill="none" stroke="#ffffff" strokeWidth={4} opacity={0.9} data-ring="" />}
-      {ring && <circle cx={x} cy={y} r={r + 24} fill="none" stroke="#ffffff" strokeWidth={2} opacity={0.55} />}
+    <g data-cirkel={naam} data-aantal={n} data-licht={licht ? "" : undefined}>
       <circle cx={x} cy={y} r={r} fill="rgba(10,25,80,0.45)" stroke={kleur} strokeWidth={6} />
+      {licht && pt.length === 0 && <circle cx={x} cy={y} r={r} fill="none" stroke="#fff23a" strokeWidth={7} className={s.gloed} />}
+      {licht && pt.map((p, i) => <circle key={`g${i}`} cx={x + p.x} cy={y + p.y} r={d + 3} fill="none" stroke="#fff23a" strokeWidth={5} className={s.gloed} />)}
       {pt.map((p, i) => (
         <g key={i}>
           <circle cx={x + p.x} cy={y + p.y} r={d} fill={kleur} stroke="rgba(4,18,60,0.8)" strokeWidth={2} />
@@ -95,7 +99,7 @@ function Cirkel({ x, y, r, n, tel, ring, naam }: { x: number; y: number; r: numb
   );
 }
 
-export function SplitsExtraVlak({ id, delen, totaal = null, actief = [], ring = null, kop = null, lijst = [], telTotaal = 0, hand = null, goed = 0, fout = 0, meld }: SplitsExtraProps & Vlakbasis) {
+export function SplitsExtraVlak({ id, delen, totaal = null, actief = [], ring = null, wijs = null, kop = null, lijst = [], telTotaal = 0, hand = null, goed = 0, fout = 0, meld }: SplitsExtraProps & Vlakbasis) {
   const [fx, setFx] = useState<"" | "goed" | "fout">("");
   const vorigGoed = useRef(goed);
   const vorigFout = useRef(fout);
@@ -115,6 +119,11 @@ export function SplitsExtraVlak({ id, delen, totaal = null, actief = [], ring = 
   }, [fout]);
   const t = totaal ?? delen[0] + delen[1];
   const h = hand ? KNOPPEN[hand] : null;
+  const lichtOp = {
+    totaal: ring === "totaal" || wijs === "totaal",
+    deel0: ring === "deel0" || wijs === "deel0" || wijs === "delen",
+    deel1: ring === "deel1" || wijs === "deel1" || wijs === "delen",
+  };
   return (
     <div className={s.vlak} data-splitsen-extra={id}>
       {kop && (
@@ -132,9 +141,9 @@ export function SplitsExtraVlak({ id, delen, totaal = null, actief = [], ring = 
       <svg className={`${s.schema} ${fx === "goed" ? s.golf : fx === "fout" ? s.schud : ""}`} viewBox="0 0 980 720" aria-hidden>
         <line x1={TOT.x} y1={TOT.y + TOT.r} x2={DEEL[0].x} y2={DEEL[0].y - DEEL[0].r} stroke="rgba(255,255,255,0.55)" strokeWidth={4} />
         <line x1={TOT.x} y1={TOT.y + TOT.r} x2={DEEL[1].x} y2={DEEL[1].y - DEEL[1].r} stroke="rgba(255,255,255,0.55)" strokeWidth={4} />
-        <Cirkel {...TOT} n={t} tel={telTotaal} ring={ring === "totaal"} naam="totaal" />
-        <Cirkel {...DEEL[0]} n={delen[0]} ring={ring === "deel0"} naam="deel0" />
-        <Cirkel {...DEEL[1]} n={delen[1]} ring={ring === "deel1"} naam="deel1" />
+        <Cirkel {...TOT} n={t} tel={telTotaal} licht={lichtOp.totaal} naam="totaal" />
+        <Cirkel {...DEEL[0]} n={delen[0]} licht={lichtOp.deel0} naam="deel0" />
+        <Cirkel {...DEEL[1]} n={delen[1]} licht={lichtOp.deel1} naam="deel1" />
       </svg>
       {(Object.keys(KNOPPEN) as Knop[]).map((k) => {
         const p = KNOPPEN[k];
