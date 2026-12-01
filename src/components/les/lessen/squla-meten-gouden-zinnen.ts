@@ -87,7 +87,11 @@ export type Vraag = {
 
 const SCH = (id: string, o: string, wat: string, zin: string, naam: string): Kaart => ({ id, tekening: `onderwerp|o=${o}`, label: wat, zeg: zin, naam });
 const K = (id: string, tekening: string, naam: string): Kaart => ({ id, tekening, zeg: "", naam });
-const Z = (id: string, label: string, tekening: string): Kaart => ({ id, label, tekening, zeg: label, naam: label });
+/* 1 dec 2026 (S37): een getal op een kaartje mag een kleur hebben ({8:blauw}); Bliepo zegt en de les vergelijkt de zin zonder opmaak. */
+const Z = (id: string, label: string, tekening: string): Kaart => {
+  const kaal = label.replace(/\{(\d+):[a-z]+\}/g, "$1");
+  return { id, label, tekening, zeg: kaal, naam: kaal };
+};
 
 /** Hoeveel tegels elk schilderij bedekt (uit MUREN in squla-meten-tekeningen.ts: breedte × hoogte in tegels). */
 export const TEGELS: Record<string, number> = { zon: 9, bloem: 16, huis: 20, boot: 6, boom: 12, planeet: 20 };
@@ -166,7 +170,7 @@ export const VRAGEN: Vraag[] = [
     soort: "twee",
     thema: "ruitjes",
     beeld: "ruitjes|a=2x4|b=1x8",
-    kaarten: [Z("even", "Ze zijn even groot.", "teken|t=="), Z("niet", "Ze zijn niet even groot.", "teken|t=niet"), Z("tel", "Blauw is 8 hokjes groot.", "teken|t=tel")],
+    kaarten: [Z("even", "Ze zijn even groot.", "teken|t=="), Z("niet", "Ze zijn niet even groot.", "teken|t=niet"), Z("tel", "Blauw is {8:blauw} hokjes groot.", "teken|t=tel")],
     goed: twee("even", "tel"),
     vraag: ["Kijk naar de blauwe en de gele vorm.", "Wat klopt er? Kies er 2."],
   },

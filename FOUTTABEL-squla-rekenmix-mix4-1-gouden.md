@@ -110,7 +110,7 @@ Gemaakt **uit de code** met `npx tsx scripts/fouttabel-rekenmix4-gouden.ts` (12 
 | Situatie | Varianten |
 |---|---|
 | Begin (na de groet) | In deze les tel je allerlei dingen. / Vandaag tellen we allerlei dingen. / We gaan samen dingen tellen. |
-| Samen natellen (vraag 1) | Ik tel de raketjes hardop. Tel maar mee! / Kom, we tellen de raketjes samen na. / Laten we de raketjes samen natellen. |
+| Samen natellen (vraag 1) | Ik tel de raketjes hardop. Tel maar mee! / Kom, we tellen de raketjes samen nog een keer. / Laten we de raketjes samen nog eens tellen. |
 | Na het natellen (8 raketjes) | En 8! Je had het precies goed. / En het laatste is 8. Jij had het goed geteld. / En 8! Zie je? Je zat precies goed. |
 | Na het natellen, na een tik op de pijl | Zie je? Het zijn er 8. Je had het precies goed. / Zie je wel? Het zijn er 8. Jij had het goed geteld. / Het zijn er echt 8. Dat koos jij ook. |
 | Samen tellen: begin | Kom, we tellen ze samen. / Weet je wat? We tellen ze samen. / Geeft niks. We tellen ze samen. / Ik help je even. We tellen ze samen. / Ik doe mee. We tellen ze samen. |

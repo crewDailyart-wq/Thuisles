@@ -293,7 +293,7 @@ export function telFout(x: number, v: Vraag4): Fout {
     const weer = ["Je telde er weer te veel.", `${Hoofd(d.elk)} ${d.een} krijgt ${w(1)} nummer. Dan tel je niets ${w(2)} keer.`];
     return verklapt ? { ...basis, eerste: DICHTBIJ[n](X), hint: HINT.neutraal[v.vorm][i](d), uitleg, weer, noot } : { ...basis, eerste: VEEL[versie(v.nr, verschil)](X), hint: HINT.veel[v.vorm][i](d), uitleg, weer };
   }
-  return { code: "onduidelijk", soort: "onduidelijk", denkfout: "niet duidelijk (geen reden verzonnen)", eerste: "", hint: HINT.neutraal[v.vorm][0](d), uitleg: `We tellen ze ${w(1)} voor ${w(1)}.`, weer: [`We tellen ze ${w(1)} voor ${w(1)}.`], scherm: SCHERM };
+  return { code: "onduidelijk", soort: "onduidelijk", denkfout: "niet duidelijk (geen reden verzonnen)", eerste: "", hint: HINT.neutraal[v.vorm][0](d), uitleg: "We tellen ze rustig, stuk voor stuk.", weer: [`We tellen ze ${w(1)} voor ${w(1)}.`], scherm: SCHERM };
 }
 
 /** Alle foute antwoorden zonder richting, in de volgorde van de les. */
@@ -440,7 +440,7 @@ export const RM4 = {
       ? ["Hoeveel zijn het er samen?", `Hoeveel ${v.ding.naam} zijn het samen, denk je?`, "Tik dan op het goede getal."]
       : ["Hoeveel zijn het er dan?", `Hoeveel ${v.ding.naam} zijn het, denk je?`, "Tik dan op het goede getal."],
   /** Draaiboek Tellen §3 A.1 (b): bij de eerste vraag telt Bliepo hardop na (vraag 1: een druk plaatje, dus "de raketjes"). */
-  natellen: (d: Ding) => [`Ik tel de ${d.naam} hardop. Tel maar mee!`, `Kom, we tellen de ${d.naam} samen na.`, `Laten we de ${d.naam} samen natellen.`],
+  natellen: (d: Ding) => [`Ik tel de ${d.naam} hardop. Tel maar mee!`, `Kom, we tellen de ${d.naam} samen nog een keer.`, `Laten we de ${d.naam} samen nog eens tellen.`],
   /** Na het hardop tellen. Het laatste getal zegt Bliepo hier (niet ook nog los ervoor): zo klinkt het maar 1 keer. */
   natellenKlaar: (n: number, d: Ding) => [`En ${gk(n, d)}! Je had het precies goed.`, `En ${d.elk === "elk" ? "het" : "de"} laatste is ${gk(n, d)}. Jij had het goed geteld.`, `En ${gk(n, d)}! Zie je? Je zat precies goed.`],
   /** Als het kind op de pijl tikte (alle nummers staan er meteen): Bliepo noemde nog geen getal. */

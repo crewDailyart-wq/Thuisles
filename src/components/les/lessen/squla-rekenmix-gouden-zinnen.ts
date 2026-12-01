@@ -213,12 +213,12 @@ const SCHERM = "vraag en knoppen even weg; de dingen blijven staan, zonder numme
  */
 const HINT = {
   weinig: {
-    rijen: [(d: Ding) => `Tel nog eens, rij voor rij. Sla er geen ${d.een} over.`, (d: Ding) => `Begin linksboven en tel opnieuw. Wijs ${d.elk} ${d.een} aan.`, (d: Ding) => `Wijs ${d.elk} ${d.een} aan en zeg het getal. Sla er geen over.`],
+    rijen: [(d: Ding) => `Tel nog eens, rij voor rij. Sla er geen ${d.een} over.`, (d: Ding) => `Begin bovenaan en tel opnieuw. Wijs ${d.elk} ${d.een} aan.`, (d: Ding) => `Wijs ${d.elk} ${d.een} aan en zeg het getal. Sla er geen over.`],
     los: [(d: Ding) => `Tel nog eens. Sla er geen ${d.een} over.`, (d: Ding) => `Tel opnieuw, van boven naar beneden. Wijs ${d.elk} ${d.een} aan.`, (d: Ding) => `Wijs ${d.elk} ${d.een} aan en zeg het getal. Sla er geen over.`],
     paren: [(d: Ding) => `Tel nog eens, van links naar rechts. Sla er geen ${d.een} over.`, (d: Ding) => `Begin links en tel opnieuw. Wijs ${d.elk} ${d.een} aan.`, (d: Ding) => `Wijs ${d.elk} ${d.een} aan en zeg het getal. Sla er geen over.`],
   },
   veel: {
-    rijen: [(d: Ding) => `Tel nog eens, rij voor rij. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`, (d: Ding) => `Begin opnieuw. ${Hoofd(d.elk)} ${d.een} tel je maar ${w(1)} keer.`, (d: Ding) => `Begin linksboven en tel rustig. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`],
+    rijen: [(d: Ding) => `Tel nog eens, rij voor rij. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`, (d: Ding) => `Begin opnieuw. ${Hoofd(d.elk)} ${d.een} tel je maar ${w(1)} keer.`, (d: Ding) => `Begin bovenaan en tel rustig. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`],
     los: [(d: Ding) => `Tel nog eens. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`, (d: Ding) => `Begin opnieuw. ${Hoofd(d.elk)} ${d.een} tel je maar ${w(1)} keer.`, (d: Ding) => `Tel rustig, van boven naar beneden. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`],
     paren: [(d: Ding) => `Tel nog eens, van links naar rechts. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`, (d: Ding) => `Begin opnieuw. ${Hoofd(d.elk)} ${d.een} tel je maar ${w(1)} keer.`, (d: Ding) => `Begin links en tel rustig. Wijs ${d.elk} ${d.een} ${w(1)} keer aan.`],
   },
@@ -227,7 +227,7 @@ const HINT = {
    * "1 keer", "maar 1", "te veel", "meer" (RICHTINGWOORDEN van de gouden les Tellen); het script controleert dit.
    */
   neutraal: {
-    rijen: [(d: Ding) => `Begin linksboven en tel opnieuw. Wijs ${d.elk} ${d.een} aan.`, (d: Ding) => `Tel nog eens, rij voor rij. Wijs ${d.elk} ${d.een} aan.`, (d: Ding) => `Tel nog eens rustig. Wijs ${d.elk} ${d.een} aan en zeg het getal.`],
+    rijen: [(d: Ding) => `Begin bovenaan en tel opnieuw. Wijs ${d.elk} ${d.een} aan.`, (d: Ding) => `Tel nog eens, rij voor rij. Wijs ${d.elk} ${d.een} aan.`, (d: Ding) => `Tel nog eens rustig. Wijs ${d.elk} ${d.een} aan en zeg het getal.`],
     los: [(d: Ding) => `Tel opnieuw, van boven naar beneden. Wijs ${d.elk} ${d.een} aan.`, (d: Ding) => `Tel nog eens rustig. Wijs ${d.elk} ${d.een} aan.`, (d: Ding) => `Wijs ${d.elk} ${d.een} aan en zeg het getal.`],
     paren: [(d: Ding) => `Begin links en tel opnieuw. Wijs ${d.elk} ${d.een} aan.`, (d: Ding) => `Tel nog eens, van links naar rechts. Wijs ${d.elk} ${d.een} aan.`, (d: Ding) => `Tel nog eens rustig. Wijs ${d.elk} ${d.een} aan en zeg het getal.`],
   },
@@ -274,7 +274,7 @@ export function telFout(x: number, v: Rmvraag): Fout {
     const weer = ["Je telde er weer te veel.", `${Hoofd(d.elk)} ${d.een} krijgt ${w(1)} nummer. Dan tel je niets ${w(2)} keer.`];
     return verklapt ? { ...basis, eerste: DICHTBIJ[n](X), hint: HINT.neutraal[v.vorm][i](d), uitleg, weer, noot } : { ...basis, eerste: VEEL[versie(v.nr, verschil)](X), hint: HINT.veel[v.vorm][i](d), uitleg, weer };
   }
-  return { code: "onduidelijk", soort: "onduidelijk", denkfout: "niet duidelijk (geen reden verzonnen)", eerste: "", hint: HINT.neutraal[v.vorm][0](d), uitleg: `We tellen ze ${w(1)} voor ${w(1)}.`, weer: [`We tellen ze ${w(1)} voor ${w(1)}.`], scherm: SCHERM };
+  return { code: "onduidelijk", soort: "onduidelijk", denkfout: "niet duidelijk (geen reden verzonnen)", eerste: "", hint: HINT.neutraal[v.vorm][0](d), uitleg: "We tellen ze rustig, stuk voor stuk.", weer: [`We tellen ze ${w(1)} voor ${w(1)}.`], scherm: SCHERM };
 }
 
 /** Alle foute antwoorden zonder richting (de richting zou maar 1 keuze overlaten), in de volgorde van de les. */

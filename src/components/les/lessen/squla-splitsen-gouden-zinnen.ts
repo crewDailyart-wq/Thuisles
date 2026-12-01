@@ -192,7 +192,7 @@ export const ZIN = {
   /** In 2 stukken (zelfde zinnen), zodat elk stuk in het vaste tekstvak past (15.30; omgezet 10 nov 2026). */
   totaalUitleg: [`De 2 delen zijn ${g(1, KA)} en ${g(4, KB)}. Samen maken ze ${g(5)}.`, "Alles samen heet het totaal. Dat staat boven in het dak."],
   /** Stap 10: kun je 5 ook anders splitsen? (zelf 2 delen zoeken) */
-  andersVraag: `${g(5)} kun je splitsen in ${g(1, KA)} en ${g(4, KB)}. Dat kan ook anders! Zoek zelf een andere manier.`,
+  andersVraag: `${g(5)} kun je splitsen in ${g(1, KA)} en ${g(4, KB)}. Er zijn nog meer manieren! Zoek zelf een andere manier.`,
   andersAlGevonden: `Die klopt, maar ${g(1, KA)} en ${g(4, KB)} vond je al. Zoek een andere manier.`,
   andersLeegVak: "Sleep in allebei de vakken pionnen. Dan heb je 2 delen.",
   andersHelp: `Ik help je. Ik leg ${g(3, KA)} pionnen in het paarse vak. Sleep de andere naar het oranje vak.`,

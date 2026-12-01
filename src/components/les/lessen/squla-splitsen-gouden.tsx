@@ -1335,7 +1335,7 @@ async function andersSplitsen(l: Lesgids) {
      4 in het oranje vak, met de getallen eronder in de vakkleur (ook na verdergaan, als het huisje net nieuw in beeld kwam).
      Pas bij "Dat kan ook anders!" staan de pionnen weer in het dak en mag het kind slepen. Zelfde woorden, in 2 stukken.
      Tijdens het eerste stuk kan er niets gepakt worden (actief uit, `vast`), dus de stand kan niet verkeerd worden. */
-  const vraagStukken = ZIN.andersVraag.split(/(?<=[.!?])\s+(?=Dat kan ook anders)/);
+  const vraagStukken = ZIN.andersVraag.split(/(?<=[.!?])\s+(?=Er zijn nog meer manieren)/);
   if (vraagStukken.length === 2) {
     if (st(l).huidig !== "gouden-uitleg") {
       const k = huisOpbouw(v);

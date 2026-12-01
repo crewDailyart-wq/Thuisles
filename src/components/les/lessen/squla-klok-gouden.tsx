@@ -623,6 +623,8 @@ async function zetUur(l: Lesgids, doel: number, vrij = false): Promise<Uitkomst>
 /* ---------- het oefenblok ---------- */
 
 type Klok = (typeof KLOKKEN)[number] & { weetje?: string; naspeel?: GoudenNaspeel };
+/** De laatste tijd die het oefenblok op de klok zette (om te weten hoe lang de klok draait). */
+const KLOK_TIJD = new WeakMap<Lesgids, number>();
 /** De reserve van de oude les (`reserve: [0, 2, 6]`). */
 const RESERVE = [0, 2, 6];
 const MINIMAAL = 15;
@@ -632,8 +634,15 @@ async function oefenKlok(l: Lesgids, i: number, stopNaFout?: () => boolean): Pro
   const s = st(l);
   const verhaal = (speel: number) => ({ naam: k.ding, plek: k.plek, ...(k.naspeel ? { naspeel: k.naspeel } : {}), speel });
   zet(l, { ring: null, licht: null, uurwijzer: "fel", minuutwijzer: "fel", getalKleur: null, driehoek: null, pijl: null, hand: null, verhaal: verhaal(s.speel) });
+  /*
+   * 1 dec 2026 (keurder): de vraag komt pas als de klok klaar is met draaien (zelfde duur als in het vlak, `draaiduur`).
+   * Was: altijd 1,1 s, terwijl het draaien tot 2,6 s duurt; dan stonden de knoppen er al terwijl de wijzers nog liepen.
+   */
+  const vorigeTijd = KLOK_TIJD.get(l) ?? u(12);
+  const vooruit = (((u(k.uur) - vorigeTijd) % 720) + 720) % 720;
+  KLOK_TIJD.set(l, u(k.uur));
   zet(l, { stand: { tijd: u(k.uur), draai: true } });
-  await l.wacht(1100);
+  await l.wacht(Math.max(1100, vooruit ? Math.min(2600, 500 + vooruit * 2.2) + 200 : 0));
   return keuze(l, {
     id: klokId(i),
     bijGoed: () => {

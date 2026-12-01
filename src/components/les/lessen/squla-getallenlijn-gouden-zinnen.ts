@@ -375,9 +375,9 @@ export const ZIN = {
       const n = w(Number(v.goed.split(",").at(-1)));
       return [`Sleep jij de ${n} naar het laatste vak?`, `Nu de ${n} nog. Sleep jij hem naar het laatste vak?`];
     }
-    if (v.soort === "wie") return ["Tik jij erop?", "Wil jij erop tikken?"];
+    if (v.soort === "wie") return [`Tik jij op ${NAAM[v.goed as Wezen]}?`, `Wil jij op ${NAAM[v.goed as Wezen]} tikken?`];
     if (v.soort === "meer" || v.soort === "dichtst") return [`Tik jij de ${w(Number(v.goed))} aan op de getallenlijn?`, `Zoek de ${w(Number(v.goed))} op de getallenlijn. Tik jij erop?`];
-    return ["Tik jij dat getal aan op de getallenlijn?", "Zoek dat getal op de getallenlijn. Tik jij erop?"];
+    return ["Tik jij het getal bij het raketje aan op de getallenlijn?", "Zoek het getal bij het raketje op de getallenlijn. Tik jij erop?"];
   },
   samenHand: (v: Vraag): string[] => {
     if (v.soort === "orden") {

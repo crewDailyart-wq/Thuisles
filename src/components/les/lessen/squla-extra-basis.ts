@@ -330,6 +330,12 @@ export function maakBasis(LES_ID: string) {
         /* 1e fout: de eerste zin (vanzelf door), dan komen de knoppen terug met de hint (een vraag: geen pijl). */
         await zegDoor(l, fz[0]);
         zinnen = fz.slice(1);
+        /*
+         * 1 dec 2026 (keurder, S10/F1): is de hint geen vraag ("Tel ook het andere fruit. …"), dan komt de vraag zelf terug,
+         * zodat het kind weet waar het over gaat (foto tellen extra 012). Alleen de zin met het vraagteken.
+         */
+        const vraagZin = o.zinnen.flatMap((z) => z.split(/(?<=[.!?])\s+/)).filter((z) => z.includes("?")).at(-1);
+        if (vraagZin && !zinnen.join(" ").includes("?")) zinnen = [...zinnen, vraagZin];
         eerder = f;
         eersteX = x;
       } else {

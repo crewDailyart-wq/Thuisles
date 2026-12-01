@@ -1426,8 +1426,10 @@ function Lesscherm({
   const opdrachtKnoppen = vraagBoven && !!beeld.opdracht && b?.soort === "kies" && !!b.instel?.bijOpdracht;
   /* F11 (17 nov 2026, 15.31): staat de opdracht al in beeld (boven het vlak, of via opdrachtInVlak in het vlak zelf), dan toont Bliepo's tekstvak dezelfde zin niet nog een keer. */
   const zinSleutel = (t: string | null | undefined) => kaal(t ?? "").toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g, "");
-  const spreektOpdracht = (vraagBoven || (nieuw && !!les.opdrachtInVlak)) && !!beeld.opdracht && beeld.zichtbaar > 0 &&
-    (vraagBoven ? beeld.zinnen[beeld.zichtbaar - 1] === beeld.opdracht : zinSleutel(beeld.zinnen[beeld.zichtbaar - 1]) === zinSleutel(beeld.opdracht));
+  const spreektOpdracht = ((vraagBoven || (nieuw && !!les.opdrachtInVlak)) && !!beeld.opdracht && beeld.zichtbaar > 0 &&
+    (vraagBoven ? beeld.zinnen[beeld.zichtbaar - 1] === beeld.opdracht : zinSleutel(beeld.zinnen[beeld.zichtbaar - 1]) === zinSleutel(beeld.opdracht))) ||
+    /* 1 dec 2026 (keurder, F11/S35): op het eindscherm staat de leerzin al groot in beeld; Bliepo zegt hem, maar zijn tekstvak toont hem niet nog een keer. */
+    (!!eind && !!les.eindLeerzin && beeld.zichtbaar > 0 && zinSleutel(beeld.zinnen[beeld.zichtbaar - 1]) === zinSleutel(les.eindLeerzin));
   const geldBeeld = beeld.vlak?.props as { groot?: { soort: string }[] | null; kaarten?: unknown[]; verbind?: unknown } | undefined;
   const geldEnkel = vraagBoven && les.id === "squla-geld-geldmachine-1" &&
     geldBeeld?.groot?.length === 1 && geldBeeld.groot[0].soort === "geld" &&
@@ -2058,7 +2060,8 @@ function Keuzes({ opties, instel, synth, cijfers, onKlaar }: { opties: string[];
   return (
     <div className={s.bediening}>
       {/* Drie of meer woordkeuzes: twee naast elkaar (alleen bij de indeling van Synthesis, via CSS), zodat de vraag van Bliepo niet omhoog uit beeld schuift. */}
-      <div className={`${lijst} ${!instel?.raster && !instel?.onderElkaar && !kort && opties.length >= 3 ? s.twee : ""}`} style={lijstStijl}>
+      {/* 1 dec 2026 (Sara, S34): 3 woordkeuzes niet als 2 + 1. `data-drie`: korte woorden op 1 rij, lange onder elkaar (CSS, alleen gouden lessen). */}
+      <div className={`${lijst} ${!instel?.raster && !instel?.onderElkaar && !kort && opties.length >= 3 ? s.twee : ""}`} style={lijstStijl} data-drie={opties.length === 3 ? (opties.every((o) => kaal(o).length <= 9) ? "rij" : "kolom") : undefined}>
         {opties.map((o) => (
           <button
             key={o}

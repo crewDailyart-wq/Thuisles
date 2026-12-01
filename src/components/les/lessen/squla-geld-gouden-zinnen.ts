@@ -250,7 +250,7 @@ export function geldReactie(v: Vraag): Rijtje {
   if (v.soort === "bellen") {
     const n = g(v.bellen.filter((b) => b === v.zoek).length, KLEUR[v.zoek]);
     return rij(
-      [`Ja, je vond ze alle ${n}.`, `Ja, dat zijn alle munten van ${kn(v.zoek)} euro.`, `Alle ${n} munten van ${kn(v.zoek)} euro gevonden.`, "En je tikte op geen andere munt.", `Inderdaad, elke munt die je vond is ${kn(v.zoek)} euro.`, `Precies, dat zijn ze alle ${n}.`, `Dat klopt, je hebt ze alle ${n}.`],
+      [`Ja, je vond ze alle ${n}.`, `Ja, dat zijn alle munten van ${kn(v.zoek)} euro.`, `Alle ${n} munten van ${kn(v.zoek)} euro gevonden.`, "Je tikte op geen enkele andere munt.", `Inderdaad, elke munt die je vond is ${kn(v.zoek)} euro.`, `Precies, dat zijn ze alle ${n}.`, `Dat klopt, je hebt ze alle ${n}.`],
       [4],
     );
   }
@@ -331,8 +331,8 @@ const HINT = {
   ditBriefje: ["Dit geld is een rechthoek van papier: een briefje. Lees het getal erop.", "Kijk naar de vorm: dit is een briefje. Lees het getal erop.", "Dit geld is niet rond. Het is een briefje. Lees het getal erop."],
   ditMunt: ["Lees het getal op deze munt.", "Kijk welk getal er op deze munt staat.", "Dit geld is rond: het is een munt. Lees het getal erop."],
   heelGetalDit: ["Lees het hele getal op dit briefje.", "Kijk naar alle cijfers op dit briefje.", "Kijk hoeveel cijfers er op dit briefje staan. Lees ze allemaal."],
-  middenDit: ["Kijk naar het midden van deze munt. Lees ook het getal.", "Lees het getal op deze munt.", "Welke kleur heeft het midden van deze munt? Lees ook het getal."],
-  kleurDit: ["Kijk naar de kleur van dit briefje. Lees ook het getal.", "Lees het getal op dit briefje.", "Welke kleur heeft dit briefje? Lees ook het getal."],
+  middenDit: ["Kijk naar het midden van deze munt. Lees ook het getal.", "Lees het getal op deze munt.", "Het midden van deze munt heeft een eigen kleur. Lees ook het getal."],
+  kleurDit: ["Kijk naar de kleur van dit briefje. Lees ook het getal.", "Lees het getal op dit briefje.", "Dit briefje heeft een eigen kleur. Lees ook het getal."],
   getalDitMunt: ["Lees het getal op deze munt.", "Kijk welk getal er op deze munt staat.", "Op deze munt staat een getal. Lees het maar."],
   geldDit: ["Dit is geld: een munt. Lees het getal erop.", "Dit is een munt. Er staat een getal op. Lees het maar.", "Op een munt staat een getal. Lees het getal op deze munt."],
   /* De zwevende munten (een opdracht: de hint is de nieuwe opdrachtzin; elke versie zegt wat het kind doet, 15.37). */

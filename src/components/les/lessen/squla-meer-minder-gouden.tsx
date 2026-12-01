@@ -421,7 +421,8 @@ const groep = (soort: "kraal" | "koekje", n: number, per = 5): MMGroep => ({ soo
 /** Het beeld van een vraag (zoals de oude les: kralen in rijen van 5; 3 kaarten met koekjes in rijen van 5). */
 function opgaveVan(v: Vraag, kaarten: number[] = [], per = 5): MMOpgave {
   if (v.soort === "tel") return { id: `gouden-${v.id}`, soort: "tel", groep: groep("kraal", v.n) };
-  return { id: `gouden-${v.id}-${kaarten.join("-")}-${per}`, soort: "kaarten", kaarten: kaarten.map((n) => groep("koekje", n, per)) };
+  /* 1 dec 2026 (Sara): in rijen van 10 werden de koekjes te klein; dan staan de kaarten onder elkaar (opt-in van het gedeelde vlak). */
+  return { id: `gouden-${v.id}-${kaarten.join("-")}-${per}`, soort: "kaarten", kaarten: kaarten.map((n) => groep("koekje", n, per)), ...(per === 10 ? { onderElkaar: true } : {}) };
 }
 
 /** Alle beelden vooraf (het vlak bakt de plaatjes vóór het eerste beeld). */

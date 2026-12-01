@@ -285,7 +285,7 @@ async function zegDoorVraag(l: Lesgids, sleutel: string, zinnen: readonly string
 
 /* ---------- het beeld ---------- */
 
-const opgaveVan = (v: Rmvraag): RmgOpgave => ({ id: `${LES_ID}-${v.nr}`, reserveer: 200, dingen: plekken(v).map((p) => ({ beeld: p.beeld, x: p.x, y: p.y, m: p.m, boven: p.boven })) });
+const opgaveVan = (v: Rmvraag): RmgOpgave => ({ id: `${LES_ID}-${v.nr}`, reserveer: 240, dingen: plekken(v).map((p) => ({ beeld: p.beeld, x: p.x, y: p.y, m: p.m, boven: p.boven })) });
 const leeg = (v: Rmvraag) => plekken(v).map(() => 0);
 /** Alleen de nummers van wat buiten ligt (1 t/m het deel dat je ziet). */
 const buitenNummers = (v: Rmvraag) => {

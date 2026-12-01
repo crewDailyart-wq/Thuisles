@@ -1040,12 +1040,12 @@ const SITUATIES = {
     /* DOORNA=n (30 nov 2026, met KIND_ID): na de mislukte proef verder spelen (alles goed) tot er n vragen af zijn (de
        uitlegvraag telt mee), en dan weggaan zoals een kind. Zo kan scripts/speelcontrole.mjs daarna het verdergaan testen. */
     if (process.env.DOORNA) {
-      /* FOTOANDERS=1 (1 dec 2026): een foto bij "5 kun je splitsen in 1 en 4." en bij "Dat kan ook anders!" (met FOTO=map). */
+      /* FOTOANDERS=1 (1 dec 2026): een foto bij "5 kun je splitsen in 1 en 4." en bij "Er zijn nog meer manieren!" (met FOTO=map). */
       const gefoto = new Set();
       const bijElkeStap = process.env.FOTOANDERS
         ? async () => {
             const t = (await P.tekst()) ?? "";
-            for (const [re, naam] of [[/kun je splitsen in 1 en 4/, "anders-1-zo-ligt-het"], [/^Dat kan ook anders/, "anders-2-zelf-slepen"]])
+            for (const [re, naam] of [[/kun je splitsen in 1 en 4/, "anders-1-zo-ligt-het"], [/^Er zijn nog meer manieren/, "anders-2-zelf-slepen"]])
               if (re.test(t) && !gefoto.has(naam)) {
                 gefoto.add(naam);
                 await wacht(1200);

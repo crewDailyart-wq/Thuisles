@@ -625,6 +625,18 @@ a.knop {
   }
 }
 
+/* 1 dec 2026 (Sara, S34; alleen de 21 gouden lessen, die hebben data-pijl="rechts"): 3 woordkeuzes niet als 2 + 1.
+   Korte woorden (zoals "12 uur") op 1 rij, gelijk verdeeld; lange woorden ("zaterdag en zondag") onder elkaar.
+   Staat vóór de opt-ins hieronder (vraagBoven, geldEnkel, keuzesMidden), zodat die hun eigen indeling houden. */
+[data-pijl="rechts"] .twee[data-drie="rij"] {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+[data-pijl="rechts"] .twee[data-drie="kolom"] {
+  grid-template-columns: 1fr;
+}
+
 /* ---------- opt-in `vraagBoven` (2 november 2026, proef geldmachine-1) ----------
    De zin van Bliepo en de keuzeknoppen bovenaan in het midden van het SCHERM (laptop: stage-midden 640 = vlak-x 940; staand: 790).
    Alleen lessen die `vraagBoven` aanzetten; alle andere lessen blijven zoals ze waren. */

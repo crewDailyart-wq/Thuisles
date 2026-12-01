@@ -385,16 +385,17 @@ export function GoudenRekenmixVlak({ opgave, nummers = [], kleur = "wit", tikbaa
       <div ref={plek} style={HOLO_CANVAS} aria-hidden />
       {splitsbeen && (
         <svg style={{ position: "absolute", left: 0, top: 0, width: 980, height: 720, pointerEvents: "none" }} viewBox="0 0 980 720" aria-hidden data-splitsbeen="">
+          {/* 1 dec 2026 (S26/S68): 40 punten lager; het totaal raakte de voortgangsbalk. */}
           <g stroke="#ffffff" strokeWidth="4" strokeLinecap="round">
-            <line x1="190" y1="92" x2="110" y2="178" />
-            <line x1="190" y1="92" x2="270" y2="178" />
+            <line x1="190" y1="132" x2="110" y2="218" />
+            <line x1="190" y1="132" x2="270" y2="218" />
           </g>
           {[
             /* Keuring 19 nov 2026 (2.1/2.2): het totaal telt dezelfde dingen (alle ballen), dus de kleur van die dingen,
                net als in Bliepo's zin ("Er zijn {7} ballen."). Was wit (WEGGEHAALD.md). Het vraagteken is geen getal: wit. */
-            { x: 190, y: 74, r: 42, t: String(splitsbeen.tot), c: LABELKLEUR[splitsbeen.kleur] ?? "#ffffff", deel: "tot" as const },
-            { x: 110, y: 200, r: 38, t: String(splitsbeen.deel), c: LABELKLEUR[splitsbeen.kleur] ?? "#ffffff", deel: "deel" as const },
-            { x: 270, y: 200, r: 38, t: "?", c: "#ffffff", deel: "vraag" as const },
+            { x: 190, y: 114, r: 42, t: String(splitsbeen.tot), c: LABELKLEUR[splitsbeen.kleur] ?? "#ffffff", deel: "tot" as const },
+            { x: 110, y: 240, r: 38, t: String(splitsbeen.deel), c: LABELKLEUR[splitsbeen.kleur] ?? "#ffffff", deel: "deel" as const },
+            { x: 270, y: 240, r: 38, t: "?", c: "#ffffff", deel: "vraag" as const },
           ].map((k, i) => (
             <g key={i} data-licht={lichtBeen.includes(k.deel) ? "" : undefined}>
               {/* 15.61: wat Bliepo noemt, krijgt alleen een felle gele rand (geen vlek, het getal blijft zijn kleur). */}

@@ -378,7 +378,7 @@ for (const v of VRAGEN) {
     if (l.every((z) => /^Kijk\b/.test(z))) fouten.push(`${v.id} samen: stap ${i + 1} begint altijd met "Kijk"`);
   });
   rijtje(`${v.id} samen: jij`, v.samen.jij, 3, true);
-  for (const z of v.samen.jij) if (!/rondje|erop/.test(z) && !z.includes(v.soort === "volgorde" ? `grootste ${v.ding}` : naamVan(v, v.goed).replace(/^(de|het) /, ""))) fouten.push(`${v.id}: de kleine stap zegt niet waar het kind tikt: "${z}"`);
+  for (const z of v.samen.jij) if (!/rondje|erop|gele rand/.test(z) && !z.includes(v.soort === "volgorde" ? `grootste ${v.ding}` : naamVan(v, v.goed).replace(/^(de|het) /, ""))) fouten.push(`${v.id}: de kleine stap zegt niet waar het kind tikt: "${z}"`);
   rijtje(`${v.id} samen: klaar`, ZIN.samenKlaar(v), 3);
   rijtje(`${v.id} samen: Bliepo deed het`, ZIN.samenZelf(v), 2);
   if (!/^Ja, /.test(v.samen.klaar)) fouten.push(`${v.id}: klaar-zin begint niet met "Ja, "`);

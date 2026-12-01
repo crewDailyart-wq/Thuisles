@@ -51,7 +51,7 @@ export type MMGroep = { soort: MMSoort; blokken: MMBlok[] };
 
 export type MMOpgave =
   | { id: string; soort: "tel"; groep: MMGroep }
-  | { id: string; soort: "kaarten"; kaarten: MMGroep[]; voorbeeld?: MMGroep; getal?: number }
+  | { id: string; soort: "kaarten"; kaarten: MMGroep[]; voorbeeld?: MMGroep; getal?: number; /** Opt-in, alleen de gouden les (1 dec 2026): de kaarten onder elkaar, zodat lange rijen (10) groot genoeg zijn. De oude les zet dit niet. */ onderElkaar?: boolean }
   | { id: string; soort: "volgorde"; kaarten: MMGroep[] }
   | { id: string; soort: "getallen"; ding: MMDing; getallen: number[] };
 
@@ -205,6 +205,15 @@ export function mmIndeling(o: MMOpgave, staand = false): MMIndeling {
       getalkaart = { x: 400, y: 14, b: 180, h: 166, getal: o.getal };
       kaarten = rij(n, 370, 486, 212, 60);
       maxCel = 62;
+    } else if (o.onderElkaar) {
+      /* Alleen de gouden les (1 dec 2026, Sara: koekjes groter): de kaarten onder elkaar, elk over de hele breedte. */
+      /* Ruimte bovenaan voor het getal of de som boven de eerste kaart (die raakte de voortgangsbalk). */
+      /* De som staat vlak boven zijn eigen kaart en duidelijk los van de kaart erboven. */
+      const h = 140;
+      const tussen = 72;
+      const y0 = (VLAK_H - (n * h + (n - 1) * tussen)) / 2;
+      kaarten = Array.from({ length: n }, (_, i) => ({ x: 110, y: y0 + i * (h + tussen), b: 760, h }));
+      maxCel = 50;
     } else if (n === 2) {
       /* Ronde 9 (7 november, Sara): de 2 kaarten waren hoog en smal (380 × 540) met kleine voorwerpen en veel leegte;
          nu breder, de voorwerpen groter, en de hoogte past zich hieronder aan wat er op de kaart staat. */

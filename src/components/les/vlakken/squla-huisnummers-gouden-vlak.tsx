@@ -142,12 +142,13 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       this.canvasPlaatje("hn-achter", 980, 720, (c) => {
         c.fillStyle = "#f5e6b8";
         c.beginPath();
-        c.arc(790, 80, 32, 0, Math.PI * 2);
+        /* 1 dec 2026 (S26): de maan iets lager en naar links; op (790, 80) raakte hij het vak met sleutels en sterren. */
+        c.arc(760, 135, 32, 0, Math.PI * 2);
         c.fill();
         c.fillStyle = "#e6d29c";
         c.beginPath();
-        c.arc(779, 72, 6, 0, Math.PI * 2);
-        c.arc(800, 93, 4, 0, Math.PI * 2);
+        c.arc(749, 127, 6, 0, Math.PI * 2);
+        c.arc(770, 148, 4, 0, Math.PI * 2);
         c.fill();
         c.fillStyle = "rgba(255,255,255,0.7)";
         for (const [a, b] of [[90, 60], [200, 110], [420, 50], [640, 96], [560, 150]]) {

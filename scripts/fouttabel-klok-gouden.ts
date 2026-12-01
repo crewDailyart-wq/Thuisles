@@ -508,7 +508,7 @@ Sara mag elke zin aanpassen. In de les krijgt het uur de kleur van de kleine wij
 
 **Zo werkt het bij een fout — 2 POGINGEN (BOUWREGELS 15.9 en 15.11; de 3e poging is vervangen):**
 - **1e fout:** Bliepo's scherm 1,5 seconde rood, vraag en knoppen even weg, Bliepo zegt de eerste zin en de hint uit de tabel, met het beeld uit de tabel; dat gaat vanzelf door (BOUWREGELS 15.27, pijl rechts als snelkoppeling), dan komt de vraag terug (in een variant, nooit precies dezelfde zin). Het kind mag nog 1 keer.
-- **2e fout:** Bliepo legt het uit (§4, bij de denkfout van deze keuze) **en doet het samen met het kind voor**: nu pas de oranje ring om het goede antwoord en het antwoord in woorden; alleen de goede knop blijft, het kind tikt hem zelf ("Tik nu zelf op het antwoord."); de les gaat verder. (Oude regel met een 3e poging: vervangen.)
+- **2e fout:** Bliepo legt het uit (§4, bij de denkfout van deze keuze) **en doet het samen met het kind voor**: nu pas de felle gele rand om het goede antwoord en het antwoord in woorden; alleen de goede knop blijft, het kind tikt hem zelf ("Tik nu zelf op het antwoord."); de les gaat verder. (Oude regel met een 3e poging: vervangen.)
 - **Twee keer dezelfde denkfout** bij dezelfde vraag: Bliepo zegt dat vriendelijk ("weer") en legt het op een andere manier uit (§4, laatste kolom).
 - **Niet duidelijk (\`onduidelijk\`):** eerste zin uit BLIEPO-KARAKTER.md §10 (wisselt, nooit 2 keer dezelfde achter elkaar); "Probeer het nog 1 keer, met een tip." alleen na de 1e fout (na de 2e is er geen poging meer) en "Ik bedoelde een andere." alleen bij een keuzevraag, niet bij tikken of zetten en een algemene hint. Geen reden verzonnen.
 - **"Vlak naast" en "bijna"** zegt Bliepo alleen als er dan nog 2 keuzes vlak naast liggen. Anders zou het woord het antwoord verklappen (15.17); dan zegt hij alleen wat het kind koos ("Je koos 6 uur. Ik lees een andere tijd.").
@@ -547,7 +547,7 @@ Bij elke klok staat de grote wijzer op de 12 en de kleine wijzer op het uur. Een
 ${KOP}
 ${klok}
 
-**Samen voordoen na de 2e fout bij een klok:** "Kijk, de kleine wijzer wijst naar de {uur}, in het oranje rondje. De grote wijzer staat op de 12. Dus het is {uur} uur." (of een andere variant, §7). Oranje ring om het uur. Dan: "Tik nu zelf op het antwoord." (het uur wordt niet nog een keer genoemd).
+**Samen voordoen na de 2e fout bij een klok:** "Kijk, de kleine wijzer wijst naar de {uur} met de gele rand. De grote wijzer staat op de 12. Dus het is {uur} uur." (of een andere variant, §7). Oranje ring om het uur. Dan: "Tik nu zelf op het antwoord." (het uur wordt niet nog een keer genoemd).
 Bij klok 2 (12 uur) staan beide wijzers op de 12; daar is de hint: "${HINT12()}"
 
 ## 2b. Vragen tussendoor en de bonus (draaiboek stap 19 en 20; aan sinds 9 november 2026, alleen hele uren)
@@ -561,7 +561,7 @@ ${KOP_V}
 ${rijenVan(UITLEGVRAGEN)}
 ${zetRijen}
 
-**2e fout in de uitleg:** uitleg (§4), dan oranje ring om het goede getal, Bliepo zegt het antwoord, het kind tikt zelf (zie \`samen\` per vraag in de code). Bij zetten: "Hier is de {doel}, in het oranje rondje. Tik er maar op." (of een andere variant, §7) en alleen het doel werkt nog.
+**2e fout in de uitleg:** uitleg (§4), dan een felle gele rand om het goede getal, Bliepo zegt het antwoord, het kind tikt zelf (zie \`samen\` per vraag in de code). Bij zetten: "Hier is de {doel} met de gele rand. Tik er maar op." (of een andere variant, §7) en alleen het doel werkt nog.
 
 ## 4. Uitleg bij de 2e fout (daarna samen voordoen)
 

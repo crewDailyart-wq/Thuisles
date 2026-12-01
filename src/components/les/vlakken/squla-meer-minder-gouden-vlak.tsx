@@ -64,7 +64,7 @@ export function mmPlekken(o: MMOpgave | null) {
       for (const p of gp.plekken) items.push({ x: mx + p.x, y: my + p.y, cel: gp.cel });
       const top = Math.min(...gp.plekken.map((p) => p.y)) - gp.cel / 2;
       boven.push({ x: mx, y: my + top - 44 });
-    } else boven.push({ x: mx, y: v.y - 34 });
+    } else boven.push({ x: mx, y: v.y - (o.soort === "kaarten" && o.onderElkaar ? 14 : 34) });
   }
   return { kaarten, items, boven, kaartDingen };
 }
@@ -119,7 +119,7 @@ export function GoudenMMVlak({ kaarten = null, rijLicht = null, tellers = null, 
         })}
       {tellers?.map((n, i) =>
         n === null || n === undefined || !plek.boven[i] ? null : (
-          <div key={`t-${i}`} className={typeof n === "string" ? `${s.teller} ${s.som}` : s.teller} style={{ left: plek.boven[i].x, top: plek.boven[i].y, color: tellerKleur }} aria-hidden data-teller={n}>
+          <div key={`t-${i}`} className={typeof n === "string" ? `${s.teller} ${s.som}` : s.teller} style={{ left: plek.boven[i].x, top: plek.boven[i].y - (rest.opgave?.soort === "kaarten" && rest.opgave.onderElkaar && typeof n === "number" ? 14 : 0), color: tellerKleur }} aria-hidden data-teller={n}>
             {n}
           </div>
         ),

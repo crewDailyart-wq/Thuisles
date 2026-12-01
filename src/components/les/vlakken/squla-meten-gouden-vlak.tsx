@@ -192,7 +192,15 @@ export function GoudenMetenVlak({ kies2 = null, merken = [], tik = null, typ = n
               onClick={() => mag && meld({ soort: "kaartKies", id: k.id })}
             >
               {k.tekening && <KaartTekening sleutel={k.tekening} b={r.b - 16} h={r.h * (k.label ? 0.62 : 0.86)} />}
-              {k.label && <span className={s.kaartWoord}>{k.label}</span>}
+              {k.label && (
+                <span className={s.kaartWoord}>
+                  {/* 1 dec 2026 (S37): een getal met opmaak ({8:blauw}) krijgt de kleur van wat het telt. */}
+                  {k.label.split(/(\{\d+:[a-z]+\})/).map((d, j) => {
+                    const m = /^\{(\d+):([a-z]+)\}$/.exec(d);
+                    return m ? <span key={j} style={{ color: KLEURNAAM[m[2]] ?? m[2] }}>{m[1]}</span> : d;
+                  })}
+                </span>
+              )}
               {rest.golf?.id === k.id && <span key={`g-${rest.golf.n}`} className={s.kaartGolf} aria-hidden />}
               {aan && <Vinkje />}
             </button>

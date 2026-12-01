@@ -97,6 +97,9 @@ const MINKLEUR = "#7c3fd6";
 const UUR_GLOED = "#ff8a1f";
 const MIN_GLOED = "#a05cff";
 const RING_UUR = 0xef8a2a;
+/* De felle rand van de andere gouden lessen (15.61; zie squla-minsommen-gouden.module.css .sterk). */
+const FEL_RAND = "#fff23a";
+const FEL_GLOED = "#ffd400";
 const RING_MIN = 0x9b6cf0;
 const GETAL_UUR = "#b4520a";
 const GETAL_MIN = "#5b2bb0";
@@ -150,7 +153,7 @@ function maakScene(lettertype: () => string, begintijd: number) {
       midden!: Img;
       driehoek!: Img;
       pijl!: Gfx;
-      ring: Gfx | null = null;
+      ring: Img | null = null;
       ringSleutel = "";
       kleurN: { n: number; wijzer: GoudenWijzer } | null = null;
       vorm: "klok" | "lijn" = "klok";
@@ -277,29 +280,32 @@ function maakScene(lettertype: () => string, begintijd: number) {
         };
         wijzer("gk-uur", UUR_LANG, UUR_DIK, UURKLEUR);
         wijzer("gk-min", MIN_LANG, MIN_DIK, MINKLEUR);
-        /* Oplichten (BOUWREGELS 7.9): een sterke gloed langs de rand van de wijzer zelf, in zijn eigen kleur. Eén keer getekend; pulseren = alleen de doorzichtigheid. */
-        const gloed = (sl: string, lang: number, dik: number, kleur: string) => {
-          const rand = 60;
+        /*
+         * Oplichten (besluit Sara 1 december 2026: de klok krijgt ook de felle rand, 15.61): alleen een felle gele RAND om de
+         * wijzer zelf; de wijzer houdt zijn eigen kleur (hij ligt erbovenop). Was: een sterke gloed in de kleur van de wijzer
+         * (7.9; UUR_GLOED/MIN_GLOED). Eén keer getekend.
+         */
+        const gloed = (sl: string, lang: number, dik: number) => {
+          const rand = 24;
           const b = dik + 2 * rand;
           const h = 2 * lang + 2 * rand;
           this.canvasPlaatje(sl, b, h, (c) => {
             const sc = c.getTransform().a || 1;
             c.lineCap = "round";
-            c.strokeStyle = kleur;
-            c.shadowColor = kleur;
-            for (const [blur, alfa] of [[40, 0.55], [26, 0.85], [15, 1], [7, 1]] as const) {
-              c.shadowBlur = blur * sc;
-              c.globalAlpha = alfa;
-              c.lineWidth = dik;
-              c.beginPath();
-              c.moveTo(b / 2, h / 2);
-              c.lineTo(b / 2, h / 2 - lang + dik / 2);
-              c.stroke();
-            }
+            c.strokeStyle = FEL_RAND;
+            c.shadowColor = FEL_GLOED;
+            c.shadowBlur = 10 * sc;
+            c.lineWidth = dik + 9;
+            c.beginPath();
+            c.moveTo(b / 2, h / 2 + dik * 0.3 - dik / 2);
+            c.lineTo(b / 2, h / 2 - lang + dik / 2);
+            c.stroke();
           });
         };
-        gloed("gk-licht-uur", UUR_LANG, UUR_DIK, UUR_GLOED);
-        gloed("gk-licht-min", MIN_LANG, MIN_DIK, MIN_GLOED);
+        void UUR_GLOED;
+        void MIN_GLOED;
+        gloed("gk-licht-uur", UUR_LANG, UUR_DIK);
+        gloed("gk-licht-min", MIN_LANG, MIN_DIK);
         this.canvasPlaatje("gk-midden", 30, 30, (c) => {
           c.fillStyle = "#141414";
           c.beginPath();
@@ -366,7 +372,22 @@ function maakScene(lettertype: () => string, begintijd: number) {
             c.fillStyle = kleur;
             c.fillText(String(n), 40, 34);
           });
+        /* De felle gele rand om een getal dat Bliepo noemt (1 dec 2026, 15.61; was: een oranje of paarse ring eromheen, 7.8e). Ligt achter het getal. */
+        const getalRand = (sl: string, n: number) =>
+          this.canvasPlaatje(sl, 80, 64, (c) => {
+            const sc = c.getTransform().a || 1;
+            c.font = `800 ${Math.round(0.165 * R)}px ${font}`;
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.lineJoin = "round";
+            c.strokeStyle = FEL_RAND;
+            c.shadowColor = FEL_GLOED;
+            c.shadowBlur = 8 * sc;
+            c.lineWidth = 8;
+            c.strokeText(String(n), 40, 34);
+          });
         for (let n = 1; n <= 12; n++) {
+          getalRand(`gk-n${n}-rand`, n);
           getal(`gk-n${n}`, n, "#1b1b1d", 500);
           getal(`gk-n${n}-u`, n, GETAL_UUR, 800);
           getal(`gk-n${n}-m`, n, GETAL_MIN, 800);
@@ -434,8 +455,21 @@ function maakScene(lettertype: () => string, begintijd: number) {
         this.anim?.stop();
         this.anim = null;
         const van = { u: this.u, m: this.m };
-        const verschil = naar - this.totaal;
-        const eind = soort === "draai" ? { u: van.u + verschil * 0.5, m: van.m + verschil * 6 } : { u: van.u + kortst(van.u, naar * 0.5), m: van.m + kortst(van.m, naar * 6) };
+        /*
+         * 1 dec 2026 (keurder; S13/S14): bij draaien gaat de tijd altijd VOORUIT, met de klok mee. Was: van 10 uur naar 2 uur
+         * draaide de klok 8 uur terug ("De bus rijdt weer weg" terwijl de wijzers achteruit liepen).
+         */
+        const ruw = naar - this.totaal;
+        /*
+         * Bij draaien rekenen we vanaf wat er ECHT op de klok staat (de stand van de kleine wijzer), niet vanaf `totaal`:
+         * na slepen konden die 2 uit elkaar lopen (gezien: de klok stond 4 uur 32 minuten verkeerd bij "Hoe laat is het?").
+         */
+        const opKlok = (((Math.round(van.u * 2) % 720) + 720) % 720);
+        const vooruit = (((naar - opKlok) % 720) + 720) % 720;
+        const verschil = soort === "draai" ? (vooruit === 0 && ruw !== 0 ? ruw : vooruit) : ruw;
+        const ruwU = van.u + verschil * 0.5;
+        const ruwM = van.m + verschil * 6;
+        const eind = soort === "draai" ? { u: ruwU + kortst(ruwU, naar * 0.5), m: ruwM + kortst(ruwM, naar * 6) } : { u: van.u + kortst(van.u, naar * 0.5), m: van.m + kortst(van.m, naar * 6) };
         this.totaal = naar;
         const stil = Math.abs(eind.u - van.u) < 0.01 && Math.abs(eind.m - van.m) < 0.01;
         const duur = rustig || stil ? 0 : soort === "draai" ? draaiduur(verschil) : 450;
@@ -547,7 +581,8 @@ function maakScene(lettertype: () => string, begintijd: number) {
           alpha: 1,
           duration: 300,
           onComplete: () => {
-            this.lichtTween = this.tweens.add({ targets: aan, alpha: { from: 1, to: 0.55 }, duration: 750, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+            /* 1 dec 2026: de felle rand blijft rustig staan (zoals in de andere gouden lessen); was: pulseren 1 → 0,55. */
+            this.lichtTween = null;
           },
         });
       }
@@ -561,11 +596,13 @@ function maakScene(lettertype: () => string, begintijd: number) {
         this.ring = null;
         if (n == null) return;
         const q = op(n * 30, CIJFER);
-        const g = this.add.graphics({ x: q.x, y: q.y });
-        g.lineStyle(4.5, wijzer === "minuut" ? RING_MIN : RING_UUR, 1);
-        g.strokeCircle(0, 0, 0.12 * R);
+        /* 1 dec 2026 (15.61): geen ring meer, maar een felle gele rand om het getal zelf (achter het getal). */
+        void wijzer;
+        void RING_MIN;
+        void RING_UUR;
+        const g = this.plaats(`gk-n${n}-rand`, q.x, q.y);
         this.ring = g;
-        this.box.addAt(g, this.box.getIndex(this.pijl));
+        this.box.addAt(g, this.box.getIndex(this.getallen[0]));
         if (rustig) return;
         g.setAlpha(0);
         if (puls) this.tweens.add({ targets: g, alpha: { from: 0.4, to: 1 }, duration: 650, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });

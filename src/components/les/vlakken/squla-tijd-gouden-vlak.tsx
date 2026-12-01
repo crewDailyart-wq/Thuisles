@@ -100,37 +100,37 @@ export const kaartRect = (kaarten: string[], i: number) => {
  * 15.32). Vroeger stonden ze links onder de trein (kaartX/KBODEM hierboven; die maten blijven bestaan). Nu staan ze op een
  * vaste plek onderin het tekstvak (lesvlak 1280 × 720: tekstvak x 880–1272, y 112–468; zoals de kaartjes van Meten en de
  * keuzes van Vormen). Dat valt buiten het Phaser-canvas (980 breed), dus worden ze hier in HTML getekend, met dezelfde
- * gloeiende wagonplaatjes en bordjes als de trein. Kaarten met 1 dag: 3 naast elkaar; met 2 dagen: 2 + 1 onder elkaar.
+ * gloeiende wagonplaatjes en bordjes als de trein. Kaarten met 1 dag: 3 naast elkaar; met 2 dagen: sinds 1 december 2026 op 1 rij onder de trein.
  */
 const KOLOM_X = 1076;
 /** Onderkant: net boven het knopje "Nog eens horen" (zoals Meten en Vormen, gemeten 19 nov 2026). */
 const KOLOM_ONDER = 418;
 /** De hoogte van een wagon zonder gloed (en het randje eronder), in punten bij schaal 1. */
 const WAGON_H = BEELD_H + 2;
-/**
- * Bij kaarten met 2 dagen (weekend) staat het vinkje BOVEN de kaart, zodat het naambordje helemaal leesbaar blijft
- * (besluit Sara, 20 november 2026). De rijen staan op dezelfde plek als eerst; alleen staan de 2 kaarten van de bovenste
- * rij iets verder uit elkaar (TUSSEN_DUBBEL), zodat het vinkje van de kaart eronder tussen die 2 kaarten past.
- */
-const TUSSEN_DUBBEL = 54;
 export type KaartPlek = { x: number; y: number; s: number; b: number; h: number; vinkBoven: boolean };
 /** Waar kaart i rechts onder Bliepo's zin staat: x = midden, y = onderkant (de wielen), s = schaal van 1 wagon, b × h = zichtbaar. */
 export function kaartPlekken(kaarten: string[]): KaartPlek[] {
   const dubbel = kaarten.some((k) => dagenVan(k).length > 1);
-  /* 2 dagen: iets kleiner, zodat 2 rijen onder een zin van 4 regels plus het vinkje passen (gemeten 20 nov 2026). */
-  const s = dubbel ? 0.75 : 1.08;
-  const b = dubbel ? 2 * W * s + TUS * s : W * s;
+  /*
+   * 1 december 2026 (Sara: keuzes onder het plaatje waar het past; niet 2 + 1): de kaarten met 2 dagen staan naast elkaar
+   * op 1 rij onder de trein, met het vinkje eronder. Onder Bliepo's zin paste 3 keer onder elkaar niet (de knop viel erachter).
+   */
+  if (dubbel) {
+    const b = 2 * W + TUS;
+    return kaarten.map((_, i) => ({ x: MIDDEN + (i - (kaarten.length - 1) / 2) * (b + 70), y: KBODEM, s: 1, b, h: WAGON_H, vinkBoven: false }));
+  }
+  const s = 1.08;
+  const b = W * s;
   const h = WAGON_H * s;
-  const perRij = dubbel ? 2 : 3;
+  const perRij = 3;
   const rijen = Math.ceil(kaarten.length / perRij);
-  const tussen = dubbel ? TUSSEN_DUBBEL : 18;
-  const vinkBoven = dubbel;
+  const tussen = 18;
   const rijStap = h + 16;
   return kaarten.map((_, i) => {
     const r = Math.floor(i / perRij);
     const inRij = Math.min(perRij, kaarten.length - r * perRij);
     const j = i - r * perRij;
-    return { x: KOLOM_X + (j - (inRij - 1) / 2) * (b + tussen), y: KOLOM_ONDER - (rijen - 1 - r) * rijStap, s, b, h, vinkBoven };
+    return { x: KOLOM_X + (j - (inRij - 1) / 2) * (b + tussen), y: KOLOM_ONDER - (rijen - 1 - r) * rijStap, s, b, h, vinkBoven: false };
   });
 }
 

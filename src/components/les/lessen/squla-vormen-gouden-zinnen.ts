@@ -381,7 +381,7 @@ export const ZIN = {
     return [`Hier komt dus ${e}.`, `Dus hier komt ${e}.`, `Daarom komt hier ${e}.`];
   },
   /** De kleine stap: het kind tikt de keuze in het rondje aan (Bliepo noemde hem net; niet nog een keer). */
-  samenJij: ["Tik jij erop?", "Wil jij erop tikken?", "Nu jij! Tik op de keuze met de gele rand."],
+  samenJij: ["Tik jij op de keuze met de gele rand?", "Wil jij op de keuze met de gele rand tikken?", "Nu jij! Tik op de keuze met de gele rand."],
   samenHand: ["Tik op de keuze met de gele rand.", "Tik maar op de keuze met de gele rand.", "Hier is het. Tik erop."],
   samenKlaar: (v: Keuzevraag) => [`Ja, ${namen(v.wat, v.kleur).de(v.goed)} past in het patroon.`, "Ja, zo klopt het patroon weer.", "Precies, nu is het patroon weer heel."],
   /** Na het vangnet (Bliepo deed de stap zelf): geen "Ja" alsof het kind het deed (keuring Meer-minder). */

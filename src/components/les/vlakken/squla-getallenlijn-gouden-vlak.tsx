@@ -535,6 +535,15 @@ export function GetallenlijnGoudenVlak({ beeld, raketje = null, bogen = [], extr
     const t = setTimeout(() => setAangetikt(null), 3500);
     return () => clearTimeout(t);
   }, [aangetikt]);
+  /*
+   * 1 dec 2026 (Sara, S44/S52): is het tikken voorbij (geen tikbare getallen meer), dan gaat het licht na 0,6 s uit. Anders
+   * stond de 3 nog fel terwijl de vraag "Hoeveel sprongen maakte het raketje?" (antwoord 3) al open stond.
+   */
+  useEffect(() => {
+    if (tikSl || !aangetikt) return;
+    const t = setTimeout(() => setAangetikt(null), 600);
+    return () => clearTimeout(t);
+  }, [tikSl, aangetikt]);
   const golfKeer = useRef(golf?.keer ?? 0);
   useEffect(() => {
     if (!scene || !golf || golf.keer === golfKeer.current) return;

@@ -69,6 +69,8 @@ const klaar = (n) => status[n]?.bron === "eigen";
 
 let md = `# Magnific-prompts
 
+> **Eerst zoeken in BEELDBIBLIOTHEEK.md vóór je iets nieuws maakt; elk nieuw plaatje er meteen bij** (Sara, 1 december 2026; CONTROLELIJST-SARA.md S84).
+
 Alle plaatjes die de lessen gebruiken. Dit bestand wordt gemaakt door \`npm run voorwerpen\`: niet met de hand aanpassen.
 
 **Instellingen voor elke generatie (vast):** Google Nano Banana 2, resolutie **1K**, formaat **16:9**. Elke prompt eindigt met dezelfde stijlzin:
