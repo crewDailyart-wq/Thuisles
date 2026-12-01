@@ -272,6 +272,10 @@
   box-shadow: 0 0 12px #ffd400, inset 0 0 6px rgba(255, 212, 0, 0.55);
   animation: plop 0.24s ease-out both;
 }
+/* De rand onder de tekening (rondjeOnder): geen eigen laag erboven. */
+.rand.randOnder {
+  z-index: auto;
+}
 /* Bliepo leest een ander kaartje voor: het rode rondje (7.8). */
 .kaartRondje {
   position: absolute;

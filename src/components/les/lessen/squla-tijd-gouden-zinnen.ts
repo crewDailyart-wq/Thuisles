@@ -381,12 +381,12 @@ const UITLEG = {
   welkeErbij: ["Op allebei de dagen van het weekend ben je vrij.", "In het weekend is er helemaal geen school.", "Het weekend begint na de laatste schooldag."],
   voorNa: (d: number) =>
     d === 6
-      ? ["Meteen na is de dag die erna komt, niet de dag ervoor.", "Erna is later, niet eerder.", "Een nieuwe week begint weer vooraan in de trein."]
-      : ["Meteen na is de dag erachter, niet de dag ervoor.", "Erna is later, niet eerder.", "De dag erna komt later in de week."],
+      ? ["We zoeken de dag die meteen erna komt, niet de dag ervoor.", "De dag erna komt later, niet eerder.", "Een nieuwe week begint weer vooraan in de trein."]
+      : ["We zoeken de dag erachter, niet de dag ervoor.", "De dag erna komt later, niet eerder.", "De dag erna komt later in de week."],
   ander: (d: number) =>
     d === 6
       ? ["Na zondag begint de week opnieuw vooraan in de trein.", "Na het eind van de week begin je weer vooraan.", "Een nieuwe week begint weer met de eerste dag."]
-      : [`Meteen na ${naam(d)} komt de dag die er direct achter hangt.`, "Meteen na is de dag direct erachter.", "Je slaat geen dag over. Het is de dag direct erachter."],
+      : [`Meteen na ${naam(d)} komt de dag die er direct achter hangt.`, "We zoeken de dag direct erachter.", "Je slaat geen dag over. Het is de dag direct erachter."],
   weinigWeek: ["Elke dag van maandag tot en met zondag telt mee.", "Vergeet het weekend niet. Dat hoort ook bij de week.", "Ook zaterdag en zondag horen bij de week."],
   veelWeek: [`Elke dag van de week telt maar ${g(1)} keer mee.`, "Na zondag begint een nieuwe week. Die tel je niet mee.", "Je telt van maandag tot en met zondag, niet verder."],
 };

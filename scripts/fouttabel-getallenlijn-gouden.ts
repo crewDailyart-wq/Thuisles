@@ -186,7 +186,7 @@ const REGELS: Regel[] = [
   [/^Na de (\d+) komen getallen met 2 cijfers$/, (m) => +m[1] === 10],
   /* Wat is meer. */
   [/^(?:(\d+)|Dat getal) zeg je eerder als je telt$|^Dat komt eerder als je telt$|^Dat getal komt eerder als je telt$|^Als je telt, komt (\d+) eerder$/, (m, c) => !!c.v.meer && c.X === Math.min(c.v.meer.a, c.v.meer.b) && (m[1] === undefined || +m[1] === c.X) && (m[2] === undefined || +m[2] === c.X)],
-  [/^Het getal dat je later zegt als je telt, is meer$|^Op de getallenlijn staat het getal dat meer is, verder naar rechts$|^Tel maar in je hoofd$|^Welk getal zeg je later$|^Hoe verder je komt als je telt, hoe meer het is$|^Wat later komt, is meer$|^Als je telt, wordt het steeds meer$|^Na een getal komt altijd een getal dat meer is$|^Het getal dat later komt, is meer$|^Wat je later zegt als je telt, is meer$/, (_, c) => c.v.soort === "meer"],
+  [/^Het getal dat je later zegt als je telt, is meer$|^Op de getallenlijn staat het getal dat meer is, verder naar rechts$|^Tel maar in je hoofd$|^Welk getal komt later$|^Hoe verder je komt als je telt, hoe meer het is$|^Wat later komt, is meer$|^Als je telt, wordt het steeds meer$|^Na een getal komt altijd een getal dat meer is$|^Het getal dat later komt, is meer$|^Wat je later zegt als je telt, is meer$/, (_, c) => c.v.soort === "meer"],
   /* Op volgorde (xs = hoe het kind de kaarten legde). */
   [/^Na (\d+) legde je (\d+)(, het grootste getal)?$|^Na (\d+) komt bij jou (?:meteen )?(\d+)(, het grootste getal)?$/, (m, c) => {
     const a = +(m[1] ?? m[4]);

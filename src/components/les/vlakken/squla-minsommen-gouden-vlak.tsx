@@ -38,7 +38,15 @@ export type KaleSom = {
   rondjeB?: boolean;
 };
 /** Samen voordoen: n stippen, welke al weg zijn, en of het kind er nog op mag tikken. */
-export type Weg = { n: number; weg: boolean[]; kleurA: string; kleurB: string; tikbaar: boolean };
+export type Weg = {
+  n: number;
+  weg: boolean[];
+  kleurA: string;
+  kleurB: string;
+  tikbaar: boolean;
+  /** 15.67 (30 nov 2026): de stippen die Bliepo noemt krijgen een felle gele rand: "alle" ("Kijk: 10 stippen") of "over" (de stippen die over zijn). */
+  licht?: "alle" | "over" | null;
+};
 export type Teller = { n: number; kleur: string };
 export type Hand = { plek: Punt; sleutel: string };
 /**
@@ -132,10 +140,11 @@ export function GoudenMinVlak({ kaleSom = null, machineRondje = false, weg = nul
           const p = wegPlek(i, weg.n);
           const isWeg = weg.weg[i];
           const stijl = { left: p.x, top: p.y, ["--stip" as string]: isWeg ? weg.kleurB : weg.kleurA };
+          const licht = weg.licht === "alle" || (weg.licht === "over" && !isWeg);
           return weg.tikbaar && !isWeg ? (
-            <button key={i} type="button" className={s.stip} style={stijl} aria-label="haal deze stip weg" data-ding={`weg-${i}`} onClick={() => rest.meld({ soort: "wegTik", index: i })} />
+            <button key={i} type="button" className={`${s.stip} ${licht ? s.stipSterk : ""}`} style={stijl} aria-label="haal deze stip weg" data-ding={`weg-${i}`} onClick={() => rest.meld({ soort: "wegTik", index: i })} />
           ) : (
-            <div key={i} className={`${s.stip} ${isWeg ? s.stipWeg : ""}`} style={stijl} aria-hidden data-stipweg={isWeg ? "" : undefined} />
+            <div key={i} className={`${s.stip} ${isWeg ? s.stipWeg : ""} ${licht ? s.stipSterk : ""}`} style={stijl} aria-hidden data-stipweg={isWeg ? "" : undefined} data-licht={licht ? "" : undefined} />
           );
         })}
       {hand && (

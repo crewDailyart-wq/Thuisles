@@ -277,6 +277,14 @@ async function speel(c, id) {
     const f16 = id.includes("gouden") || !!process.env.F16;
     if (f16) await c.stuur("Page.addScriptToEvaluateOnNewDocument", { source: VRAAG_METER }, s);
     let f16Fotos = 0;
+    /* Voortgangsbalk (30 nov 2026): de pagina onthoudt zelf elke 100 ms de hoogste stand. De balk staat aan het eind maar
+       ±1 s vol voordat het eindscherm hem weghaalt; de gewone meting (elke ±0,4 s, langer tijdens een schermfoto) miste dat
+       soms en meldde dan "niet vol" (0,93-0,95). Dit meet nauwkeuriger; de eis (vol aan het eind) blijft hetzelfde. */
+    /* De zinnenlijst van UITLOG/ALLEZINNEN (30 nov 2026): de pagina noteert zelf elke 50 ms wat er in Bliepo's tekstvak
+       staat. De gewone meting (elke ± 0,4 s) miste met de snelle stem een opdracht die maar ± 0,2 s in beeld stond voordat
+       "Klaar? Tik dan op het vinkje." kwam; dan leek het alsof dat vóór de opdracht werd gezegd. Alleen voor de lijst. */
+    if (process.env.UITLOG || process.env.ALLEZINNEN) await c.stuur("Page.addScriptToEvaluateOnNewDocument", { source: `window.__tekstSpoor = []; setInterval(() => { const t = [...document.querySelectorAll(".bliepo-tekst, .les-tekst p")].map((e) => e.textContent).join(" ").replace(/\\s+/g, " ").trim(); if (t !== window.__tekstSpoor[window.__tekstSpoor.length - 1]) window.__tekstSpoor.push(t); }, 50);` }, s);
+    if (id.includes("gouden")) await c.stuur("Page.addScriptToEvaluateOnNewDocument", { source: `window.__balkMax = 0; setInterval(() => { const b = document.querySelector("[data-voortgangsbalk]"); if (b) window.__balkMax = Math.max(window.__balkMax, Number(b.getAttribute("data-voortgang")) || 0); }, 100);` }, s);
     /* F14 (18 nov 2026, 15.34): in de gouden les Rekentaal zweeft niets: elk voorwerp staat OP zijn ondergrond (scripts/zweef-controle.mjs). */
     const zweefMeter = id === "squla-rekentaal-gouden" || !!process.env.ZWEEF;
     if (zweefMeter) await c.stuur("Page.addScriptToEvaluateOnNewDocument", { source: ZWEEF_METER }, s);
@@ -603,13 +611,19 @@ async function speel(c, id) {
         }
         if (z.teller) fouten.add(`sleutel: ${z.teller}`);
         if (z.kaart || z.eind) {
+          bs.max = Math.max(bs.max, Number(await ev(`window.__balkMax ?? 0`)) || 0);
           if (!bs.gezien) fouten.add("geen voortgangsbalk in deze gouden les");
           else if (bs.max < 0.999) fouten.add(`voortgangsbalk niet vol aan het eind (${bs.max})`);
         }
       }
       if (!z) continue;
       /* STOPNA=n (verdergaan, 28 nov 2026): stop na n nieuw beantwoorde vragen, zoals een kind dat weggaat. UITLOG=1 meldt welke. */
-      const gemeld = async () => (process.env.BALKLOG && console.log(`BALK ${id} ${JSON.stringify(balkSpoor)}`), process.env.ALLEZINNEN && console.log(`ALLEZINNEN ${id} ${JSON.stringify([...zinnen])}`), process.env.UITLOG) && console.log(`ZINNEN ${id} ${JSON.stringify([...zinnen].slice(0, 3))}`) === undefined && console.log(`UITKOMSTEN ${id} ${await ev(`JSON.stringify((window.__uitkomsten ?? []).map((u) => u.vraag))`)}`);
+      /* De lijst uit het spoor van de pagina (elke 50 ms), als die er is; anders de gewone meting. */
+      const lijst = async () => {
+        const spoor = JSON.parse((await ev(`JSON.stringify(window.__tekstSpoor ?? null)`)) ?? "null");
+        return Array.isArray(spoor) ? [...new Set(spoor.filter(Boolean))] : [...zinnen];
+      };
+      const gemeld = async () => (process.env.BALKLOG && console.log(`BALK ${id} ${JSON.stringify(balkSpoor)}`), process.env.ALLEZINNEN && console.log(`ALLEZINNEN ${id} ${JSON.stringify(await lijst())}`), process.env.UITLOG) && console.log(`ZINNEN ${id} ${JSON.stringify((await lijst()).slice(0, 3))}`) === undefined && console.log(`UITKOMSTEN ${id} ${await ev(`JSON.stringify((window.__uitkomsten ?? []).map((u) => u.vraag))`)}`);
       if (process.env.STOPNA && Number(await ev(`(window.__uitkomsten ?? []).length`)) >= Number(process.env.STOPNA)) {
         await wacht(2500);
         await gemeld();

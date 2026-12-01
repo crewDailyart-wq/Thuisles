@@ -28,7 +28,7 @@ export default async function Onderwerpen({ searchParams }: { searchParams: Prom
   if (kind) {
     for (const r of haalResultaten(kind.id)) resultaten.set(r.lesId, { kleur: r.kleur, herhalen: r.herhalen });
     sterren = haalSterren(kind.id).aantal;
-    for (const t of haalTussenstanden(kind.id)) tussen.set(t.lesId, { af: t.af, kleur: kleurVoorPercentage(t.percentage).naam });
+    for (const t of haalTussenstanden(kind.id)) tussen.set(t.lesId, { af: t.af, kleur: t.percentage === null ? "" : kleurVoorPercentage(t.percentage).naam });
   }
   if (demo && /^\d{1,3}$/.test(demo)) {
     const k = kleurVoorPercentage(Number(demo));
@@ -65,7 +65,9 @@ export default async function Onderwerpen({ searchParams }: { searchParams: Prom
                 <span className={s.ring} aria-hidden="true">
                   <svg viewBox="0 0 60 60" width="56" height="56" style={{ overflow: "visible" }}>
                     <circle cx="30" cy="30" r="23" fill="none" stroke="#bfe0ee" strokeWidth="10" />
-                    {k && gevuld > 0 && <circle cx="30" cy="30" r="23" fill="none" stroke="var(--kaartkleur)" strokeWidth="10" strokeDasharray={`${(2 * Math.PI * 23 * gevuld) / 100} ${2 * Math.PI * 23}`} transform="rotate(-90 30 30)" />}
+                    {/* 15.75 (30 nov 2026): alleen de uitleg gemaakt (telt niet mee) = nog geen kleur; de ring loopt dan mee in een
+                        neutraal blauw, zodat te zien is dat het kind begonnen is. */}
+                    {(k || half) && gevuld > 0 && <circle cx="30" cy="30" r="23" fill="none" stroke={k ? "var(--kaartkleur)" : "#6fb6dc"} strokeWidth="10" strokeDasharray={`${(2 * Math.PI * 23 * gevuld) / 100} ${2 * Math.PI * 23}`} transform="rotate(-90 30 30)" />}
                   </svg>
                 </span>
                 <span className={s.titel}>{l.titel}</span>

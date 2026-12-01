@@ -359,7 +359,7 @@ export function vergelijkFout(c: number, v: Vraag2): Fout {
   const meest = v.wat === "meest";
   const tegen = meest ? c === 0 : c === 2;
   const m = `${h.lw} ${meestWoord(v)} ${h.wat}`;
-  const hint = [`Kijk hoeveel ${h.wat} er op ${h.elk} ${h.ding} zit.`, `Kijk naar ${h.elk} ${h.ding} en kies dan.`, `Kijk nog eens goed naar alle ${w(3)} ${meervoud}.`, `Bekijk de ${meervoud} een voor een.`];
+  const hint = [`Kijk hoeveel ${h.wat} er op ${h.elk} ${h.ding} zit.`, `Kijk naar ${h.elk} ${h.ding} en kies dan.`, `Kijk nog eens goed naar alle ${w(3)} ${meervoud}.`, `Bekijk alle ${meervoud} goed voor je kiest.`];
   const uitleg = meest
     ? [`Je zoekt ${h.het} ${h.ding} met ${m}.`, `We zoeken ${h.het} ${h.ding} met meer ${h.wat} dan alle andere.`, `We zoeken ${h.het} ${h.ding} waar het meest op zit.`]
     : [`Je zoekt ${h.het} ${h.ding} met ${m}.`, `We zoeken ${h.het} ${h.ding} met minder ${h.wat} dan alle andere.`, `We zoeken ${h.het} ${h.ding} waar het minst op zit.`];

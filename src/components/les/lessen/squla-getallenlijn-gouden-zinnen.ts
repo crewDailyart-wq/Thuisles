@@ -620,7 +620,7 @@ export function hintsVan(v: Vraag, over: string[] = [], x?: string): string[] {
   }
   const A = w(anker(v));
   if (v.soort === "natien") return [`Het raketje is al voorbij de ${A}. Tel vanaf daar de streepjes.`, `Zoek de ${A} op de lijn. Tel de streepjes tot het raketje.`, `Na de ${A} gaat de lijn gewoon door. Tel verder vanaf dat getal.`, "Probeer het nog eens. Tel de streepjes vanaf het laatste getal dat je ziet."];
-  if (v.soort === "meer") return ["Het getal dat je later zegt als je telt, is meer.", "Op de getallenlijn staat het getal dat meer is, verder naar rechts.", "Tel maar in je hoofd. Welk getal zeg je later?"];
+  if (v.soort === "meer") return ["Het getal dat je later zegt als je telt, is meer.", "Op de getallenlijn staat het getal dat meer is, verder naar rechts.", "Tel maar in je hoofd. Welk getal komt later?"];
   if (v.soort === "orden") return ["Zoek steeds het kleinste getal dat nog over is.", "Er komt steeds 1 bij. Sla geen getal over.", "Tel maar hardop verder. Welk getal komt dan?"];
   if (v.soort === "wie") {
     const kant = n > anker(v) ? "verder" : "terug";

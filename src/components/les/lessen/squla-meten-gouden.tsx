@@ -831,7 +831,8 @@ async function samenDoen(l: Lesgids, v: Vraag, c: Ctx) {
   } else if (v.thema === "vellen") {
     await zegDoor(l, variant("samen", ZIN.samen(v)));
     const r = velVan(s.m);
-    zet(l, { velTik: r });
+    /* 15.61/15.67 (30 nov 2026): "Tik jij op kaartje 2?" Kaartje 2 krijgt de felle gele rand tot het kind erop tikt. */
+    zet(l, { velTik: r, rondje: r, rondjeOnder: true });
     zetTestAntwoord("kaartje-2");
     haak(l, { soort: "velSamen", goed: "kaartje-2", vraag: v.id });
     const hand = handKlok(l, () => (r ? { plek: plekNaast({ x: r.x, y: r.y }) } : null), ZIN.samenVelHand);
@@ -847,7 +848,7 @@ async function samenDoen(l: Lesgids, v: Vraag, c: Ctx) {
       } else log(l, "tik", { x: "kaartje-2", samen: true });
     } finally {
       hand.stop();
-      zet(l, { velTik: null });
+      zet(l, { velTik: null, rondje: null, rondjeOnder: false });
     }
     pasM(l, { groot: "vellen|draai=0" });
     speelLesgeluid("schuif");

@@ -457,12 +457,14 @@ async function samenVoordoen(l: Lesgids, v: Minvraag) {
   const B = hex(kb);
   const weg = Array.from({ length: v.a }, () => false);
   let n = 0;
-  const stand = (tikbaar: boolean) => zet(l, { weg: { n: v.a, weg: [...weg], kleurA: A, kleurB: B, tikbaar }, teller: { n: v.a - n, kleur: A } });
+  const stand = (tikbaar: boolean, licht: "alle" | "over" | null = null) => zet(l, { weg: { n: v.a, weg: [...weg], kleurA: A, kleurB: B, tikbaar, licht }, teller: { n: v.a - n, kleur: A } });
   /* Het oude beeld weg; bovenaan de som in de kleuren van de stippen, met een vraagteken. */
   zet(l, { ...LEEG, toneel: null, kaleSom: { plek: "boven", a: v.a, b: v.b, uitkomst: null, kleuren: [A, B] } });
   stand(false);
   speelLesgeluid("verschijn");
   await l.wacht(50);
+  /* 15.67 (30 nov 2026): "Kijk: 10 stippen." De stippen krijgen de felle gele rand zolang Bliepo ze noemt. */
+  stand(false, "alle");
   await zegDoor(l, variant("samenStippen", ZIN.samenStippen(v)));
   /* De opdracht: geen pijl (15.27). Een tik op een stip telt al tijdens de zin. */
   haak(l, { soort: "weg", nodig: v.b, vraag: v.id });
@@ -521,7 +523,10 @@ async function samenVoordoen(l: Lesgids, v: Minvraag) {
   speelLesgeluid("goed");
   bliepoScherm("goed");
   zet(l, { kaleSom: { plek: "boven", a: v.a, b: v.b, uitkomst: v.a - v.b, kleuren: [A, B] } });
+  /* 15.67 (30 nov 2026): "Er blijven er 7 over." De stippen die over zijn krijgen de felle gele rand. */
+  stand(false, "over");
   await zegDoor(l, variant("samenKlaar", ZIN.samenKlaar(v)));
+  stand(false);
 }
 
 /* ---------- de uitleg aan het begin: de stippenmachine (draaiboek Minsommen stap 1 t/m 7; ronde 34) ---------- */

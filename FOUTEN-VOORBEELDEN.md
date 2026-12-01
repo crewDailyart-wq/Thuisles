@@ -165,3 +165,12 @@ Sara: "soms zijn woorden of zinnen grammaticaal correct maar alsnog raar voor ee
 
 ## F33 · Dingen over elkaar, en de verder-knop op de verkeerde plek (Sara, 29 november 2026)
 Meten: de kaartjes stonden op het welkomstscherm over de tekst en de pijl. Wagonlessen: het groene vinkje lag over de wagon ernaast, en de knop "Volgende tekst" (alleen voor Sara, doorklikstand) stond soms onder de keuzes. Regels 15.70 en 15.71.
+
+## F34 · "Het fruit met 8" (Sara, 30 november 2026)
+Tellen extra, hint: "We zoeken het fruit met 8." Dat is geen goede zin: bedoeld is de soort waarvan je er 8 ziet. Regel 15.74.
+
+## F35 · Uitleg overgeslagen bij verdergaan, en de uitlegvraag telde mee (Sara, 30 november 2026)
+Splitsen, Ja en de proef mislukt: het kind ging weg na de uitlegvraag "Hoeveel pionnen zijn er samen?". Bij terugkomen werd de laatste uitlegstap ("Kun je 5 ook anders splitsen?") overgeslagen en sprong de balk vooruit (15% naar 21%). En de uitlegvraag telde mee voor de kleur van het halve rondje (alleen die vraag goed = 100%, de beste kleur). Regel 15.75.
+
+## F36 · "Zeg de nummers hardop" (Sara, 1 december 2026)
+Huisnummers: bij een rijtje klinkt "noem" beter dan "zeg". Nu "Noem de nummers hardop". Regel 15.69.

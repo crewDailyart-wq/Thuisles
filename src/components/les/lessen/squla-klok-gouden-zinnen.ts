@@ -312,9 +312,9 @@ export const UITLEG: Record<string, { uitleg: string[]; weer: string[]; anders: 
     anders: ["Het uur lees je bij de kleine wijzer.", "De grote wijzer telt de minuten. Het uur lees je bij de kleine."],
   },
   "bonus-min": {
-    uitleg: ["Straks is het later. De kleine wijzer gaat dan een stukje verder, met de klok mee.", "Later is met de klok mee. De kleine wijzer schuift dan naar het volgende getal."],
+    uitleg: ["Straks is het later. De kleine wijzer gaat dan een stukje verder, met de klok mee.", "Later gaat de wijzer met de klok mee. De kleine wijzer schuift dan naar het volgende getal."],
     weer: ["Je ging weer terug.", "Weer terug in de tijd, zie ik."],
-    anders: ["Later is met de klok mee.", "Straks is het later. Dan gaat de wijzer met de klok mee."],
+    anders: ["Later gaat de wijzer met de klok mee.", "Straks is het later. Dan gaat de wijzer met de klok mee."],
   },
   "bonus-nul": {
     uitleg: ["Straks is het later dan nu.", "Straks staat de kleine wijzer niet meer op dezelfde plek."],
@@ -367,14 +367,14 @@ export const UITLEG: Record<string, { uitleg: string[]; weer: string[]; anders: 
     anders: ["Het laagste getal staat recht onder het midden van de klok.", "Onderaan is waar de klok het laagst is."],
   },
   "voor-na": {
-    uitleg: ["Erna is de kant op van de blauwe pijl.", "Erna betekent: verder, met de pijl mee."],
+    uitleg: ["Het getal erna vind je de kant op van de blauwe pijl.", "Erna betekent: verder, met de pijl mee."],
     weer: ["Weer de andere kant.", "Weer het getal ervoor, zie ik."],
-    anders: ["Erna is 1 stap de kant op van de blauwe pijl.", "Ervoor is terug. Erna is 1 stap verder."],
+    anders: ["Het getal erna is 1 stap verder, de kant op van de blauwe pijl.", "Het getal ervoor is terug. Het getal erna is 1 stap verder."],
   },
   "te-ver": {
-    uitleg: ["Erna is maar 1 stap verder, de kant op van de pijl.", "Erna is het getal dat er meteen achter komt."],
+    uitleg: ["Het getal erna is maar 1 stap verder, de kant op van de pijl.", "Het getal erna komt er meteen achter."],
     weer: ["Weer een stap te ver.", "Weer te ver gesprongen, zie ik."],
-    anders: ["Erna is precies 1 stap.", "Erna is het volgende getal. Je slaat er geen over."],
+    anders: ["Het getal erna is precies 1 stap verder.", "Na een getal komt meteen het volgende getal. Je slaat er geen over."],
   },
   "door-na-12": {
     uitleg: ["Op de klok begin je daarna opnieuw.", "De klok heeft geen hogere getallen. Hij begint opnieuw."],
@@ -524,8 +524,8 @@ export const UITLEGVRAGEN: Vraag[] = [
     id: "stap9-na-6", waar: "uitleg, stap 9 (wat komt na de 6?)", vraag: ["Zoek de 6 op de klok.", "Welk getal is het volgende?"], opties: ["5", "7", "8"], goed: "7",
     opnieuw: ["Welk getal komt na de 6?", "Wat denk je nu? Welk getal komt na de 6?"], naGoed: ["Van de 6 ga je deze kant op, naar de 7."], samen: ["Van de 6 ga je 1 getal verder, naar de 7 in het oranje rondje."],
     fouten: {
-      "5": F("verkeerde-richting", "voor-na", "nam het getal ervoor in plaats van erna", ["De 5 komt voor de 6.", "De 5 staat ervoor, niet erna."], ["Erna betekent: deze kant op. Ga verder, de kant op van de blauwe pijl.", "Erna is de andere kant op. Kijk maar naar de blauwe pijl."], "pijl-6-7"),
-      "8": F("een-te-veel", "te-ver", "telde 1 te veel (2 getallen verder)", ["Je ging 2 getallen verder.", "Je sprong over een getal heen."], ["Erna is het getal dat er meteen achter staat.", "We zoeken het getal dat er meteen achter komt."], "geen"),
+      "5": F("verkeerde-richting", "voor-na", "nam het getal ervoor in plaats van erna", ["De 5 komt voor de 6.", "De 5 staat ervoor, niet erna."], ["Erna betekent: deze kant op. Ga verder, de kant op van de blauwe pijl.", "Het getal erna is de andere kant op. Kijk maar naar de blauwe pijl."], "pijl-6-7"),
+      "8": F("een-te-veel", "te-ver", "telde 1 te veel (2 getallen verder)", ["Je ging 2 getallen verder.", "Je sprong over een getal heen."], ["Het getal erna staat er meteen achter.", "We zoeken het getal dat er meteen achter komt."], "geen"),
     },
   },
   {
@@ -533,7 +533,7 @@ export const UITLEGVRAGEN: Vraag[] = [
     opnieuw: ["Welk getal komt na de 12?", "Wat denk je nu? Welk getal komt na de 12?"], naGoed: ["Na de 12 begint de klok weer bij de 1."], samen: ["Na de 12 begint de klok weer opnieuw, bij de 1 in het oranje rondje."],
     fouten: {
       "13": F("doortellen-na-12", "door-na-12", "telde door zoals op een getallenlijn (13 na 12)", ["Op een getallenlijn komt de 13 na de 12, dat snap ik.", "Bij tellen komt daarna de 13, dat klopt.", "Je telde door, zoals op de getallenlijn."], ["Maar zo'n groot getal staat niet op de klok. Ga verder, de kant op van de blauwe pijl.", "Maar de klok heeft geen hogere getallen. Kijk maar naar de blauwe pijl."], "pijl-12-1"),
-      "11": F("verkeerde-richting", "voor-na", "nam het getal ervoor in plaats van erna", ["De 11 komt voor de 12.", "De 11 staat ervoor, niet erna."], ["We zoeken het getal erna. Ga verder, de kant op van de blauwe pijl.", "Erna is de andere kant op. Kijk maar naar de blauwe pijl."], "pijl-12-1"),
+      "11": F("verkeerde-richting", "voor-na", "nam het getal ervoor in plaats van erna", ["De 11 komt voor de 12.", "De 11 staat ervoor, niet erna."], ["We zoeken het getal erna. Ga verder, de kant op van de blauwe pijl.", "Het getal erna is de andere kant op. Kijk maar naar de blauwe pijl."], "pijl-12-1"),
     },
   },
   {

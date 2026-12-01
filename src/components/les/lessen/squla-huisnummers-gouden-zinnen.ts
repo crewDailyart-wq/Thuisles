@@ -175,7 +175,7 @@ export const ZIN = {
   samenBegin: (v: Vraag): string[] =>
     vooruit(v)
       ? ["Ik tel langs de huizen.", "Ik wijs elk huis aan en zeg het nummer.", "Ik tel hardop langs de huizen. Tel maar mee!"]
-      : ["Ik tel terug, van rechts naar links.", "Ik loop terug en zeg elk nummer.", "Ik tel hardop terug. Tel maar mee!"],
+      : ["Ik tel terug, van rechts naar links.", "Ik loop terug en noem elk nummer.", "Ik tel hardop terug. Tel maar mee!"],
   samenTel: (n: number) => `${w(n)}.`,
   /**
    * Bij het gat: het nummer komt op het bordje (nu pas het antwoord in beeld, 15.11). Het nummer klinkt 1 keer (was:
@@ -294,14 +294,14 @@ export function hintsVan(v: Vraag): string[] {
       /* Was: "Begin bij 39 en tel 1 verder." Dat is bijna het antwoord (15.17, keuring 20 november 2026; net als bij
          Getallenlijn "Begin bij de 5 en tel 1 streepje verder."). Nu zonder de stap van 1. */
       `Begin bij huis ${r} en tel in je hoofd verder.`,
-      "Zeg de nummers hardop, van links naar rechts. Tel dan gewoon verder.",
+      "Noem de nummers hardop, van links naar rechts. Tel dan gewoon verder.",
       `Kijk naar huis ${r}. We zoeken het nummer dat erna komt.`,
       `Er komt steeds 1 bij. Kijk naar huis ${r} en tel verder.`,
     ];
   return [
     `Kijk naar het huis rechts van ${plek}. Tel vanaf dat huis terug.`,
     `Begin bij huis ${r} en tel in je hoofd terug.`,
-    "Zeg de nummers hardop, van rechts naar links. Zo tel je terug.",
+    "Noem de nummers hardop, van rechts naar links. Zo tel je terug.",
     `Kijk naar huis ${r}. We zoeken het nummer dat ervoor komt.`,
     `Er gaat steeds 1 af. Kijk naar huis ${r} en tel terug.`,
   ];

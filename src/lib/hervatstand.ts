@@ -28,5 +28,19 @@ export function netteStand(x: unknown): Hervatstand | null {
   return { antwoorden, denkfouten, extra };
 }
 
-/** Goed in 1 keer (%) van wat tot nu gemaakt is: de kleur van het rondje. */
-export const goedTotNu = (s: Hervatstand): number => Math.round((s.antwoorden.filter((a) => a[1] === "goed").length / Math.max(1, s.antwoorden.length)) * 100);
+/**
+ * Een vraag uit de uitleg, waar het kind nog met hulp oefent (besluit Sara, 30 november 2026; BOUWREGELS 15.75). Die telt
+ * nergens mee: niet voor de kleur van het halve rondje en niet voor het resultaat. Afspraak voor de id: begint met
+ * "uitleg-" (Splitsen "uitleg-totaal-5", Klok "uitleg-eigen-getal"); de Klok noemt de vragen van zijn uitleg "stapN-…".
+ */
+export const isUitlegVraag = (id: string): boolean => id.startsWith("uitleg-") || /^stap\d/.test(id);
+
+/**
+ * Goed in 1 keer (%) van wat tot nu gemaakt is: de kleur van het rondje. Zonder de vragen uit de uitleg (15.75). Is er nog
+ * geen gewone vraag gemaakt (alleen de uitleg), dan is er nog geen kleur: null.
+ */
+export const goedTotNu = (s: Hervatstand): number | null => {
+  const tellen = s.antwoorden.filter((a) => !isUitlegVraag(a[0]));
+  if (!tellen.length) return null;
+  return Math.round((tellen.filter((a) => a[1] === "goed").length / tellen.length) * 100);
+};

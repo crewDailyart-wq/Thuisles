@@ -59,6 +59,11 @@ export type GoudenMetenProps = MetenProps & {
   vakTerug?: number[] | null;
   velTik?: Rect | null;
   rondje?: Rect | null;
+  /**
+   * 30 nov 2026: de rand van `rondje` ONDER de tekening van het vlak (niet erboven). Voor het gedraaide kaartje: daar ligt
+   * het rondje met het nummer over de hoek van het kaartje, en een rand erboven liep door dat nummer heen (15.70).
+   */
+  rondjeOnder?: boolean;
   hulphand?: Hand | null;
 };
 
@@ -137,7 +142,7 @@ export const losseVan = (p: MetenProps) => indeling(zonderKaarten(p)).losse;
 
 /* ---------- het vlak ---------- */
 
-export function GoudenMetenVlak({ kies2 = null, merken = [], tik = null, typ = null, zetWaarde, label = null, vakTerug = null, velTik = null, rondje = null, hulphand = null, ...rest }: GoudenMetenProps & Vlakbasis) {
+export function GoudenMetenVlak({ kies2 = null, merken = [], tik = null, typ = null, zetWaarde, label = null, vakTerug = null, velTik = null, rondje = null, rondjeOnder = false, hulphand = null, ...rest }: GoudenMetenProps & Vlakbasis) {
   const { meld } = rest;
   const kaarten = rest.kaarten ?? [];
   const rects = kaarten.length ? kaartenVan(rest) : [];
@@ -146,6 +151,16 @@ export function GoudenMetenVlak({ kies2 = null, merken = [], tik = null, typ = n
   useEffect(() => () => clearTimeout(klok.current), []);
   return (
     <div className={s.wortel} style={{ transform: `scale(${KLEINER})`, transformOrigin: "0 50%" }} data-meten-gouden="">
+      {rondje && rondjeOnder && (
+        /* Dezelfde rand, maar vóór de tekening in de opbouw: de tekening (met het rondje met het nummer) ligt erboven. */
+        <div
+          key={`ro-${Math.round(rondje.x)}-${Math.round(rondje.y)}`}
+          className={`${s.rand} ${s.randOnder}`}
+          style={{ left: rondje.x - rondje.b / 2 - RAND_RUIM, top: rondje.y - rondje.h / 2 - RAND_RUIM, width: rondje.b + 2 * RAND_RUIM, height: rondje.h + 2 * RAND_RUIM }}
+          aria-hidden
+          data-rondje=""
+        />
+      )}
       <SqulaMetenVlak {...rest} kaarten={[]} kaartenActief={false} goed={[]} fout={[]} gekozen={[]} />
       {kaarten.map((k, i) => {
           const r = rects[i];
@@ -234,7 +249,7 @@ export function GoudenMetenVlak({ kies2 = null, merken = [], tik = null, typ = n
           {label.t}
         </div>
       )}
-      {rondje && (
+      {rondje && !rondjeOnder && (
         /* 15.61: alleen een felle gele rand, strak om precies wat Bliepo noemt (niets eroverheen, niets gedimd). */
         <div
           key={`r-${Math.round(rondje.x)}-${Math.round(rondje.y)}`}

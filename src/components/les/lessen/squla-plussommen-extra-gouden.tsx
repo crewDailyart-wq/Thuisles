@@ -140,6 +140,8 @@ async function totaalVraag(l: Lesgids, vak: Werkvlak, a: number, b: number, nr: 
   const t = a + b;
   const opties = dichtbij(t, 18);
   const kiesFout = foutKiezer();
+  /* 15.61 (30 nov 2026): "Je koos de 2 en de 3." Die 2 tegels krijgen de felle gele rand zolang Bliepo ze noemt. */
+  pas(l, { licht: [a, b] });
   return B.keuzeVraag(l, {
     id: `totaal${nr}-${a}-${b}`,
     opties: schud(opties.map(String)),
@@ -147,7 +149,9 @@ async function totaalVraag(l: Lesgids, vak: Werkvlak, a: number, b: number, nr: 
     zinnen: ZIN.vraagTotaal(a, b),
     raster: opties.every((o) => o <= 9),
     fout: (x) => kiesFout(x, totaalFout(Number(x), a, b, opties, nr)),
+    bijFout: () => pas(l, { licht: null }),
     bijGoed: async (poging, lofZin) => {
+      pas(l, { licht: null });
       vak.goed(0);
       if (poging === 1) await B.zegDoor(l, lofZin, reactie(l, a, b, t, lofZin));
       else await B.zegDoor(l, lofZin);
@@ -211,7 +215,8 @@ async function aanvullen(l: Lesgids, vak: Werkvlak, id: string, gekozen: number,
     } else {
       /* 2e fout: uitleg en samen voordoen: een schaduw van de tegel die erbij past; het kind zet hem zelf (kleine stap). */
       await B.zegDoor(l, ...fz);
-      pas(l, { hint: { toren: 0, n: nodig } });
+      /* 15.61 (30 nov 2026): "Zie je de schaduw?" De schaduw krijgt de felle gele rand. */
+      pas(l, { hint: { toren: 0, n: nodig }, lichtSchaduw: true });
       const z = B.zegOpdracht(l, variant("samenZet", ZIN.samenZet));
       void z.catch(() => {});
       let zelf = false;
@@ -228,7 +233,7 @@ async function aanvullen(l: Lesgids, vak: Werkvlak, id: string, gekozen: number,
         await vak.evenLaten(1, kies);
         sinds = Date.now();
       }
-      pas(l, { hint: null, actief: false, hand: false });
+      pas(l, { hint: null, lichtSchaduw: false, actief: false, hand: false });
       if (pastOp([gekozen], nodig)) leg(vak, 0, nodig);
       else leg(vak, 1, nodig);
       vak.goed(0);
@@ -276,13 +281,17 @@ async function omwisselen(l: Lesgids, vak: Werkvlak, p: number, q: number): Prom
   pas(l, { som: [{ t: "getal", n: q }, { t: "teken", s: "+" }, { t: "getal", n: p }, { t: "teken", s: "=" }, { t: "vak", waarde: "?" }], somAan: 4 });
   const opties = ["10", "9", "11"];
   const kiesFout = foutKiezer();
+  /* 15.61 (30 nov 2026): "Nu ligt de 3 bovenop." Die tegel krijgt de felle gele rand zolang Bliepo hem noemt. */
+  pas(l, { licht: [p] });
   const uit = await B.keuzeVraag(l, {
     id: `omwisselen-${p}-${q}`,
     opties: schud(opties),
     goed: "10",
     zinnen: ZIN.nuBovenop(p),
     fout: (x) => kiesFout(x, omwisselFout(Number(x))),
+    bijFout: () => pas(l, { licht: null }),
     bijGoed: async (poging, lofZin) => {
+      pas(l, { licht: null });
       pas(l, { som: [{ t: "getal", n: q }, { t: "teken", s: "+" }, { t: "getal", n: p }, { t: "teken", s: "=" }, { t: "getal", n: 10 }], somAan: null });
       vak.goed(0);
       if (poging === 1) await B.zegDoor(l, lofZin, variant("omGoed", ZIN.omGoed(p, q)));
@@ -294,7 +303,7 @@ async function omwisselen(l: Lesgids, vak: Werkvlak, p: number, q: number): Prom
       await B.zegDoor(l, variant("omTel", ZIN.omTel));
     },
   });
-  pas(l, { som: null, somAan: null });
+  pas(l, { som: null, somAan: null, licht: null });
   return uit;
 }
 

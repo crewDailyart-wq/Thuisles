@@ -302,6 +302,8 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
     diepte = 10;
     /* alleen de gouden les (zie VormenProps.gouden) */
     gouden = false;
+    /** Gouden les (30 nov 2026): stukjes die nu schudden (een nieuwe schud midden in de vorige schoof het stukje steeds op). */
+    schudtNu = new Set<Img>();
     kettingVol = false;
 
     zetGouden(aan: boolean) {
@@ -706,7 +708,9 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       this.gekozen = i;
       if (i !== null) {
         const st = this.stukken[i];
-        st.img.setTexture(this.texG(st.sl, WARM)).setDepth(++this.diepte);
+        /* Gouden les (15.61, 15.68; 30 nov 2026): het gekozen stukje krijgt de felle gele rand (zoals alles wat Bliepo noemt of
+           het kind aantikt), geen zachte gloed. De oude les houdt de gloed. */
+        st.img.setTexture(this.gouden ? this.texRand(st.sl) : this.texG(st.sl, WARM)).setDepth(++this.diepte);
       }
       this.zetPuzzelTest();
     }
@@ -748,9 +752,22 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
       if (metTween) this.tweens.add({ targets: st.img, x: bx, y: by, duration: this.rustig ? 1 : 160 });
       else st.img.setPosition(bx, by);
       if (opBord) {
-        this.schud(st.img);
+        this.schudStuk(st.img);
         this.melder({ soort: "puzzelMis" });
       }
+    }
+
+    /**
+     * Een stukje schudt op een verkeerde plek. Oude lessen: zoals altijd. Gouden les: niet opnieuw zolang hij nog schudt.
+     * Anders begon de nieuwe schud vanaf een verschoven plek en bleef het stukje telkens 10 punten verder liggen; na een paar
+     * snelle tikken stond het half buiten het speelvlak (gezien bij het testen, 30 nov 2026).
+     */
+    schudStuk(img: Img) {
+      if (!this.gouden) return this.schud(img);
+      if (this.schudtNu.has(img)) return;
+      this.schudtNu.add(img);
+      this.schud(img);
+      this.time.delayedCall(this.rustig ? 1 : 480, () => this.schudtNu.delete(img));
     }
 
     puzzelAf() {
@@ -799,7 +816,7 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
         return this.legStuk(st, plek.x, plek.y, true);
       }
       /* verkeerde plek: het stukje blijft gekozen en schudt even */
-      this.schud(st.img);
+      this.schudStuk(st.img);
       this.melder({ soort: "puzzelMis" });
     }
 

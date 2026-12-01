@@ -125,6 +125,14 @@ export type HoloTegelProps = {
   tegelPlaatje?: boolean;
   /** Opt-in (gouden extra Plussommen, 28 nov 2026): de kleuren zijn anders over de getallen verdeeld (tegels.ts, TEGELWISSEL). */
   kleurWissel?: boolean;
+  /**
+   * Opt-in (gouden extra Plussommen, 30 nov 2026; BOUWREGELS 15.61): de tegels met deze getallen (in alle torens) krijgen
+   * ALLEEN een felle gele rand langs hun eigen vorm; de tegel houdt zijn kleur, er ligt niets overheen. De rand wordt per
+   * vorm 1 keer gebakken. Zonder deze prop (de oude lessen) verandert er niets.
+   */
+  licht?: number[] | null;
+  /** Opt-in (zelfde als `licht`): de schaduw van de hint (`hint`) krijgt die felle gele rand. */
+  lichtSchaduw?: boolean;
 };
 
 /* ---------- de Magnific-hokjes (opt-in) ---------- */
@@ -243,6 +251,8 @@ type Stand = Required<Pick<HoloTegelProps, "torens" | "bak" | "om" | "slot" | "a
   boven: boolean;
   tel: HoloTegelProps["tel"];
   hint: HoloTegelProps["hint"];
+  licht?: number[] | null;
+  lichtSchaduw?: boolean;
 };
 
 interface TegelScene {
@@ -725,6 +735,15 @@ function maakTegelScene(Phaser: PhaserModule, rustig: boolean, plaatjes: { w: Te
           schaduw.setAlpha(0.4);
           if (!this.rustig) this.tweens.add({ targets: schaduw, alpha: 0.15, duration: 700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
           box.add(schaduw);
+          /* Opt-in (15.61): de schaduw krijgt de felle gele rand (niet mee knipperend). */
+          if (st.lichtSchaduw) this.randOm(box, plek, rel);
+        }
+
+        /* Opt-in (15.61): een tegel die Bliepo noemt krijgt alleen de felle gele rand. */
+        if (st.licht?.length) {
+          stukken.forEach((hokjes, i) => {
+            if (st.licht!.includes(t.stukken[i]) && !(t.wegLaatste && i === stukken.length - 1)) this.randOm(box, hokjes, rel);
+          });
         }
 
         /* een lichtblauwe rand om de toren (één geheel) */
@@ -743,6 +762,53 @@ function maakTegelScene(Phaser: PhaserModule, rustig: boolean, plaatjes: { w: Te
       });
       this.vorigeStukken = st.torens.map((t) => [...t.stukken.slice(0, t.wegLaatste ? -1 : undefined)]);
       this.vorigeOnder = st.torens.map((t) => `${(t.onder ?? []).join(",")}|${t.omtrek ?? ""}`);
+    }
+
+    /**
+     * Opt-in `licht` (15.61): ALLEEN een felle gele rand langs de buitenkant van een tegelvorm (de hokjes `cellen`), met een
+     * smalle gele gloed erbuiten. Binnen de vorm is het plaatje leeg, dus de tegel zelf houdt zijn kleur. Per vorm 1 keer
+     * gebakken (zoals texRand in squla-splitsen-vlak.tsx).
+     */
+    randTex(cellen: Hokje[]): string {
+      const k0 = Math.min(...cellen.map((h) => h.k));
+      const r1 = Math.max(...cellen.map((h) => h.r));
+      const kol = Math.max(...cellen.map((h) => h.k)) - k0 + 1;
+      const rij = r1 - Math.min(...cellen.map((h) => h.r)) + 1;
+      const sl = `tegelrand-${cellen
+        .map((h) => `${h.k - k0}.${r1 - h.r}`)
+        .sort()
+        .join("_")}`;
+      const PAD = 16;
+      const DIK = 4;
+      this.canvasPlaatje(sl, kol * CEL + 2 * PAD, rij * CEL + 2 * PAD, (c) => {
+        const vormPad = (dx: number, dy: number) => {
+          c.beginPath();
+          for (const h of cellen) c.rect(PAD + (h.k - k0) * CEL + dx, PAD + (r1 - h.r) * CEL + dy, CEL, CEL);
+        };
+        c.fillStyle = "#fff23a";
+        c.shadowColor = "#ffd400";
+        c.shadowBlur = 10;
+        for (let i = 0; i < 16; i++) {
+          vormPad(Math.cos((i / 16) * 2 * Math.PI) * DIK, Math.sin((i / 16) * 2 * Math.PI) * DIK);
+          c.fill();
+        }
+        /* Het binnenste weer leeg: alleen de rand blijft over. */
+        c.shadowBlur = 0;
+        c.globalCompositeOperation = "destination-out";
+        vormPad(0, 0);
+        c.fill();
+        c.globalCompositeOperation = "source-over";
+      });
+      return sl;
+    }
+
+    /** De gebakken rand om de hokjes `cellen`, in de groep van een toren (`rel` = plek van een hokje in die groep). */
+    randOm(box: Box, cellen: Hokje[], rel: (hk: Hokje) => { x: number; y: number }) {
+      if (!cellen.length) return;
+      const ps = cellen.map(rel);
+      const x = (Math.min(...ps.map((p) => p.x)) + Math.max(...ps.map((p) => p.x))) / 2;
+      const y = (Math.min(...ps.map((p) => p.y)) + Math.max(...ps.map((p) => p.y))) / 2;
+      box.add(this.plaats(this.randTex(cellen), x, y));
     }
 
     draaiToren(i: number) {
@@ -860,6 +926,8 @@ export function HoloTegelvlak({
   handPlaatje = false,
   tegelPlaatje = false,
   kleurWissel = false,
+  licht = null,
+  lichtSchaduw = false,
   meld,
   schaal,
   metSom,
@@ -895,7 +963,8 @@ export function HoloTegelvlak({
     window.__phaser = { ...window.__phaser, sleepPunt: () => scene.sleepPunt() as { x: number; y: number } };
   }, [scene]);
 
-  const standSleutel = JSON.stringify({ torens, bak, om, slot, actief, raster, boven, tel, hint });
+  /* De opt-in `licht`/`lichtSchaduw` alleen in de stand als ze aan staan: voor de oude lessen blijft alles precies gelijk. */
+  const standSleutel = JSON.stringify({ torens, bak, om, slot, actief, raster, boven, tel, hint, ...(licht?.length ? { licht } : {}), ...(lichtSchaduw ? { lichtSchaduw } : {}) });
   useEffect(() => {
     if (!scene) return;
     scene.zetStand(JSON.parse(standSleutel) as Stand);

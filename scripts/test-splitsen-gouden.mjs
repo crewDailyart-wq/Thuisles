@@ -147,6 +147,35 @@ async function pagina() {
   await stuur("Page.addScriptToEvaluateOnNewDocument", { source: IN_PAGINA }, s);
   await stuur("Network.enable", {}, s);
   await stuur("Network.clearBrowserCookies", {}, s);
+  /* KIND_ID=<id van Testkind> (30 nov 2026, verdergaan testen): speel als Testkind, zodat de les de stand bewaart. Alleen
+     het profiel Testkind; zonder KIND_ID blijft het een leeg profiel (er wordt niets bewaard). */
+  if (process.env.KIND_ID) {
+    if (process.env.KIND_ID !== testkind) throw new Error("KIND_ID mag alleen het profiel Testkind zijn");
+    await stuur("Network.setCookie", { name: "thuisles_kind", value: process.env.KIND_ID, url: BASIS }, s);
+  }
+  /* NIEUWEBEURT=1 (30 nov 2026, met KIND_ID): alleen in deze browser krijgt de les bij het begin te horen "geen stand, eerder
+     80%". Zo kan Testkind (al met de beste kleur) de route met uitleg nog eens spelen. De database wordt niet aangeraakt. */
+  if (process.env.KIND_ID && process.env.NIEUWEBEURT) {
+    await stuur("Fetch.enable", { patterns: [{ urlPattern: `${BASIS}/voorbeeld/les/*`, requestStage: "Response" }] }, s);
+    ws.addEventListener("message", async (e) => {
+      const m = JSON.parse(e.data);
+      if (m.method !== "Fetch.requestPaused" || m.sessionId !== s) return;
+      const { requestId, request } = m.params;
+      try {
+        if (request.method === "POST") {
+          const b = await stuur("Fetch.getResponseBody", { requestId }, s);
+          const tekst = b.base64Encoded ? Buffer.from(b.body, "base64").toString("utf8") : b.body;
+          if (/"eerder":/.test(tekst) && /"stand":/.test(tekst)) {
+            const nieuw = tekst.replace(/\{"stand":[\s\S]*"eerder":(null|\d+)\}/, '{"stand":null,"eerder":80}');
+            console.log(`  NIEUWEBEURT: lesstart vervangen (${nieuw !== tekst ? "ja" : "NEE"})`);
+            await stuur("Fetch.fulfillRequest", { requestId, responseCode: m.params.responseStatusCode ?? 200, responseHeaders: (m.params.responseHeaders ?? []).filter((h) => !/^(content-length|content-encoding)$/i.test(h.name)), body: Buffer.from(nieuw).toString("base64") }, s);
+            return;
+          }
+        }
+      } catch {}
+      await stuur("Fetch.continueRequest", { requestId }, s).catch(() => {});
+    });
+  }
   const ev = async (e) => {
     const r = await stuur("Runtime.evaluate", { expression: e, returnByValue: true, awaitPromise: true }, s).catch(() => null);
     return r && !r.exceptionDetails ? r.result?.value : null;
@@ -388,6 +417,8 @@ async function speel(P, o = {}) {
       continue;
     }
     if (o.bijElkeStap) await o.bijElkeStap();
+    /* `stopAls` (30 nov 2026, verdergaan testen): stop zoals een kind dat weggaat, zodra dit waar is. */
+    if (o.stopAls && (await o.stopAls())) return true;
     if (process.env.VOLG) {
       const sl = JSON.stringify([z.taak?.soort, z.taak?.vraag, z.taak?.poging, z.tekst.at(-1)?.slice(0, 50)]);
       if (sl !== globalThis.__vorigVolg) { globalThis.__vorigVolg = sl; globalThis.__volgT = Date.now(); console.log("   …", sl); }
@@ -1006,6 +1037,26 @@ const SITUATIES = {
     if (r2.soort !== "proef-stop") fout(`2e fout in de proef gaf geen uitleg maar ${r2.soort}`);
     await P.wachtOp("opdrachtzin");
     zie(`na de mislukte proef: "${await P.tekst()}"`);
+    /* DOORNA=n (30 nov 2026, met KIND_ID): na de mislukte proef verder spelen (alles goed) tot er n vragen af zijn (de
+       uitlegvraag telt mee), en dan weggaan zoals een kind. Zo kan scripts/speelcontrole.mjs daarna het verdergaan testen. */
+    if (process.env.DOORNA) {
+      /* FOTOANDERS=1 (1 dec 2026): een foto bij "5 kun je splitsen in 1 en 4." en bij "Dat kan ook anders!" (met FOTO=map). */
+      const gefoto = new Set();
+      const bijElkeStap = process.env.FOTOANDERS
+        ? async () => {
+            const t = (await P.tekst()) ?? "";
+            for (const [re, naam] of [[/kun je splitsen in 1 en 4/, "anders-1-zo-ligt-het"], [/^Dat kan ook anders/, "anders-2-zelf-slepen"]])
+              if (re.test(t) && !gefoto.has(naam)) {
+                gefoto.add(naam);
+                await wacht(1200);
+                await P.foto(naam);
+              }
+          }
+        : undefined;
+      await speel(P, { naam: "ja-proef-mislukt-door", bijElkeStap, keuze: (t) => t.goed ?? "goed", stopAls: async () => Number(await P.ev(`(window.__uitkomsten ?? []).length`)) >= Number(process.env.DOORNA) });
+      await wacht(2500);
+      zie(`weggegaan na: ${await P.ev(`JSON.stringify((window.__uitkomsten ?? []).map((u) => u.vraag))`)}`);
+    }
   },
 
   /* ---------- routes met de vaste speler en de controles van de nieuwste gouden lessen (15.27–15.30, F7, F8) ---------- */
@@ -1135,7 +1186,8 @@ for (const naam of kies) {
 const nieuwVreemd = sql(`select count(*) from les_uitkomsten where id > ${startId} and (kind_id is null or kind_id <> '${testkind}');`);
 const nieuw = sql(`select count(*) from les_uitkomsten where id > ${startId};`);
 console.log(`\nNieuwe regels in les_uitkomsten: ${nieuw} (hoogste id was ${startId}); niet van Testkind: ${nieuwVreemd}`);
-if (Number(nieuw) > 0) fout("er kwamen regels bij in les_uitkomsten");
+/* Met KIND_ID (Testkind) horen er regels van Testkind bij te komen; dan alleen regels van een ander kind tellen als fout. */
+if (process.env.KIND_ID ? Number(nieuwVreemd) > 0 : Number(nieuw) > 0) fout("er kwamen regels bij in les_uitkomsten");
 if (process.env.UITSLAG) writeFileSync(process.env.UITSLAG, uitslag.join("\n"));
 console.log(fouten ? `\n${fouten} FOUT(EN)` : "\nAlles in orde.");
 process.exit(fouten ? 1 : 0);

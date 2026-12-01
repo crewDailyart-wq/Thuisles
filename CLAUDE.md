@@ -1,3 +1,14 @@
+# ⛔ VASTE AFSPRAAK — CONTROLELIJST-SARA.md IS VERPLICHT (Sara, 1 december 2026)
+
+**Bij elke bouw en elke controle van een les loop je CONTROLELIJST-SARA.md na, regel voor regel.** Elke helper en keurder krijgt deze lijst mee.
+
+- Een opmerking van Sara is nooit 1 losse fout maar een **soort fout**. Voeg hem meteen als algemene regel (met 2 of 3 voorbeelden van hoe dezelfde fout er anders uit kan zien) toe aan CONTROLELIJST-SARA.md.
+- Loop daarna direct alle gouden lessen na (later alle lessen) op die soort fout, niet alleen de les waar zij het zag. Zoek op wat ze **bedoelt**, niet alleen op dezelfde woorden.
+- De keuring gebeurt door een aparte keurder die de les niet zelf heeft gebouwd, ook met foute antwoorden.
+- Meld per regel en per les: goed, verbeterd of niet gezien. **Zeg nooit "alles is gedaan" als het niet bewezen is.**
+
+---
+
 # ⭐ WAT BEWUST PAS AAN HET EINDE KOMT (besluit Sara, 19 november 2026)
 
 **Pas aan het einde van het hele project, als de hele website klaar is, komen deze drie dingen, in deze volgorde:**

@@ -222,7 +222,7 @@ export function splitsFout(a: number, b: number, t: number, nr = 0): FoutV {
     const uitleg = [`Allebei de delen krijgen stippen. Samen zijn ze {${t}:tegelx}.`, `In elk deel komt {1:wit} stip of meer. Samen maken ze {${t}:tegelx}.`, `De 2 delen hebben allebei stippen. Samen zijn het er {${t}:tegelx}.`];
     return metV({ code: "een-deel-leeg", soort: "een-deel-leeg", denkfout: "liet een deel leeg (of 0)", scherm }, nr, {
       eerste: ["{1:wit} van je delen is nog leeg.", "Je liet een deel leeg.", "Een cirkel onderaan heeft nog geen stippen."],
-      hint: [`Zet in allebei de delen stippen. Samen moeten het er {${t}:tegelx} zijn.`, `Allebei de delen hebben stippen nodig. Samen is het {${t}:tegelx}.`, `Geef elk deel stippen. Samen moeten het {${t}:tegelx} stippen zijn.`],
+      hint: [`Zet in allebei de delen stippen. Samen moeten het er {${t}:tegelx} zijn.`, `Geef allebei de delen stippen. Samen is het {${t}:tegelx}.`, `Geef elk deel stippen. Samen moeten het {${t}:tegelx} stippen zijn.`],
       uitleg,
       weerEerste: ["Een deel is weer leeg.", "Je liet weer een deel leeg.", "Er is weer een cirkel zonder stippen."],
       weerUitleg: uitleg,

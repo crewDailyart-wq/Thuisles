@@ -189,7 +189,7 @@ const metV = (basis: Omit<Fout, "eerste" | "hint" | "uitleg" | "weer">, nr: numb
 const SCHERM_SOORT = "knoppen even weg; het gekozen fruit blijft helder en heeft nummers, de rest wordt dof (het draaiboek: de gekozen soort blijft fel); stipjes blijven staan; Bliepo's scherm 1,5 s rood; met de hint komen de knoppen meteen terug (geen pijl)";
 
 /** De hints bij "van welk fruit zie je er N?" (zonder het antwoord; de 3e zegt nog eens wat we zoeken, 14.32). */
-const HINT_SOORT = (n: number) => ["Tel ook het andere fruit. Een stipje op het fruit helpt je.", "Tel elk fruit apart. Zet een stipje op wat je al geteld hebt.", `We zoeken het fruit met ${gw(n)}. Tik op het fruit voor een stipje.`];
+const HINT_SOORT = (n: number) => ["Tel ook het andere fruit. Een stipje op het fruit helpt je.", "Tel elk fruit apart. Zet een stipje op wat je al geteld hebt.", `We zoeken het fruit waar je er ${gw(n)} van ziet. Tik op het fruit voor een stipje.`];
 /** De uitleg na de 2e fout (uitleg, geen opdracht). */
 const UITLEG_SOORT = ["Als je elk fruit apart telt, weet je het zeker.", "Eerst het ene fruit, dan het andere. Zo sla je niets over.", "Elk fruit apart tellen helpt. Dan vergeet je er geen."];
 const EERSTE_SOORT = (f: Fruit, c: number, n: number) => [`Bij de ${f.naam} tel ik er ${gk(c, f)}, niet ${gw(n)}.`, `Je koos de ${f.naam}. Ik tel er ${gk(c, f)}.`, `${f.naam[0].toUpperCase()}${f.naam.slice(1)}? Daar tel ik er ${gk(c, f)}.`, `Je koos de ${f.naam}. Dat zijn er ${gk(c, f)}.`, `Je tikte op de ${f.naam}. Daar liggen er ${gk(c, f)} van.`];
@@ -226,7 +226,7 @@ export function tweeFout(x: string): FoutV {
   if (c === aantalVan(TWEE.rooster.cellen, TWEE.b) || c === aantalVan(TWEE.rooster.cellen, TWEE.a))
     return metV({ code: "een-soort-vergeten", soort: "een-soort-vergeten", denkfout: "telde maar 1 van de 2 soorten", scherm: schermTwee }, 0, {
       eerste: [`Je koos ${gw(c)}. Dat is nog niet genoeg.`, `${gw(c)}? Dat zijn er nog niet genoeg.`, `Je tikte op ${gw(c)}. Dat is nog te weinig.`],
-      hint: ["Tel de peren en de pruimen. Allebei horen erbij.", "Tel eerst de peren en dan de pruimen. Ze horen er allebei bij."],
+      hint: ["Tel de peren en de pruimen. Ze tellen allebei mee.", "Tel eerst de peren en dan de pruimen. Ze horen er allebei bij."],
       uitleg: ["Peren en pruimen horen allebei bij de vraag. Die tel je samen.", "De peren en de pruimen tellen allebei mee."],
       weerEerste: ["Je telde weer maar 1 van de 2.", "Dat is weer maar 1 van de 2."],
       weerUitleg: ["De peren en de pruimen tel je samen.", "De peren en de pruimen horen bij elkaar."],

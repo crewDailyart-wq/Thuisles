@@ -515,20 +515,20 @@ function tekst(v: Vraag, code: Denkfoutnaam): { eig: [string, string, string]; u
     case 8: return t(["Die gaat verder door.", "Die is langer dan de andere.", ""], ["Een korte sliert stopt eerder.", "Een kortere sliert houdt eerder op."]);
     case 9: return code === "middelste-gekozen"
       ? t(["Die is niet de grootste.", "Die is niet het grootst.", ""], ["Een andere mand is nog groter.", "Er staat een mand die nog groter is."])
-      : t(["Dat is de kleinste.", "Die is het kleinst van allemaal.", ""], ["De grootste mand is groter dan alle andere.", "Het grootst is groter dan alle andere manden."]);
+      : t(["Dat is de kleinste.", "Die is het kleinst van allemaal.", ""], ["De grootste mand is groter dan alle andere.", "Het grootst betekent: groter dan alle andere manden."]);
     case 10: return code === "helemaal-vol"
       ? t(["Dat is helemaal vol.", "Dat zit tot bovenaan vol.", ""], ["Half vol is niet tot de rand, maar tot de helft.", "Bij half vol komt het sap tot het midden."])
       : t(["Daar zit niets in.", "Dat is helemaal leeg.", ""], ["Bij half vol komt het sap tot de helft.", "In een glas dat half vol is, komt het sap tot het midden."]);
     case 11: return code === "middelste-gekozen"
       ? t(["Die is niet de kleinste.", "Die is niet het kleinst.", ""], ["Een andere appel is nog kleiner.", "Er ligt een appel die nog kleiner is."])
-      : t(["Dat is de grootste.", "Die is het grootst van allemaal.", ""], ["De kleinste appel is kleiner dan alle andere.", "Het kleinst is kleiner dan alle andere appels."]);
+      : t(["Dat is de grootste.", "Die is het grootst van allemaal.", ""], ["De kleinste appel is kleiner dan alle andere.", "Het kleinst betekent: kleiner dan alle andere appels."]);
     case 12: return code === "middelste-gekozen"
       ? t(["Dat is niet het langste.", "Dat is niet het langst.", ""], ["Een ander broodje is nog langer.", "Er ligt een broodje dat nog langer is."])
-      : t(["Dat is het kortste.", "Dat stopt het eerst.", ""], ["Het langste broodje is langer dan alle andere.", "Het langst is langer dan alle andere broodjes."]);
+      : t(["Dat is het kortste.", "Dat stopt het eerst.", ""], ["Het langste broodje is langer dan alle andere.", "Het langst betekent: langer dan alle andere broodjes."]);
     case 13: return t(["Die is groot, maar hangt hoger.", "Die is groot, maar gaat omhoog.", "Die zit hoog."], ["De zware kant van de weegschaal zakt naar beneden.", "Wat zwaarder is, zakt naar beneden.", "Iets zwaars hangt laag."]);
     case 14: return code === "middelste-gekozen"
       ? t(["Dat is niet het kortste.", "Dat is niet het kortst.", ""], ["Een ander broodje stopt nog eerder.", "Er ligt een broodje dat nog eerder stopt."])
-      : t(["Dat is het langste.", "Dat is het langst van allemaal.", ""], ["Het kortste broodje is korter dan alle andere.", "Het kortst is korter dan alle andere broodjes."]);
+      : t(["Dat is het langste.", "Dat is het langst van allemaal.", ""], ["Het kortste broodje is korter dan alle andere.", "Het kortst betekent: korter dan alle andere broodjes."]);
   }
   /* Op volgorde. */
   if (code === "groot-naar-klein") return t(["", "", ""], ["Van klein naar groot: de kleinste staat vooraan.", "Eerst komt de kleinste, dan steeds een grotere.", "De kleinste hoort helemaal aan het begin."]);

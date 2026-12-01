@@ -526,7 +526,12 @@ const gouden: Lesdraaiboek = {
     /* Opnieuw doen na de beste kleur (15.60, zoals Synthesis): eerst de groet, dan "dit ken je al", zonder het uitlegdeel en
        zonder de machine stap voor stap; meteen de eerste vraag. */
     else if (l.zonderUitleg) await B.zegDoor(l, ...[NAAM_GROET, l.openingsZin ?? ""].filter(Boolean));
-    else await B.zegDoor(l, ...(l.openingsZin ? [l.openingsZin] : []), NAAM_GROET, `${variant("begin", ZIN.begin)} ${ZIN.beginKijk}`);
+    else {
+      /* 15.67 (30 nov 2026): de uitleg van de machine per zin, zodat eerst het totaal bovenaan oplicht en daarna de 2 delen
+         onderaan (was 1 stuk; dan lichtten alleen de delen op). Zelfde woorden. */
+      await B.zegDoor(l, ...(l.openingsZin ? [l.openingsZin] : []), NAAM_GROET, variant("begin", ZIN.begin));
+      for (const zin of ZIN.beginKijk.split(/(?<=\.)\s+/)) await B.zegDoor(l, zin);
+    }
     /* Voortgangsbalk (28 nov 2026, zoals Klok): de 3 opdrachten van de machine stap voor stap lopen mee, als ze er zijn. */
     if (!l.zonderUitleg) B.st(l).uitlegTotaal = 3;
     /* Verdergaan (15.53): het gekozen getal en de gevonden delen bepalen de volgende vragen; die worden onthouden. */

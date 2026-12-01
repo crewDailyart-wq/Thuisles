@@ -218,8 +218,11 @@ const balk = (l: Lesgids) => {
 const uitlegStap = (l: Lesgids) => {
   const s = st(l);
   s.uitlegTel++;
-  l.onthoud?.("uitleg", s.uitlegTel);
+  /* Eerst de balk, dan bewaren (30 nov 2026): anders bewaarde de stand de balk van 1 stap eerder. Ook het totaal van de
+     uitleg wordt onthouden, zodat de balk bij verdergaan precies even ver staat (15.75). */
   balk(l);
+  l.onthoud?.("uitlegTotaal", s.uitlegTotaal);
+  l.onthoud?.("uitleg", s.uitlegTel);
 };
 
 function noteer(l: Lesgids, vraag: string, uit: Uitkomst, telt = true): Uitkomst {
@@ -917,11 +920,14 @@ async function samenHuis(l: Lesgids, v: HuisVraag, b: ReturnType<typeof huisOpbo
   await zegDoor(l, variant("samenHelp", ZIN.samenHelp));
   await legZelf(l, spec, 1, v.deel);
   log(l, "samen", { vraag: v.id });
-  await zegDoor(l, variant("samenDeel", ZIN.samenHuisDeel(v)));
+  /* 15.67 (30 nov 2026): het vak dat Bliepo noemt licht op ("Ik leg er 2 in het paarse vak."), zoals in de uitleg. */
+  await zegEnWijs(l, [variant("samenDeel", ZIN.samenHuisDeel(v))], wijsHuis);
   /* Nu is alleen het andere vak nog open (29 nov 2026, Sara: anders kon het kind er een pion bij doen en kwam toch "goed"). */
   const slot = { ...spec, auto: v.deel, hulp: { dicht: [0], vast: v.deel } };
-  zet(l, { s1: slot });
-  const z = zegOpdracht(l, variant("samenRest", ZIN.samenHuisRest(v)));
+  const restZin = variant("samenRest", ZIN.samenHuisRest(v));
+  /* 15.67: "Sleep ze naar het oranje vak." Het oranje vak (of de zak) houdt de gele rand tot het kind klaar is. */
+  zet(l, { s1: slot, licht: wijsHuis(restZin) });
+  const z = zegOpdracht(l, restZin);
   const vn = vangnetKlok(l);
   const x = await wachtSleep(l, {
     spec: slot,
@@ -934,6 +940,7 @@ async function samenHuis(l: Lesgids, v: HuisVraag, b: ReturnType<typeof huisOpbo
     bijStand: () => vn.opnieuw(),
   });
   vn.weg();
+  zet(l, { licht: [] });
   /* Ging er toch iets in het paarse vak, of deed het kind niets: Bliepo legt het goed (de les gaat altijd door, 15.18). */
   const zelf = x.tel[0] !== v.deel || x.los > 0;
   if (zelf) zet(l, { s1: { ...spec, auto: v.tot } });
@@ -1245,8 +1252,19 @@ async function uitlegRoute(l: Lesgids) {
   zet(l, { licht: [] });
 
   /* Stap 10: kun je 5 ook anders splitsen? Het kind zoekt zelf 2 delen (elk juist antwoord is goed, 14.30). */
+  await uitlegSlot(l);
+}
+
+/**
+ * De laatste stap van de uitleg: "Kun je 5 ook anders splitsen?". Ook bij verdergaan (15.75, besluit Sara 30 nov 2026): ging
+ * het kind weg na de vraag "hoeveel samen?", dan komt deze stap de volgende keer toch, zonder groet en zonder de rest van
+ * de uitleg. Daarna onthoudt de les dat de uitleg af is.
+ */
+async function uitlegSlot(l: Lesgids) {
+  const s = st(l);
   await andersSplitsen(l);
   uitlegStap(l);
+  l.onthoud?.("uitlegAf", 1);
   s.huidig = "";
 }
 
@@ -1313,6 +1331,23 @@ async function andersSplitsen(l: Lesgids) {
   /* Na de hulp (Bliepo legt 3 in het paarse vak) is de route 3 en 2; zo kan Bliepo het ook afmaken. */
   const route: [number, number][] = [[0, 0], [1, 0], [2, 0], [3, 1], [4, 1]];
   let zin: string | null = ZIN.andersVraag;
+  /* "5 kun je splitsen in 1 en 4." (Sara, 1 december 2026): eerst laten zien wat Bliepo noemt: 1 pion in het paarse vak en
+     4 in het oranje vak, met de getallen eronder in de vakkleur (ook na verdergaan, als het huisje net nieuw in beeld kwam).
+     Pas bij "Dat kan ook anders!" staan de pionnen weer in het dak en mag het kind slepen. Zelfde woorden, in 2 stukken.
+     Tijdens het eerste stuk kan er niets gepakt worden (actief uit, `vast`), dus de stand kan niet verkeerd worden. */
+  const vraagStukken = ZIN.andersVraag.split(/(?<=[.!?])\s+(?=Dat kan ook anders)/);
+  if (vraagStukken.length === 2) {
+    if (st(l).huidig !== "gouden-uitleg") {
+      const k = huisOpbouw(v);
+      const vijf: [number, number][] = [[0, 0], [1, 1], [2, 1], [3, 1], [4, 1]];
+      toonBeeld(l, { ...k.beeld({ la: "1", lb: "4", top: "5" }), id: "gouden-uitleg" }, { ...k.spec({ oplossing: [1, 4], fout: [1, 4], route: vijf }), auto: 5, vast: true });
+      await l.wacht(500);
+    }
+    zet(l, { actief: false, hand: null, licht: ["la", "lb", "huis-t"] });
+    await zegDoor(l, vraagStukken[0]);
+    zet(l, { licht: [] });
+    zin = vraagStukken[1];
+  }
   for (let ronde = 0; ; ronde++) {
     const hulp = ronde === 2;
     if (ronde === 3) {
@@ -1408,8 +1443,21 @@ const gouden: Lesdraaiboek = {
     let start: string | null = "";
     if (l.hervat) {
       /* De balk staat weer waar hij was: de stappen van de uitleg die het kind al deed, tellen mee. */
-      st(l).uitlegTel = st(l).uitlegTotaal = Number(l.hervat.extra.uitleg ?? 0);
+      /* 15.75 (30 nov 2026): ook het totaal van de uitleg komt terug, zodat de balk niet vooruit springt. Oudere standen
+         hebben dat nog niet; daar blijft het zoals eerst. */
+      const ex = l.hervat.extra;
+      st(l).uitlegTel = Number(ex.uitleg ?? 0);
+      st(l).uitlegTotaal = Number(ex.uitlegTotaal ?? ex.uitleg ?? 0);
       await zegDoor(l, l.openingsZin ?? NAAM_GROET);
+      /* Ging het kind weg na "hoeveel samen?" in de uitleg, dan komt de laatste uitlegstap nu alsnog (15.75). Oudere standen
+         zonder "uitlegAf": alleen als er nog geen gewone vraag gemaakt is. */
+      const uitlegVraagAf = l.hervat.antwoorden.some((a) => a[0] === "uitleg-totaal-5");
+      const uitlegKlaar = "uitlegAf" in ex || (!("uitlegTotaal" in ex) && l.hervat.antwoorden.some((a) => !a[0].startsWith("uitleg-")));
+      if (uitlegVraagAf && !uitlegKlaar) {
+        if (!("uitlegTotaal" in ex)) st(l).uitlegTotaal = st(l).uitlegTel + 1;
+        balk(l);
+        await uitlegSlot(l);
+      }
     } else if (l.zonderUitleg) {
       /* Opnieuw doen na de beste kleur (15.60, zoals Synthesis): eerst de groet, dan "dit ken je al", en meteen vraag 1.
          Geen startvraag, proef of uitleg. De uitleg van het slepen bij de eerste opdracht blijft (zonder kan het kind de

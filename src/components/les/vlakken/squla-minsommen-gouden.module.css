@@ -85,6 +85,10 @@
     -2px -2px 0 #fff23a, 2px -2px 0 #fff23a, -2px 2px 0 #fff23a, 2px 2px 0 #fff23a,
     0 0 14px #ffd400, 0 0 24px #ffd400;
 }
+/* 15.67 (30 nov 2026): een stip die Bliepo noemt: alleen een felle gele rand om de stip (eigen kleur blijft). */
+.stip.stipSterk {
+  box-shadow: 0 0 0 4px #fff23a, 0 0 14px 3px #ffd400;
+}
 .plus.plusSterk {
   box-shadow: 0 0 0 5px #fff23a, 0 0 18px 4px #ffd400;
 }
