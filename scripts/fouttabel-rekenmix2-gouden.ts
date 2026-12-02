@@ -18,6 +18,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { maakKiezer, maakVorm } from "../src/components/les/lessen/nooit-dubbel";
 import {
   VRAGEN,
+  AFWIJKING_VOLGORDE,
   ZIN,
   GOEDREACTIE,
   AANMOEDIG,
@@ -58,6 +59,12 @@ const fouten: string[] = [];
   VRAGEN.forEach((v, i) => {
     const o = oud[i];
     if (!o) return;
+    /* Besluit Sara 1 dec 2026 (S36): alleen de volgorde van de plaatjes mag afwijken, en alleen bij de vragen in AFWIJKING_VOLGORDE;
+       dan moeten het wel dezelfde 3 plaatjes zijn. */
+    if (AFWIJKING_VOLGORDE.includes(v.nr)) {
+      if (JSON.stringify([...o.keuzes].sort()) !== JSON.stringify([...v.keuzes].sort()) || o.soort !== v.soort || o.wat !== v.wat || o.beleg !== v.beleg) fouten.push(`inhoud vraag ${v.nr}: andere plaatjes dan de oude les`);
+      return;
+    }
     if (JSON.stringify(o) !== JSON.stringify({ soort: v.soort, keuzes: v.keuzes, wat: v.wat, beleg: v.beleg })) fouten.push(`inhoud vraag ${v.nr}: oud ${JSON.stringify(o)} / nieuw ${JSON.stringify({ soort: v.soort, keuzes: v.keuzes, wat: v.wat, beleg: v.beleg })}`);
     if (!v.keuzes.includes(doelNiveau(v)) || new Set(v.keuzes).size !== 3) fouten.push(`vraag ${v.nr}: het goede plaatje staat er niet in of de 3 plaatjes zijn niet verschillend`);
   });

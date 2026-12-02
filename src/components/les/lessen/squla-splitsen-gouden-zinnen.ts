@@ -130,8 +130,8 @@ export function opdracht(v: Sleepvraag, keer = 0): string[] {
     return [[`Nu ${T}. Sleep er ${g(v.deel, KA)} naar het paarse vak, ${rest}.`, `Kijk, ${T}. Sleep er ${g(v.deel, KA)} naar het paarse vak, ${rest}.`, `Deze keer zijn er ${T}. Sleep er ${g(v.deel, KA)} naar het paarse vak en ${rest}.`][keer % 3]];
   }
   if (v.soort === "paren") return ["Elk huisje heeft nog een leeg vakje.", "Sleep in elk leeg vakje de ballen die nog ontbreken."];
-  if (keer === 0) return [`In de eierdoos liggen ${g(10)} eieren.`, `Je ziet er ${g(v.zicht)}.`, "De andere liggen onder de doek.", "Hoeveel zijn dat? Sleep zoveel eieren naar het vak."];
-  return [[`Nu zie je er ${g(v.zicht)}. De rest ligt onder de doek. Hoeveel zijn dat? Sleep zoveel eieren naar het vak.`, `Je ziet er ${g(v.zicht)}. Hoeveel liggen er onder de doek? Sleep zoveel eieren naar het vak.`][keer % 2]];
+  if (keer === 0) return [`In de eierdoos liggen ${g(10)} eieren. Je ziet er ${g(v.zicht)}, de rest ligt onder de doek.`, "Hoeveel zijn dat? Sleep zoveel eieren naar het vak."];
+  return [[`Nu zie je er ${g(v.zicht)}, de rest ligt onder de doek. Hoeveel zijn dat? Sleep zoveel eieren naar het vak.`, `Je ziet er ${g(v.zicht)}. Hoeveel liggen er onder de doek? Sleep zoveel eieren naar het vak.`][keer % 2]];
 }
 /** Het begin van de opdracht na de 1e fout, in varianten (de kiezer neemt nooit 2 keer dezelfde). */
 export const OPNIEUW_BEGIN = ["Probeer het nog eens.", "Nog 1 keer.", "Kom, nog 1 keer.", "Toe maar, nog 1 keer."];
@@ -156,7 +156,7 @@ export const ZIN = {
      tekstvak (22 px te lang; op 1536 × 864 werd Bliepo kleiner). Was: "Kun jij een getal al in 2 delen splitsen? Bijvoorbeeld deze 5 pionnen." */
   start: `Kun jij deze ${aantal(5, "pion")} al splitsen?`,
   /** Stap 2a: Ja → de proef. Knop-uitleg: hoe je sleept (1 keer per les, 3.15). */
-  proefBegin: "Fijn! Laat maar zien wat je kunt.",
+  proefBegin: "Fijn! Dan begin jij maar.",
   sleepUitleg: "Pak een pion met je vinger of de muis en sleep hem naar een vak.",
   proefGoed: "Je kunt het al. We gaan verder oefenen.",
   /** Stap 2a: 2 fouten in de proef → de hele les (draaiboek §3 A.4; het antwoord wordt niet gezegd). */
@@ -198,7 +198,7 @@ export const ZIN = {
   andersHelp: `Ik help je. Ik leg ${g(3, KA)} pionnen in het paarse vak. Sleep de andere naar het oranje vak.`,
   /** Na de hulp lukt het nog niet: Bliepo maakt het af en de les gaat door (geen eindeloze lus; kind-test punt 5). */
   andersAfmaken: `Kijk, ik maak het af: ${g(3, KA)} en ${g(2, KB)}. Samen is dat ook ${g(5)}.`,
-  andersOmgedraaid: (a: number, b: number) => `Ja, je hebt de delen omgedraaid: ${g(a, KA)} en ${g(b, KB)}. Samen is dat ook ${g(5)}.`,
+  andersOmgedraaid: (a: number, b: number) => `Ja, je hebt de delen andersom gelegd: ${g(a, KA)} en ${g(b, KB)}. Samen is dat ook ${g(5)}.`,
   andersGoed: (a: number, b: number) => `Ja, ${g(5)} kun je ook splitsen in ${g(a, KA)} en ${g(b, KB)}.`,
   andersKlaar: "Zo kun je een getal splitsen. Nu ga je zelf oefenen.",
 
@@ -217,7 +217,7 @@ export const ZIN = {
   samenHuisDeel: (v: HuisVraag) => [`Ik leg er ${g(v.deel, KA)} in het paarse vak.`, `Eerst leg ik ${aantal(v.deel, v.vw, KA)} in het paarse vak.`],
   samenHuisRest: (v: HuisVraag) =>
     v.tot - v.deel === 1
-      ? [`Sleep jij de laatste ${enkel(v.vw)} naar ${tweedeVak(v)}.`, `De laatste ${enkel(v.vw)} is voor jou. Sleep hem naar ${tweedeVak(v)}.`]
+      ? [`Sleep jij de laatste ${enkel(v.vw)} naar ${tweedeVak(v)}.`, `Nu jij: sleep de laatste ${enkel(v.vw)} naar ${tweedeVak(v)}.`]
       : [`Sleep jij de andere ${meervoud(v.vw)} naar ${tweedeVak(v)}.`, `De andere ${meervoud(v.vw)} zijn voor jou. Sleep ze naar ${tweedeVak(v)}.`],
   /** Begint met "Samen" of "Kijk" (de test rekent daarop). Het totaal staat er 1 keer. */
   samenHuisKlaar: (v: HuisVraag) => [`Samen hebben we ${g(v.tot)} gesplitst in ${g(v.deel, KA)} en ${g(v.tot - v.deel, KB)}.`, `Samen is het gelukt: ${g(v.tot)} is ${g(v.deel, KA)} en ${g(v.tot - v.deel, KB)}.`, `Kijk, ${g(v.tot)} is ${g(v.deel, KA)} en ${g(v.tot - v.deel, KB)}. Dat hebben we samen gedaan.`],
@@ -228,14 +228,14 @@ export const ZIN = {
     const wat = `${ligt(10 - v.zicht, "wit").replace(" er ", " ")} ${10 - v.zicht === 1 ? "ei" : "eieren"}`;
     return [`Ik til de doek op. Daaronder ${wat}.`, `De doek gaat weg. Daaronder ${wat}.`];
   },
-  samenTienRest: ["Ik leg ze bijna allemaal in het vak. Sleep jij het laatste erbij.", "Ik leg ze alvast in het vak. Het laatste ei is voor jou. Sleep het erbij."],
+  samenTienRest: ["Ik leg ze bijna allemaal in het vak. Sleep jij het laatste erbij.", "Ik leg ze alvast in het vak. Nu jij: sleep het laatste ei erbij."],
   /** Bij het hulphandje tijdens het samen voordoen: kort, niet nog eens de hele zin (18 nov 2026). */
   samenTienHand: "Sleep het laatste ei naar het vak.",
   samenTienKlaar: (v: TienVraag) => [`Samen hebben we het gevonden: ${g(10)} is ${g(v.zicht)} en ${g(10 - v.zicht)}.`, `Kijk, ${g(10)} is ${g(v.zicht)} en ${g(10 - v.zicht)}. Dat hebben we samen gedaan.`],
   samenTienZelf: (v: TienVraag) => [`Kijk, ik leg het laatste erbij. ${g(10)} is ${g(v.zicht)} en ${g(10 - v.zicht)}.`, `Kijk, het laatste ei leg ik in het vak. ${g(10)} is ${g(v.zicht)} en ${g(10 - v.zicht)}.`],
   /** 3 huisjes na elkaar: 3 versies, zodat Bliepo niet 3 keer dezelfde zin zegt. */
   samenParenHuis: (t: number, d: number) => [`In dit huisje staat ${g(t)} in het dak. In het vakje staat al ${g(d, KA)}.`, `Dit huisje heeft ${g(t)} in het dak en ${g(d, KA)} in het vakje ernaast.`, `Nu dit huisje: ${g(t)} in het dak, en ${g(d, KA)} staat er al.`],
-  samenParenRest: ["Sleep jij de laatste bal erbij.", "De laatste bal is voor jou. Sleep hem erbij."],
+  samenParenRest: ["Sleep jij de laatste bal erbij.", "Nu jij: sleep de laatste bal erbij."],
   samenParenHand: "Sleep de laatste bal naar het lege vakje.",
   samenParenKlaar: ["Samen hebben we elk huisje vol gemaakt.", "Kijk, elk huisje is nu vol. Dat hebben we samen gedaan."],
   samenParenZelf: ["Kijk, ik leg de laatste bal erbij. Nu is elk huisje vol.", "Kijk, de laatste bal leg ik erbij. Nu zijn alle huisjes vol."],
@@ -257,7 +257,7 @@ export const SPLITSREACTIE_WARM = (tot: number, a: number, b: number) =>
 export const PARENREACTIE = rij(["Ja, alle 3 huisjes kloppen.", "In elk huisje klopt het.", "Zie je, alle huisjes zijn vol.", "Alle 3 huisjes zijn goed gevuld."], [2]);
 export const PARENREACTIE_JA = [0];
 /** Aanmoediging bij het hulphandje (het kind moet slepen, niet nadenken; 14.35). 5 versies. */
-export const AANMOEDIG_SLEPEN = ["Je bent goed bezig.", "Jij kunt dit.", "Geen haast, hoor.", "Het gaat goed zo.", "Probeer het maar."];
+export const AANMOEDIG_SLEPEN = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /* ---------- denkfouten (draaiboek Splitsen §7; namen voor de voortgang) ---------- */
 
@@ -481,7 +481,7 @@ export function tienFout(v: TienVraag, n: number): Fout {
     return maak(v.nr, {
       ...basis,
       code: n > r ? "een-te-veel" : "een-te-weinig",
-      denkfout: `1 bal ${n > r ? "te veel" : "te weinig"} (de plekken onder de doek verkeerd geteld)`,
+      denkfout: `1 ei ${n > r ? "te veel" : "te weinig"} (de plekken onder de doek verkeerd geteld)`,
       eerste: DICHTBIJ.map((d) => d(N)).filter((s) => n !== 1 || !/eieren\?/.test(s)),
       hint: tel,
       uitleg: UITLEG_DOEK,

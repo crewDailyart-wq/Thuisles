@@ -16,7 +16,7 @@ for (let n = 1; n <= 9; n++) {
 }
 /* Stap 4 en 6: het totaal van 2 tegels (een paar echte voorbeelden). */
 for (const [a, b] of [[2, 3], [3, 4], [4, 5], [1, 1]] as [number, number][]) {
-  const opties = dichtbij(a + b, 18);
+  const opties = dichtbij(a + b, 10);
   for (const x of opties.filter((k) => k !== a + b)) rijen.push({ vraag: `Stap 4 en 6: totaal van ${a} en ${b} (keuzes ${opties.join(" / ")})`, antwoord: String(x), f: totaalFout(x, a, b, opties, a), opties: opties.map(String), goed: String(a + b) });
 }
 /* Stap 7, 8 en 12: de tegel zoeken die er samen met de gekozen tegel `doel` van maakt. */
@@ -205,11 +205,11 @@ if (problemen.length) {
 console.log(`Alle varianten: ${combinaties} combinaties van eerste zin en hint nagelopen (nergens blijft maar 1 keuze over); nergens het woord "fout"; geen getal 2 keer in 1 zin; geen opdracht bij de 2e fout.`);
 const V = (f: FoutV) => f.v ?? { eerste: [f.eerste], hint: [f.hint], uitleg: [f.uitleg], weerEerste: [], weerUitleg: [] };
 const VOORBEELDEN: [string, FoutV][] = [
-  ["Welk getal: te weinig (tegel 5, keuze 4)", getalFout(4, 5, dichtbij(5, 9), 5)],
-  ["Welk getal: te veel (tegel 5, keuze 6)", getalFout(6, 5, dichtbij(5, 9), 5)],
-  ["Welk getal: richting niet genoemd (tegel 1, keuze 2)", getalFout(2, 1, dichtbij(1, 9), 1)],
-  ["2 tegels samen: te weinig (2 en 3, keuze 4)", totaalFout(4, 2, 3, dichtbij(5, 18), 2)],
-  ["2 tegels samen: te veel (2 en 3, keuze 6)", totaalFout(6, 2, 3, dichtbij(5, 18), 2)],
+  ["Welk getal: te weinig, verder weg (tegel 5, keuzes 1 / 5 / 6, keuze 1; S87)", getalFout(1, 5, dichtbij(5, 9), 5)],
+  ["Welk getal: te veel (tegel 5, keuzes 1 / 5 / 6, keuze 6)", getalFout(6, 5, dichtbij(5, 9), 5)],
+  ["Welk getal: richting niet genoemd (tegel 1, keuzes 1 / 2 / 5, keuze 2)", getalFout(2, 1, dichtbij(1, 9), 1)],
+  ["2 tegels samen: te weinig, verder weg (2 en 3, keuzes 1 / 5 / 6, keuze 1; S87)", totaalFout(1, 2, 3, dichtbij(5, 10), 2)],
+  ["2 tegels samen: te veel (2 en 3, keuzes 1 / 5 / 6, keuze 6)", totaalFout(6, 2, 3, dichtbij(5, 10), 2)],
   ["Maak samen 7 met de 6: tegel 2 (te veel)", aanvulFout(6, 2, 7)],
   ["Maak samen 10 met de 3: tegel 4 (te weinig)", aanvulFout(3, 4, 10)],
   ["De som: getallen naast elkaar (3 + 7 = 37)", somFout(somKeuzes(3, 7)[1], 3, 7)],

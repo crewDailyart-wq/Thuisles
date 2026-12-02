@@ -113,7 +113,8 @@ export const VRAGEN: Vraag[] = [
       SCH("huis", "huis", "grootst", "Het schilderij met het huis is het grootst.", "het huis"),
     ],
     goed: twee("zon", "huis"),
-    vraag: ["Kijk naar de schilderijen op de muur.", "Wat klopt er? Kies er 2."],
+    /* S86 (2 dec 2026): met "Tik op de kaartjes." erbij hooguit 3 zinnen. Was: "Kijk naar de schilderijen op de muur. Wat klopt er? Kies er 2." */
+    vraag: ["Wat klopt er bij de schilderijen op de muur?", "Kies er 2."],
   },
   {
     nr: 2,
@@ -140,7 +141,8 @@ export const VRAGEN: Vraag[] = [
     losse: [K("d", "tafelb|k=3|r=3|n=6", "de tafel met lege plekken"), K("a", "tafelb|k=2|r=1|n=2", "de tafel met 2 borden"), K("c", "tafelb|k=3|r=2|n=6", "de tafel met 6 borden"), K("b", "tafelb|k=2|r=2|n=4", "de tafel met 4 borden")],
     goed: "a,b,c,d",
     intro: ["Hier zijn 4 tafels met borden."],
-    vraag: ["Zet de tafels op volgorde.", "Van klein naar groot."],
+    /* S86 (2 dec 2026): samen met de intro en de uitleg van het slepen hooguit 3 zinnen. Was: "Zet de tafels op volgorde. Van klein naar groot." */
+    vraag: ["Zet de tafels op volgorde, van klein naar groot."],
   },
   {
     nr: 4,
@@ -162,7 +164,8 @@ export const VRAGEN: Vraag[] = [
     opties: ["Ze zijn even groot.", "Ze zijn niet even groot."],
     goed: "Ze zijn even groot.",
     intro: ["Hier liggen 2 kaartjes.", "Kaartje {2:oranje} ligt op zijn kant."],
-    vraag: ["Wat klopt?", "Zijn ze even groot, of niet even groot?"],
+    /* S86 (2 dec 2026): samen met de intro op 1 scherm, hooguit 3 zinnen. Was: "Wat klopt? Zijn ze even groot, of niet even groot?" */
+    vraag: ["Zijn ze even groot, of niet even groot?"],
   },
   {
     nr: 6,
@@ -184,7 +187,8 @@ export const VRAGEN: Vraag[] = [
     goed: "Ze zijn even groot.",
     stukken: 4,
     intro: ["Kijk naar de 2 speelmatten.", "Ze zijn gemaakt van puzzelstukken."],
-    vraag: ["Wat klopt?", "Zijn ze even groot?", "Is mat {1:wit} groter?", "Of is mat {2:wit} groter?"],
+    /* S86 (2 dec 2026): samen met de intro op 1 scherm, hooguit 3 zinnen (dezelfde vraag als bij vraag 8). Was: "Wat klopt? Zijn ze even groot? Is mat 1 groter? Of is mat 2 groter?" */
+    vraag: ["Zijn ze even groot, of is mat {1:wit} of mat {2:wit} groter?"],
   },
   {
     nr: 8,
@@ -197,7 +201,7 @@ export const VRAGEN: Vraag[] = [
     stukken: 10,
     vraag: ["Weer 2 speelmatten.", "Zijn ze even groot, of is mat {1:wit} of mat {2:wit} groter?"],
   },
-  { nr: 9, id: "vraag9-tafel-10", soort: "typ", thema: "tafel", beeld: "tafel|k=5|r=2|kl=groen", k: 5, r: 2, kleur: "groen", goed: "10", intro: ["Op de tafel liggen blaadjes papier.", "Ze liggen over de hele tafel."], vraag: ["Hoe groot is de tafel?", "Tik de blaadjes aan als je telt.", "Typ dan het getal."] },
+  { nr: 9, id: "vraag9-tafel-10", soort: "typ", thema: "tafel", beeld: "tafel|k=5|r=2|kl=groen", k: 5, r: 2, kleur: "groen", goed: "10", /* S86 (2 dec 2026): samen op 1 scherm, hooguit 3 zinnen. Was: "Op de tafel liggen blaadjes papier. Ze liggen over de hele tafel." + "Hoe groot is de tafel? Tik de blaadjes aan als je telt. Typ dan het getal." */ intro: ["Over de hele tafel liggen blaadjes papier."], vraag: ["Hoe groot is de tafel?", "Tik de blaadjes aan als je telt en typ dan het getal."] },
   { nr: 10, id: "vraag10-tafel-9", soort: "typ", thema: "tafel", beeld: "tafel|k=3|r=3|kl=blauw", k: 3, r: 3, kleur: "blauw", goed: "9", vraag: ["Weer een tafel vol blaadjes.", "Hoe groot is de tafel?", "Tel de blaadjes en typ het getal."] },
   { nr: 11, id: "vraag11-tafel-12", soort: "typ", thema: "tafel", beeld: "tafel|k=4|r=3|kl=oranje", k: 4, r: 3, kleur: "oranje", goed: "12", vraag: ["Nog een tafel vol blaadjes.", "Hoe groot is deze tafel?", "Typ het getal."] },
   {
@@ -279,7 +283,8 @@ export const ZIN = {
   /** De vraag van de oude les (3.11); niet 2 keer na elkaar precies hetzelfde (F7). */
   vraag: (v: Vraag): string[] => v.vraag,
   /** Op volgorde, de eerste keer: hoe het werkt (3.15: 1 keer per les uitleggen). */
-  ordenHoe: "Sleep een plaatje naar een leeg vak. Tikken mag ook.",
+  /* S86 (2 dec 2026): 1 zin, zodat de vraag met deze uitleg hooguit 3 zinnen heeft. Was: "Sleep een plaatje naar een leeg vak. Tikken mag ook." */
+  ordenHoe: "Sleep een plaatje naar een leeg vak, of tik erop.",
   /** Kies er 2, de eerste keer: hoe het werkt (3.15). Zonder getal: "Kies er 2." staat er net voor. */
   tweeHoe: "Tik op de kaartjes.",
   /** Een nieuwe poging na de hint: de vraag in andere woorden (3.23), altijd een vraag of een opdracht (15.37). */
@@ -325,10 +330,10 @@ export const ZIN = {
    * eerst los "8." en dan "Blauw heeft 8 hokjes.": dan klinkt het getal 2 keer achter elkaar).
    */
   samenBlauwKlaar: [`En ${g(8, "blauw")}! Zoveel hokjes heeft blauw.`, `En de laatste is ${g(8, "blauw")}. Zoveel hokjes heeft blauw.`],
-  samenGeelStap: ["Tel jij de gele hokjes? Tik elk hokje aan.", "Nu jij! Tik op elk geel hokje. Ik tel mee."],
+  samenGeelStap: ["Tel jij de gele hokjes? Tik elk hokje aan.", "Nu jij! Tik op elk geel hokje, ik tel mee."] /* S86 (2 dec 2026): met het getal eronder hooguit 3 zinnen; was "… hokje. Ik tel mee." */,
   samenGeelHand: ["Tik op dit hokje.", "Tik dit hokje maar aan."],
   samenMat1Klaar: (n: number): string[] => [`En ${g(n, "wit")}! Zoveel stukken heeft mat ${g(1, "wit")}.`, `En de laatste is ${g(n, "wit")}. Zoveel stukken heeft mat ${g(1, "wit")}.`],
-  samenMat2Stap: [`Tel jij de stukken van mat ${g(2, "wit")}? Tik elk stuk aan.`, `Nu jij! Tik op elk stuk van mat ${g(2, "wit")}. Ik tel mee.`],
+  samenMat2Stap: [`Tel jij de stukken van mat ${g(2, "wit")}? Tik elk stuk aan.`, `Nu jij! Tik op elk stuk van mat ${g(2, "wit")}, ik tel mee.`] /* S86 (2 dec 2026): was "… mat 2. Ik tel mee." */,
   samenMatHand: ["Tik op dit stuk.", "Tik dit stuk maar aan."],
   /** Het gedraaide kaartje: het kind tikt kaartje 2 en het draait terug. */
   samenVelStap: [`Tik jij op kaartje ${g(2, "oranje")}?`, `Nu jij! Tik op kaartje ${g(2, "oranje")}.`],
@@ -394,7 +399,7 @@ export const ZIN = {
 };
 
 /** Aanmoediging bij het hulphandje (het kind moet slepen of tikken, niet nadenken; 14.35, geleerd bij Tellen). Dezelfde 5 als bij Tellen. */
-export const AANMOEDIG_TIKKEN = ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."];
+export const AANMOEDIG_TIKKEN = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /**
  * Reactie na de lof (BLIEPO-KARAKTER.md §4 Meten, eigen zinnen per vraag). Index 0 en 1 beginnen met "Ja", 2 en 3 niet,

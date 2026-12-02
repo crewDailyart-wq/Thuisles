@@ -31,7 +31,7 @@ import { abonneerKomendeZin, abonneerVoorlees, huidigeVoorlees } from "@/lib/voo
 import { gebarenBijZin, soortVanGebaar } from "@/lib/bliepo-gebaren";
 import { bekendGebarenPlan } from "@/lib/gebaren-plan";
 import { wachtOpScrollrust } from "@/lib/scrollrust";
-import { abonneerBliepoScherm, huidigeBliepoScherm, type BliepoSchermMelding } from "@/lib/bliepo-scherm";
+import { abonneerBliepoScherm, huidigeBliepoScherm, schermkleurDuur, type BliepoSchermMelding } from "@/lib/bliepo-scherm";
 
 /** Het scherm van Bliepo kleurt mee met goed/fout van een Squla-les (besluit 2, 8 november 2026). Alleen nieuwe meldingen tellen, geen oude van een vorige les. */
 function useBliepoSchermMelding(): BliepoSchermMelding | null {
@@ -185,7 +185,7 @@ function BliepoAlsFilmpje({ rustig, onKlaar, className = "", ballon, gebaar = nu
   useEffect(() => {
     if (!schermMelding) return;
     zetSchermKleur(schermMelding.soort);
-    const t = window.setTimeout(() => zetSchermKleur(null), schermMelding.soort === "goed" ? 3000 : 4500);
+    const t = window.setTimeout(() => zetSchermKleur(null), schermkleurDuur(schermMelding.soort) * 1000);
     return () => window.clearTimeout(t);
   }, [schermMelding]);
   const gebaarRef = useRef(gebaar);
@@ -761,7 +761,7 @@ function Bliepo3DEcht({
           }
         }
       };
-      schermRef.current = (soort) => besturing.setFeedback(soort === "goed" ? "correct" : "incorrect", soort === "goed" ? 3 : 4.5);
+      schermRef.current = (soort) => besturing.setFeedback(soort === "goed" ? "correct" : "incorrect", schermkleurDuur(soort));
       frame = requestAnimationFrame(tel);
       const wakker = () => {
         if (!document.hidden && zichtbaar && !frame) {

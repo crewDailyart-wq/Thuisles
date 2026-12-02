@@ -116,7 +116,7 @@ In de les staan de getallen in de kleur van het geld (munten geel, 5 grijs-wit, 
 | Zwevende munten: wat er gebeurt | 2 | Kijk, hier ligt geld. Er zijn 3 munten van 1 euro bij. / Kijk eens, wat veel geld! Daartussen liggen 3 munten van 1 euro. |
 | Zwevende munten: de opdracht | 2 | Tik op alle munten van 1 euro. / Zoek ze allemaal. Tik op elke munt van 1 euro. |
 | Zwevende munten: het hulphandje | 2 | Tik op een munt van 1 euro. / Tik maar op een munt van 1 euro. |
-| Hulphandje: aanmoediging (komt voor de opdracht) | 5 | Je bent goed bezig. / Jij kunt dit. / Het gaat goed zo. / Probeer het maar. / Toe maar, je doet het goed. |
+| Hulphandje: aanmoediging (komt voor de opdracht) | 5 | Toe maar. / Jij kunt dit. / Neem rustig de tijd. / Probeer het maar. / Geen haast, hoor. |
 | 2e keer mis: samen (Waar zie je …? en zwevende munten) | 5 | Kom, we kijken samen. / Weet je wat? We zoeken het samen. / Geeft niks. We zoeken het samen. / Ik help je even. We kijken samen. / Kom, samen lukt het. |
 | 2e keer mis: samen (Wat is dit?) | 5 | Kom, we kijken samen. / Weet je wat? We kijken samen naar het geld. / Geeft niks. We kijken samen. / Ik help je even. We lezen het getal samen. / Kom, samen lukt het. |
 | Samen, Waar zie je …?: Bliepo wijst de munt aan | 3 | Hier is de munt van 1 euro. Hij is rond, en het getal staat erop. / Kijk, deze munt is rond. Er staat een 1 op. / Hier ligt de munt van 1 euro. Kijk maar naar het getal. |

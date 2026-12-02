@@ -55,22 +55,26 @@ export const gk = (n: number, f: Fruit) => `{${n}:${f.kleur}}`;
 export type Telvraag = { nr: number; id: string; fruit: Fruit; n: number; keuzes: number[] };
 const V = (nr: number, f: Fruit, n: number, keuzes: number[]): Telvraag => ({ nr, id: `vraag${nr}-${n}-${f.naam}`, fruit: f, n, keuzes });
 
+/* S87 (Sara, 2 dec 2026): de foute keuzes zijn afwisselender gemaakt (soms 1 ernaast, soms 2 tot 4 verder, soms alleen de
+   volle rijen), altijd tussen 9 en 18 (zoals bij Squla). Het goede antwoord en de volgorde zijn gelijk; oud -> nieuw in
+   WEGGEHAALD.md. Ligt een keuze meer dan 2 van het goede getal, dan vallen de zinnen met "dichtbij", "bijna", "scheelt" en
+   "iets" weg (zoals bij Rekenmix). */
 export const VRAGEN: Telvraag[] = [
-  V(1, APPEL, 12, [10, 11, 12]),
-  V(2, PEER, 11, [11, 12, 13]),
-  V(3, PRUIM, 13, [12, 13, 14]),
-  V(4, APPEL, 14, [14, 15, 16]),
-  V(5, PEER, 12, [11, 12, 13]),
-  V(6, PRUIM, 15, [13, 14, 15]),
-  V(7, APPEL, 16, [15, 16, 17]),
-  V(8, PEER, 13, [13, 14, 15]),
-  V(9, PRUIM, 17, [15, 16, 17]),
-  V(10, PEER, 14, [13, 14, 15]),
-  V(11, APPEL, 13, [12, 13, 14]),
-  V(12, PRUIM, 16, [16, 17, 18]),
-  V(13, PEER, 15, [14, 15, 16]),
-  V(14, APPEL, 17, [16, 17, 18]),
-  V(15, PRUIM, 11, [9, 10, 11]),
+  V(1, APPEL, 12, [12, 10, 14]),
+  V(2, PEER, 11, [11, 9, 12]),
+  V(3, PRUIM, 13, [13, 9, 14]),
+  V(4, APPEL, 14, [14, 17, 13]),
+  V(5, PEER, 12, [12, 16, 10]),
+  V(6, PRUIM, 15, [15, 12, 16]),
+  V(7, APPEL, 16, [16, 15, 18]),
+  V(8, PEER, 13, [13, 10, 11]),
+  V(9, PRUIM, 17, [17, 13, 18]),
+  V(10, PEER, 14, [14, 11, 16]),
+  V(11, APPEL, 13, [13, 16, 12]),
+  V(12, PRUIM, 16, [16, 13, 18]),
+  V(13, PEER, 15, [15, 18, 11]),
+  V(14, APPEL, 17, [17, 15, 14]),
+  V(15, PRUIM, 11, [11, 10, 13]),
 ];
 
 /* ---------- de eerste versie (9–17 nov), letterlijk bewaard: de gouden Rekenmix-lessen gebruiken haar nog ---------- */
@@ -99,9 +103,9 @@ export const TEL = {
   natellen: ["Ik tel ze hardop voor je. Tel maar mee!", "Kom, ik tel ze hardop. Tel maar mee!", "Luister maar, ik tel ze hardop."],
   /* Het laatste getal zegt Bliepo in deze zin, niet ook nog bij het hardop tellen: zo klinkt het maar 1 keer (18 nov 2026,
      zoals Rekenmix 1; was "… 11. 12. Zie je? Het zijn er 12."). */
-  natellenKlaar: (n: number, f: Fruit) => [`En ${gk(n, f)}! Je had het precies goed.`, `En de laatste is ${gk(n, f)}. Jij had het goed geteld.`, `En ${gk(n, f)}! Zie je? Je zat precies goed.`],
+  natellenKlaar: (n: number, f: Fruit) => [`En ${gk(n, f)}! Dat had jij ook gekozen.`, `En de laatste is ${gk(n, f)}. Jij had het goed geteld.`, `En ${gk(n, f)}! Zie je? Jouw getal klopt.`],
   /** Tikte het kind op de pijl (alle nummers staan er meteen, Bliepo telde niet hardop af), dan de oude zinnen. */
-  natellenKlaarSnel: (n: number, f: Fruit) => [`Zie je? Het zijn er ${gk(n, f)}. Je had het precies goed.`, `Zie je wel? Het zijn er ${gk(n, f)}. Jij had het goed geteld.`, `Het zijn er echt ${gk(n, f)}. Dat koos jij ook.`],
+  natellenKlaarSnel: (n: number, f: Fruit) => [`Zie je? Het zijn er ${gk(n, f)}. Dat had jij ook gekozen.`, `Zie je wel? Het zijn er ${gk(n, f)}. Jij had het goed geteld.`, `Het zijn er echt ${gk(n, f)}. Dat koos jij ook.`],
   /** Draaiboek §3 A.3: na de 2e keer samen tellen. */
   samenHelp: ["Kom, we tellen ze samen.", "Weet je wat? We tellen ze samen.", "Geeft niks. We tellen ze samen.", "Ik help je even. We tellen ze samen.", "Ik doe mee. We tellen ze samen."],
   samenTik: (f: Fruit) => [`Tik op elke ${f.een}. Ik tel mee.`, `Tik elke ${f.een} aan. Ik zeg het getal.`, `Tik op alle ${f.naam}. Ik tel hardop mee.`],
@@ -117,7 +121,7 @@ export const TEL = {
   /** Hetzelfde getal 2 keer gekozen: niet 2 keer dezelfde eerste zin. */
   weerGekozen: (x: number, f: Fruit) => [`Je koos weer ${gk(x, f)}.`, `Je tikte weer op ${gk(x, f)}.`, `Weer ${gk(x, f)}, zie ik.`],
   /** Aanmoediging bij het hulphandje tijdens het samen tellen (het kind moet tikken, niet nadenken; 14.35). */
-  aanmoedigTikken: ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."],
+  aanmoedigTikken: ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."],
 };
 
 /**
@@ -180,7 +184,7 @@ const HINT_VOLLE = [() => "Kijk ook naar de laatste rij en tel opnieuw.", () => 
  */
 const DICHTBIJ: ((X: string, f: Fruit) => string)[] = [(X: string) => `Je koos ${X}. Je zit er dichtbij.`, (X: string) => `Je koos ${X}. Dat scheelt niet veel.`, (X: string) => `Bijna! ${X} is het net niet.`, (X: string) => `${X}? Dat is heel dichtbij.`, (X: string) => `Je tikte op ${X}. Het scheelt maar een klein beetje.`];
 /** Te weinig, met richting. */
-const WEINIG: ((X: string, f: Fruit) => string)[] = [(X: string) => `Je koos ${X}. Er liggen er nog meer.`, (X: string) => `Je koos ${X}. Je hebt ze nog niet allemaal geteld.`, (X: string) => `Bijna! ${X} is nog iets te weinig.`, (X: string) => `${X}? Ik zie er nog meer.`, (X: string) => `Je zit er dichtbij met ${X}. Je hebt ze nog niet allemaal geteld.`, (X: string, f: Fruit) => `${X} ${f.naam}? Er liggen er nog meer, kijk maar.`];
+const WEINIG: ((X: string, f: Fruit) => string)[] = [(X: string) => `Je koos ${X}. Er liggen er nog meer.`, (X: string) => `Je koos ${X}. Dat is te weinig.`, (X: string) => `Bijna! ${X} is nog iets te weinig.`, (X: string) => `${X}? Ik zie er nog meer.`, (X: string) => `Je zit er dichtbij met ${X}. Er zijn er nog meer.`, (X: string, f: Fruit) => `${X} ${f.naam}? Er liggen er nog meer, kijk maar.`];
 /** Te veel, met richting. */
 const VEEL: ((X: string, f: Fruit) => string)[] = [(X: string) => `Je koos ${X}. Dat zijn er iets te veel.`, (X: string) => `${X}? Dat zijn er iets te veel.`, (X: string) => `Bijna! ${X} is iets te veel.`, (X: string) => `Je zit er dichtbij, maar ${X} is te veel.`, (X: string) => `Je tikte op ${X}. Zo veel liggen er niet.`, (X: string, f: Fruit) => `Zoveel ${f.naam}? ${X} is te veel.`];
 /** Alleen de volle rijen geteld. */
@@ -203,6 +207,8 @@ const WEER_VEEL_UITLEG = [(f: Fruit) => `Elke ${f.een} krijgt {1:wit} nummer. Da
 const WEER_VOLLE = ["Je hebt weer alleen de volle rijen geteld.", "Dat zijn weer alleen de volle rijen.", "Je keek weer alleen naar de volle rijen."];
 const WEER_VOLLE_UITLEG = [(f: Fruit) => `Ook de ${f.naam} in de laatste rij horen erbij.`, () => "De laatste rij is korter, maar hoort er ook bij."];
 
+/** Woorden die zeggen dat het bijna goed was: alleen als het hooguit 2 scheelt (S87, 2 dec 2026; zoals BIJNA_RM). */
+export const BIJNA_TEL = /dichtbij|bijna|scheelt|net niet|\biets\b|klein beetje/i;
 /** Woorden die een richting geven (te weinig of te veel); verboden in een hint als Bliepo de richting niet noemt. */
 export const RICHTINGWOORDEN = /\bover\b|niet geteld|\bmeer\b|1 keer|maar 1|te veel|te weinig|dubbel|laatste rij/i;
 /** Hetzelfde voor de zinnen van 18 november 2026 (strenger; RICHTINGWOORDEN hierboven blijft zoals hij was voor Rekenmix). */
@@ -230,7 +236,9 @@ export function telFout(x: number, v: Telvraag): Fout {
   const verklapt = kant.length === 1;
   const verschil = Math.abs(goed - x);
   const NOOT = "richting niet genoemd: dan bleef er maar 1 keuze over";
-  const metX = (l: ((X: string, f: Fruit) => string)[]) => l.map((z) => z(X, f));
+  /* S87 (2 dec 2026): "dichtbij", "bijna", "scheelt" en "iets" alleen als het gekozen getal hooguit 2 naast het goede ligt. */
+  const nabij = (l: string[]) => (verschil <= 2 ? l : l.filter((z) => !BIJNA_TEL.test(z)));
+  const metX = (l: ((X: string, f: Fruit) => string)[]) => nabij(l.map((z) => z(X, f)));
   const metF = (l: ((f: Fruit) => string)[]) => l.map((z) => z(f));
   const vast = <T>(l: T[]): T => l[v.nr % l.length];
   const maak = (d: { code: Denkfoutnaam; denkfout: string; noot?: string } & Varianten): Fout => ({
@@ -253,7 +261,7 @@ export function telFout(x: number, v: Telvraag): Fout {
       hint: verklapt ? metF(HINT_NEUTRAAL) : metF(HINT_VOLLE),
       /* Uitleg, geen opdracht: meteen daarna tellen we samen (LESRECEPT, keuring Getallenlijn). */
       uitleg: metF(UITLEG_VOLLE),
-      weerEerste: WEER_VOLLE,
+      weerEerste: nabij(WEER_VOLLE),
       weerUitleg: metF(WEER_VOLLE_UITLEG),
       ...(verklapt ? { noot: NOOT } : {}),
     });
@@ -264,7 +272,7 @@ export function telFout(x: number, v: Telvraag): Fout {
       eerste: verklapt ? metX(DICHTBIJ) : metX(WEINIG),
       hint: verklapt ? metF(HINT_NEUTRAAL) : metF(HINT_WEINIG),
       uitleg: metF(verschil === 1 ? UITLEG_WEINIG_1 : UITLEG_WEINIG_PAAR),
-      weerEerste: WEER_WEINIG,
+      weerEerste: nabij(WEER_WEINIG),
       weerUitleg: metF(WEER_WEINIG_UITLEG),
       ...(verklapt ? { noot: NOOT } : {}),
     });
@@ -275,7 +283,7 @@ export function telFout(x: number, v: Telvraag): Fout {
       eerste: verklapt ? metX(DICHTBIJ) : metX(VEEL),
       hint: verklapt ? metF(HINT_NEUTRAAL) : metF(HINT_VEEL),
       uitleg: metF(verschil === 1 ? UITLEG_VEEL_1 : UITLEG_VEEL_PAAR),
-      weerEerste: WEER_VEEL,
+      weerEerste: nabij(WEER_VEEL),
       weerUitleg: metF(WEER_VEEL_UITLEG),
       ...(verklapt ? { noot: NOOT } : {}),
     });

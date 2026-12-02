@@ -144,14 +144,15 @@ const ongeveer = (nr: number, plek: number, opties: number[]): Vraag => ({
 });
 
 export const VRAGEN: Vraag[] = [
-  /* lijn 0–10: bij welk getal staat het raketje? */
-  bij(1, 0, 10, 6, [7, 5, 6]),
+  /* lijn 0–10: bij welk getal staat het raketje? S87 (Sara, 2 dec 2026): vraag 1 en 3 hadden 3 getallen op een rij
+     (5, 6, 7 en 8, 9, 10); nu 1 keuze verder weg. Het goede antwoord is niet veranderd (WEGGEHAALD.md). */
+  bij(1, 0, 10, 6, [7, 4, 6]),
   bij(2, 0, 10, 2, [2, 1, 4]),
-  bij(3, 0, 10, 9, [8, 9, 10]),
+  bij(3, 0, 10, 9, [6, 9, 10]),
   /* na 10 (de lijn loopt door, zonder getallen) */
   { nr: 4, id: "vraag4-natien-11", soort: "natien", goed: "11", opties: ["11", "1", "12"], van: 0, tot: 10, labels: reeks(0, 10), door: true, raketje: 11, n: 11 },
   /* wat is meer (kies uit 2) */
-  { nr: 5, id: "vraag5-meer-14", soort: "meer", goed: "14", opties: ["14", "13"], van: 10, tot: 20, labels: [10, 15, 20], meer: { a: 13, b: 14, verhaal: ["Het raketje zoekt graag sterren.", `Gisteren vond het er ${ster(13)}.`, `Vandaag vond het er ${ster(14)}.`] } },
+  { nr: 5, id: "vraag5-meer-14", soort: "meer", goed: "14", opties: ["14", "13"], van: 10, tot: 20, labels: [10, 15, 20], meer: { a: 13, b: 14, verhaal: ["Het raketje zoekt graag sterren.", `Gisteren vond het er ${ster(13)}, vandaag ${ster(14)}.`] } },
   /* op volgorde, het eerste getal staat er al */
   orden(6, 5, [7, 8, 6]),
   orden(7, 12, [14, 13, 15]),
@@ -243,7 +244,7 @@ export const ZIN = {
     ["Dat is nog best moeilijk, hè?", "Kom, we oefenen eerst samen."],
   ],
   /** Stap 4: de uitleg (4.5: samen beginnen, 1 ding uitleggen en laten zien, kleine stap, vraag, waarom, minder hulp). */
-  samenBeginnen: ["Fijn, ik help je op weg.", "Goed dat je het zegt. Ik help je.", "Dan doen we het eerst samen. Ik help je."],
+  samenBeginnen: ["Geeft niks, ik help je op weg.", "Goed dat je het zegt. Ik help je.", "Dan doen we het eerst samen. Ik help je."],
   uitlegLijn: [
     ["Dit is een getallenlijn.", "Bij elk streepje hoort een getal."],
     ["Kijk, dit is een getallenlijn.", "Elk streepje heeft zijn eigen getal."],
@@ -314,7 +315,8 @@ export const ZIN = {
     return [vervolg(v) ? "Bij welk getal staat het raketje nu ongeveer?" : "Bij welk getal staat het raketje ongeveer?"];
   },
   /** Op volgorde, de eerste keer: hoe het werkt (3.15: 1 keer per les uitleggen). */
-  ordenHoe: "Sleep een kaart naar een vak. Of tik op een kaart.",
+  /* S86 (2 dec 2026): 1 zin, zodat de vraag met deze uitleg hooguit 3 zinnen heeft. Was: "Sleep een kaart naar een vak. Of tik op een kaart." */
+  ordenHoe: "Sleep een kaart naar een vak, of tik op een kaart.",
   /** Een nieuwe poging na de hint: de vraag in andere woorden (3.23). Zo staat er altijd een vraag of opdracht (F16). */
   opnieuw: (v: Vraag): string[] => {
     if (v.soort === "bij") return ["Welk getal hoort bij het raketje?", "Bij welk getal staat het raketje, denk je?"];
@@ -417,7 +419,7 @@ export const ZIN = {
 };
 
 /** Aanmoediging bij het hulphandje (het kind moet slepen of tikken, niet nadenken; 14.35, geleerd bij Tellen). */
-export const AANMOEDIG_TIKKEN = ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."];
+export const AANMOEDIG_TIKKEN = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /** De woorden die in dezelfde zin wisselen (voor de kiezer: "Je tikte weer op de ufo." = "Je tikte weer op het raketje."). */
 export const WISSELWOORDEN = ["het raketje", "de ufo", "het ruimteschip"];

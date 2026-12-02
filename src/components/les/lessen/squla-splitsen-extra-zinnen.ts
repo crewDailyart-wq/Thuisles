@@ -52,7 +52,7 @@ const stip = (n: number) => `{${n}:tegelx} ${n === 1 ? "stip" : "stippen"}`;
 
 export const ZIN = {
   /** Stap 7: de machine (het draaiboek heeft geen startvraag bij deze stappen). De eerste zin in 2 varianten. */
-  begin: ["Vandaag werken we met een splitsmachine.", "We gaan samen werken met een splitsmachine."],
+  begin: ["Vandaag gaan we getallen splitsen.", "We gaan samen getallen splitsen."],
   /* 19 nov 2026 (keuring 15.36): "totaal" uitgelegd als "alles samen" (was: "Boven staat het totaal. Onder staan de 2 delen."). */
   beginKijk: "Bovenaan komt het totaal: alle stippen samen. Onderaan staan de 2 delen.",
   /* 19 nov 2026: "linkerdeel" is moeilijk voor groep 3 (was: "Tik op de plus bij het linkerdeel, tot er {4} stippen staan."). */
@@ -61,7 +61,7 @@ export const ZIN = {
   a2: "Tik nu {1:wit} keer op de min bij dat deel.",
   a2Hand: "Tik op de min.",
   /* Het getal 3 staat er 1 keer (was: "… een 3. Kijk, bovenaan staat ook 3."). */
-  a2Klaar: [`Je hebt van {4:tegelx} een {3:tegelx} gemaakt.`, "Kijk, bovenaan staat hetzelfde getal. Daar staat het totaal."],
+  a2Klaar: [`Je hebt van {4:tegelx} een {3:tegelx} gemaakt.`, "Kijk, bovenaan staat hetzelfde getal. Dat getal heet het totaal."],
   /* 19 nov 2026: was "Het rechterdeel is nog leeg. Zet er {2} stippen in met de plus." */
   a3: `Het andere deel, rechts, is nog leeg. Zet er met de plus {2:tegelx} stippen in.`,
   /** Het hulphandje bij een plus (stap 7 en het samen voordoen), in 3 varianten. */
@@ -69,14 +69,16 @@ export const ZIN = {
   /** Het hulphandje bij een splitsopdracht, in 3 varianten. */
   plusMin: ["Tik op de plus of de min.", "Tik maar op de plus of de min.", "Probeer de plus of de min."],
   vraagTotaal: "Hoeveel stippen staan er nu in het totaal?",
-  totaalGoed: `Het totaal is {5:tegelx}. Het staat altijd in de cirkel bovenaan.`,
+  /* 2 dec 2026 (S86): 1 zin, zodat de lof (soms 2 zinnen) erbij past (was: "Het totaal is 5. Het staat altijd in de cirkel bovenaan."). */
+  totaalGoed: `Het totaal is {5:tegelx}, en het staat altijd in de cirkel bovenaan.`,
   totaalUitleg: "Het totaal is alles samen. Dat zijn de stippen in de cirkel bovenaan.",
   totaalTel: (n: number) => `Het zijn er ${`{${n}:tegelx}`}. Dat is het totaal.`,
   /** Stap 9: de som. */
   /* 19 nov 2026: was "Je hebt 2 delen en 1 totaal." (te moeilijk voor groep 3). */
   vraagSom: ["De 2 delen samen maken het totaal.", "Welke som heb je gemaakt?"],
   somGoed: `Je hebt de som ${som(A, B_DEEL, TOTAAL5)} gemaakt.`,
-  somUitleg: `De delen zijn {3:tegelx} en {2:tegelx}. Die schrijf je als {3:tegelx} + {2:tegelx}.`,
+  /* 2 dec 2026 (S86): 1 zin, zodat de eerste zin (2 zinnen) erbij past (was: "Onderaan staan de delen: 3 en 2. Met een plus ertussen wordt dat 3 + 2."). */
+  somUitleg: `Onderaan staan de delen {3:tegelx} en {2:tegelx}, met een plus ertussen: {3:tegelx} + {2:tegelx}.`,
   somSamen: ["Kom, we rekenen het samen uit."],
   tussen: "Wat is {3:tegelx} + {2:tegelx}?",
   /* De som staat er 1 keer (was: "Ja, 3 + 2 = 5. Dus de som is 3 + 2 = 5."). */
@@ -86,10 +88,11 @@ export const ZIN = {
   tussenFout: (x: string) => (x === "32" ? `Je plakte de cijfers aan elkaar. Dan lees je {32:wit}. Maar we tellen ze op: {3:tegelx} + {2:tegelx} = {5:tegelx}.` : `Je koos ${`{${x}}`}. Dat scheelt maar weinig. {3:tegelx} en dan nog {2:tegelx} erbij is {5:tegelx}.`),
   /** Stap 10: een andere manier voor 5. */
   /* 19 nov 2026 (keuring 15.36): "Verander de stippen onder." was geen goede zin; nu zegt Bliepo wat het kind doet en waar. */
-  anders: [`{5:tegelx} kun je splitsen in ${paar(A, B_DEEL)}.`, "Kun jij het ook op een andere manier? Tik op de plus en de min bij de 2 delen onderaan. Het totaal blijft hetzelfde."],
-  omgedraaid5: "Je hebt de delen omgedraaid. Dat mag ook!",
+  /* 2 dec 2026 (S86: hooguit 3 korte zinnen op 1 scherm): "Het totaal blijft hetzelfde." eruit (het totaal staat vast in beeld). */
+  anders: [`Je kunt {5:tegelx} dus splitsen in ${paar(A, B_DEEL)}.`, "Kun jij het ook op een andere manier? Tik op de plus en de min bij de 2 delen onderaan."],
+  omgedraaid5: "Je zette de delen andersom. Dat mag ook!",
   /** Stap 11: een nieuw totaal. */
-  nieuwTotaal: ["Ik zet een nieuw totaal klaar.", "Welk getal is het?"],
+  nieuwTotaal: ["Bovenaan komt een nieuw totaal.", "Welk getal is het?"],
   nieuwGoed: "Het totaal is {7:tegelx}.",
   /* "een voor een" werd "stuk voor stuk" (cijferafspraak 3.20; "1 voor 1" zou het getal 2 keer zeggen). */
   nieuwHint: "Tel de stippen in de cirkel bovenaan, stuk voor stuk.",
@@ -103,7 +106,7 @@ export const ZIN = {
   nogOpdracht: "Zoek nog een manier om {7:tegelx} te splitsen.",
   goedSplits: (a: number, b: number, t: number) => [`Je hebt {${t}:tegelx} gesplitst in {${a}:tegelx} en {${b}:tegelx}.`, `{${a}:tegelx} en {${b}:tegelx} zijn samen {${t}:tegelx}.`, `Dat klopt: {${t}:tegelx} is {${a}:tegelx} en {${b}:tegelx}.`],
   alGevonden: (a: number, b: number, t: number) => [`Zo heb je {${t}:tegelx} al gesplitst, in ${paar(a, b)}. Zoek een andere manier.`, `${paar(a, b)} hadden we al. Zoek een andere manier om {${t}:tegelx} te splitsen.`],
-  omgedraaid: ["Je hebt de delen omgedraaid. Het zijn dezelfde getallen. Zoek een andere manier.", "Dit zijn dezelfde getallen, alleen omgedraaid. Zoek een andere manier."],
+  omgedraaid: ["Je zette de delen andersom. Het zijn dezelfde getallen. Zoek een andere manier.", "Dit zijn dezelfde getallen, alleen omgedraaid. Zoek een andere manier."],
   /* 19 nov 2026: zonder "linkerdeel" (was: "Ik zet het linkerdeel op 3. Zoek jij het andere deel." / "Het linkerdeel zet ik op 3. Jij zoekt het andere deel." / "Kijk, links staat 3. Zoek jij het andere deel?"). */
   samenZet: (k: number) => [`Ik zet ${stip(k)} in het deel links. Zoek jij het andere deel?`, `In het deel links zet ik ${stip(k)}. Maak jij het andere deel?`, `Kijk, links staan nu ${stip(k)}. Zoek jij het andere deel?`].map((z) => (k === 1 ? z.replace("links staan nu", "links staat nu") : z)),
   samenKlaar: (k: number, t: number) => [`Dat is het: {${t}:tegelx} is {${k}:tegelx} en {${t - k}:tegelx}.`, `Gevonden: {${t}:tegelx} is {${k}:tegelx} en {${t - k}:tegelx}.`, `Samen is het gelukt: {${t}:tegelx} is {${k}:tegelx} en {${t - k}:tegelx}.`],
@@ -125,7 +128,7 @@ export const ZIN = {
 };
 
 /** Hulphandje: de eerste keer met een aanmoediging (het kind moet tikken, niet nadenken; 14.35). 5 varianten. */
-export const AANMOEDIG_TIKKEN = ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."];
+export const AANMOEDIG_TIKKEN = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /** Reactie bij goed (draaiboek §3 F.1: lof met de 2 delen erin). */
 export const SPLITSREACTIE = (a: number, b: number, t: number) => rij([`Dat klopt: ${som(a, b, t)}.`, `Ja, ${paar(a, b)} maken samen {${t}:tegelx}.`, `Je hebt {${t}:tegelx} gesplitst in ${paar(a, b)}.`, `Precies: {${t}:tegelx} is ${paar(a, b)}.`, `Inderdaad, zo kun je {${t}:tegelx} splitsen.`], [4]);
@@ -147,7 +150,8 @@ const metV = (basis: Omit<Fout, "eerste" | "hint" | "uitleg" | "weer">, nr: numb
 const SCHERM = "vraag en knoppen even weg; Bliepo's scherm 1,5 s rood; met de hint komen de knoppen meteen terug (geen pijl)";
 
 const UITLEG_TOTAAL = [ZIN.totaalUitleg, "In de cirkel bovenaan staan alle stippen samen. Dat is het totaal."];
-const UITLEG_SOM = [ZIN.somUitleg, "Onderaan staan {3:tegelx} en {2:tegelx}. Die tel je op in de som."];
+/* 2 dec 2026 (S86): de 2e versie in 1 zin (was: "Onderaan staan 3 en 2. Die tel je op in de som."). */
+const UITLEG_SOM = [ZIN.somUitleg, "Onderaan staan {3:tegelx} en {2:tegelx}: die tel je op in de som."];
 const UITLEG_NIEUW = [ZIN.nieuwUitleg, "Elke stip in de cirkel bovenaan telt {1:wit} keer mee."];
 
 /** Stap 7: wat staat er in het totaal? Keuzes 3, 2 en 5. Draaiboek §3 B.2: een deel genoemd in plaats van het totaal. */
@@ -234,7 +238,9 @@ export function splitsFout(a: number, b: number, t: number, nr = 0): FoutV {
   const soort = weinig ? "delen-samen-te-weinig" : "delen-samen-te-veel";
   const uitleg = [`Samen moeten de 2 delen {${t}:tegelx} zijn.`, `De 2 delen moeten samen {${t}:tegelx} maken.`, `Samen is het {${t}:tegelx}: zoveel stippen horen er in de 2 delen.`];
   return metV({ code: soort, soort, denkfout: weinig ? "de 2 delen samen zijn te weinig" : "de 2 delen samen zijn te veel", scherm }, nr, {
-    eerste: [`Je hebt {${a}:tegelx} en {${b}:tegelx}. Samen is dat {${s}:tegelx}. Dat is ${richting}.`, `{${a}:tegelx} en {${b}:tegelx} is samen {${s}:tegelx}. Dat is ${richting}.`, `Je maakte {${a}:tegelx} en {${b}:tegelx}. Samen is dat {${s}:tegelx}. Dat is ${richting}.`],
+    /* 2 dec 2026 (S86): elke versie 2 korte zinnen, zodat de eerste zin + de uitleg na de 2e keer samen hooguit 3 zinnen zijn
+       (was: "Je hebt 3 en 3. Samen is dat 6. Dat is te weinig." en "Je maakte 3 en 3. Samen is dat 6. Dat is te weinig."). */
+    eerste: [`Je hebt {${a}:tegelx} en {${b}:tegelx}, samen {${s}:tegelx}. Dat is ${richting}.`, `{${a}:tegelx} en {${b}:tegelx} is samen {${s}:tegelx}. Dat is ${richting}.`, `Je maakte {${a}:tegelx} en {${b}:tegelx}, samen {${s}:tegelx}. Dat is ${richting}.`],
     hint: [`Verander een deel. Samen moet het {${t}:tegelx} zijn.`, "Maak een deel groter of kleiner.", "Geef een deel meer of minder stippen.", weinig ? "Er moeten nog stippen bij. Tik op een plus." : "Er moeten stippen af. Tik op een min.", `We zoeken {${t}:tegelx}. Tik op een plus of een min.`],
     uitleg,
     weerEerste: [`Samen is het weer ${richting}.`, `Het zijn er weer ${richting}.`, `Weer ${richting}, zie ik.`],

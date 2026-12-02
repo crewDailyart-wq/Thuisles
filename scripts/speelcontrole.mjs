@@ -59,7 +59,8 @@ const MAX_MS = Number(process.env.MAXMIN ?? 7) * 60_000;
 const TEGELIJK = Number(process.env.TEGELIJK ?? 4);
 /* SCHERMFOTO=map: van elk scherm waar het kind iets moet doen een schermfoto (voor de schermencontrole). */
 const FOTOMAP = process.env.SCHERMFOTO ?? null;
-const APPARAAT = process.env.APPARAAT === "telefoon" ? { b: 390, h: 844, mobiel: true } : process.env.APPARAAT === "tablet" ? { b: 820, h: 1180, mobiel: true } : { b: 1440, h: 900, mobiel: false };
+/* VENSTER=1024x768 (keurder, 1 dec 2026): een laptop- of tabletmaat (liggend) in plaats van 1440x900. */
+const APPARAAT = process.env.VENSTER ? { b: Number(process.env.VENSTER.split("x")[0]), h: Number(process.env.VENSTER.split("x")[1]), mobiel: false } : process.env.APPARAAT === "telefoon" ? { b: 390, h: 844, mobiel: true } : process.env.APPARAAT === "tablet" ? { b: 820, h: 1180, mobiel: true } : { b: 1440, h: 900, mobiel: false };
 
 const lessen = kiesLessen;
 
@@ -68,11 +69,17 @@ const CHROME = [process.env.CHROME, "/Applications/Google Chrome.app/Contents/Ma
 let poortTeller = 0;
 /* Alle gestarte Chromes: bij stoppen (ook Ctrl-C of kill) altijd opruimen, anders blijven ze de laptop belasten. */
 const ALLE_CHROMES = new Set();
-const ruimOp = () => ALLE_CHROMES.forEach((p) => p.kill("SIGKILL"));
+/* Ook de tijdelijke Chrome-mappen weg: het script stopt vaak vóór de uitgestelde opruiming, en dan liep de schijf vol (1 dec 2026). */
+const ALLE_MAPPEN = new Set();
+const ruimOp = () => {
+  ALLE_CHROMES.forEach((p) => p.kill("SIGKILL"));
+  ALLE_MAPPEN.forEach((m) => { try { rmSync(m, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch {} });
+};
 process.on("exit", ruimOp);
 for (const sig of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(sig, () => process.exit(130));
 async function startChrome() {
   const map = mkdtempSync(join(tmpdir(), "speelcontrole-"));
+  ALLE_MAPPEN.add(map);
   const poort = 9450 + (process.pid % 40) * 8 + (poortTeller++ % 8);
   /* ZICHTBAAR=1: Chrome met een venster (om mee te kijken); anders zonder venster. */
   const proces = spawn(CHROME, [...(process.env.ZICHTBAAR ? ["--new-window", "--window-size=1440,1000", "--no-default-browser-check"] : ["--headless=new"]), `--remote-debugging-port=${poort}`, `--user-data-dir=${map}`, "--no-first-run", "--mute-audio", "--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "about:blank"], { stdio: "ignore" });
@@ -194,7 +201,7 @@ function ontbreekt(z) {
   const heeft = (f) => z.knoppen.some(f);
   const fouten = [];
   if (/\bja of nee\b/.test(t) && !(heeft((b) => /^ja\b/i.test(b.t)) && heeft((b) => /^nee\b/i.test(b.t)))) fouten.push("de zin zegt 'ja of nee', maar Ja en Nee staan er niet");
-  if (/vraagteken/.test(t) && !/vraagteken (staat|is|in de som)|(zin|zinnen) met (het|een) vraagteken|eindigt met (het|een) vraagteken|staat het vraagteken|het vraagteken aan het eind/.test(t) && !heeft((b) => b.k === "weetniet" || /weet ik (het )?niet|hulp/i.test(b.t) || b.t === "?")) fouten.push("de zin noemt het vraagteken, maar 'Weet ik niet' staat er niet");
+  if (/vraagteken/.test(t) && !/vraagteken (staat|is|in de som)|naar het vraagteken|(zin|zinnen) met (het|een) vraagteken|eindigt met (het|een) vraagteken|staat het vraagteken|het vraagteken aan het eind/.test(t) && !heeft((b) => b.k === "weetniet" || /weet ik (het )?niet|hulp/i.test(b.t) || b.t === "?")) fouten.push("de zin noemt het vraagteken, maar 'Weet ik niet' staat er niet");
   if (/tik (dan )?op de pijl|op de blauwe pijl/.test(t) && !heeft((b) => b.k === "verder")) fouten.push("de zin noemt de pijl, maar de pijl staat er niet");
   return fouten;
 }
@@ -227,6 +234,9 @@ async function speel(c, id) {
      van de voortgangsbalk met het aantal afgeronde vragen op dat moment. */
   let foutTel = 0;
   let jaGetikt = false;
+  const denkGedaan = new Set();
+  let stilFoutTel = -1;
+  let denkNr = 0;
   const balkSpoor = [];
   let einde = false;
   let stemAf = null;
@@ -265,6 +275,8 @@ async function speel(c, id) {
         }
       });
     } else await c.stuur("Page.addScriptToEvaluateOnNewDocument", { source: process.env.TRAAGSTEM ? TRAAG : SNEL }, s);
+    /* INITJS=bestand (keurder, 1 dec 2026): een eigen meetscript in de pagina (bijvoorbeeld welk geluid wanneer start). Alleen met deze env. */
+    if (process.env.INITJS) await c.stuur("Page.addScriptToEvaluateOnNewDocument", { source: readFileSync(process.env.INITJS, "utf8") }, s);
     /*
       F7=1 (Sara, 10 november 2026; FOUTEN-VOORBEELDEN.md F7): meet elke 100 ms de tekst van Bliepo en of de pijl er staat,
       en noteer elke tik. Komt dezelfde tekst terug nadat hij weg was, zonder dat er ertussen getikt is, dan is dat fout F7.
@@ -290,6 +302,8 @@ async function speel(c, id) {
     if (zweefMeter) await c.stuur("Page.addScriptToEvaluateOnNewDocument", { source: ZWEEF_METER }, s);
     /* METER=1 (20 nov 2026, BOUWREGELS 15.51): meet de pijl, het afbreken van de stem en het vanzelf doorgaan na goed (scripts/bliepo-gedrag-meter.js). */
     if (process.env.METER) await c.stuur("Page.addScriptToEvaluateOnNewDocument", { source: readFileSync(new URL("./bliepo-gedrag-meter.js", import.meta.url), "utf8") }, s);
+    /* INJECT=pad (keurder, 1 dec 2026): een eigen meetscript in de pagina (bijvoorbeeld output/nakijken/r3-meter.js); R3UIT=map: aan het eind window.__r3 als <les>.json. */
+    if (process.env.INJECT) await c.stuur("Page.addScriptToEvaluateOnNewDocument", { source: readFileSync(process.env.INJECT, "utf8") }, s);
     if (process.env.VIAOVERZICHT) {
       /* VIAOVERZICHT=1: zoals een kind, via een echte klik in het lesoverzicht (public/alle-lessen.html; 15.38 punt 1). */
       await c.stuur("Page.navigate", { url: `${BASIS}/alle-lessen.html` }, s);
@@ -301,7 +315,7 @@ async function speel(c, id) {
       if (!p) throw new Error(`les ${id} staat niet in het lesoverzicht`);
       await c.stuur("Input.dispatchMouseEvent", { type: "mousePressed", x: p.x, y: p.y, button: "left", clickCount: 1 }, s);
       await c.stuur("Input.dispatchMouseEvent", { type: "mouseReleased", x: p.x, y: p.y, button: "left", clickCount: 1 }, s);
-    } else await c.stuur("Page.navigate", { url: `${BASIS}/voorbeeld/les/${id}?naam=Testkind&blijf=1` }, s);
+    } else await c.stuur("Page.navigate", { url: `${BASIS}/voorbeeld/les/${id}?naam=Testkind&blijf=1${process.env.EXTRA ?? ""}` }, s);
     const begin = Date.now();
     let stilSinds = null;
     let vorigeTekst = "";
@@ -309,6 +323,38 @@ async function speel(c, id) {
     let laatsteTik = 0;
     const zinnen = new Set();
     const gefotografeerd = new Set();
+    /* DRALEN=ms (keurder, 1 dec 2026): bij elke nieuwe opdracht (of alleen bij zinnen die DRAALZIN matchen) eerst ms niets doen,
+       zoals een kind dat wacht; daarna een foto en een regel DRAAL in de uitvoer (komt het hulphandje? maakt Bliepo het zelf af?). */
+    const gedraald = new Set();
+    const draal = async (z) => {
+      if (!process.env.DRALEN || !z?.tekst || z.praat) return false;
+      const samenZin = !!process.env.DRAALZIN && new RegExp(process.env.DRAALZIN, "i").test(z.tekst);
+      if (process.env.DRAALZIN && !process.env.DRALENSAMEN && !samenZin) return false;
+      const sl = z.tekst.replace(/\b\d+\.$/, "");
+      if (gedraald.has(sl)) return false;
+      gedraald.add(sl);
+      const t0 = Date.now();
+      /* DRALENSAMEN=ms: bij zinnen die DRAALZIN matchen (samen doen) langer wachten dan bij de rest. */
+      const ms = Number(samenZin && process.env.DRALENSAMEN ? process.env.DRALENSAMEN : process.env.DRALEN);
+      const vol = !!process.env.DRAALVOL || (samenZin && !!process.env.DRALENSAMEN);
+      let hand = null;
+      const voor = JSON.stringify((z.knoppen ?? []).map((b) => b.t)).slice(0, 200);
+      while (Date.now() - t0 < ms) {
+        await wacht(400);
+        const h = await ev(`(() => { const i = [...document.querySelectorAll('img[src*="hulphand"], [data-hulphand], [class*="hulphand"], [class*="Hulphand"]')].find((e) => { const r = e.getBoundingClientRect(); return r.width > 3 && Number(getComputedStyle(e).opacity) > 0.1; }); const p = window.__phaser ?? {}; return i ? { dom: (i.getAttribute("src") || String(i.className)).slice(0, 60), w: Math.round(i.getBoundingClientRect().width) } : p.hand ? { phaser: JSON.stringify(p.hand).slice(0, 80) } : null; })()`);
+        if (h && !hand) hand = { na: Date.now() - t0, ...h };
+        if (hand && Date.now() - t0 > hand.na + 1500 && !vol) break;
+      }
+      const nu = await ev(STAAT);
+      const nr = String(gedraald.size).padStart(2, "0");
+      if (FOTOMAP) {
+        const { data } = await c.stuur("Page.captureScreenshot", { format: "jpeg", quality: 75 }, s);
+        mkdirSync(join(FOTOMAP, id), { recursive: true });
+        writeFileSync(join(FOTOMAP, id, `dralen-${nr}.jpg`), Buffer.from(data, "base64"));
+      }
+      console.log(`DRAAL ${id} ${nr} ${JSON.stringify({ zin: z.tekst.slice(0, 90), wacht: Date.now() - t0, hand, zinNa: (nu?.tekst ?? "").slice(0, 90), knoppenVoor: voor, knoppenNa: JSON.stringify((nu?.knoppen ?? []).map((b) => b.t)).slice(0, 200) })}`);
+      return true;
+    };
     /* Getekende stappen: tikken op de klok, wijzers slepen, een getal in een rooster. */
     const pogingen = new Map();
     const tikPunt = async (p) => {
@@ -341,6 +387,11 @@ async function speel(c, id) {
     const tikOpElement = async (kiezer) => {
       const p = await ev(`(() => { const b = [...document.querySelectorAll(${JSON.stringify(kiezer)})].find((b) => !b.disabled && b.getBoundingClientRect().width > 3); if (!b) return null; const r = b.getBoundingClientRect(); const x = r.left + r.width / 2, y = r.top + r.height / 2; const e = document.elementFromPoint(x, y); return { x, y, raak: !!e && (e === b || b.contains(e)), wat: e ? (e.getAttribute("aria-label") || String(e.className || "") || e.tagName).slice(0, 60) : null }; })()`);
       if (!p) return false;
+      /* De startlaag (15.38) hoort er in het begin: eerst de achtergrond zonder knop (tot 4 s), dan de ronde afspeelknop. Dat is geen fout van de les: even wachten en nog eens kijken. */
+      if (!p.raak && /startLaag/.test(p.wat || "")) {
+        await wacht(400);
+        return true;
+      }
       if (!p.raak) fouten.add(`iets anders ligt boven ${kiezer}: ${p.wat}`);
       await tikMuis(p);
       return true;
@@ -617,6 +668,30 @@ async function speel(c, id) {
         }
       }
       if (!z) continue;
+      /* BURST=ms (keurder, 1 dec 2026): terwijl Bliepo praat elke ms een foto (om het oplichten tijdens de uitleg te zien). */
+      if (process.env.BURST && FOTOMAP && z.praat && Date.now() - (globalThis.__burstT ?? 0) > Number(process.env.BURST)) {
+        globalThis.__burstT = Date.now();
+        globalThis.__burstN = (globalThis.__burstN ?? 0) + 1;
+        const { data } = await c.stuur("Page.captureScreenshot", { format: "jpeg", quality: 60 }, s);
+        const nr = String(globalThis.__burstN).padStart(4, "0");
+        mkdirSync(join(FOTOMAP, id), { recursive: true });
+        writeFileSync(join(FOTOMAP, id, `burst-${nr}.jpg`), Buffer.from(data, "base64"));
+        appendFileSync(join(FOTOMAP, id, "schermen.txt"), `burst-${nr}.jpg\tBliepo: ${z.tekst}\n`);
+      }
+      /* FOTOBIJ=regex (keurder A, 1 dec 2026): een foto bij-NNN.jpg zodra Bliepo's tekst hierop past, ook terwijl hij praat (staat
+         de rand om het goede ding?). Met INJECT=…r3-meter.js ook uit output/nakijken/r3/fotobij.txt. Hooguit 80 per les. */
+      {
+        const fb = process.env.FOTOBIJ ?? (process.env.INJECT?.includes("r3-meter") && existsSync("output/nakijken/r3/fotobij.txt") ? readFileSync("output/nakijken/r3/fotobij.txt", "utf8").trim() : "");
+        const nBij = [...gefotografeerd].filter((g) => g.startsWith("bij|")).length;
+        if (fb && FOTOMAP && z.tekst && new RegExp(fb, "i").test(z.tekst) && !gefotografeerd.has("bij|" + z.tekst) && nBij < 80) {
+          gefotografeerd.add("bij|" + z.tekst);
+          const { data } = await c.stuur("Page.captureScreenshot", { format: "jpeg", quality: 70 }, s);
+          const nr = String(nBij + 1).padStart(3, "0");
+          mkdirSync(join(FOTOMAP, id), { recursive: true });
+          writeFileSync(join(FOTOMAP, id, `bij-${nr}.jpg`), Buffer.from(data, "base64"));
+          appendFileSync(join(FOTOMAP, id, "schermen.txt"), `bij-${nr}.jpg\tBliepo: ${z.tekst}\n`);
+        }
+      }
       /* STOPNA=n (verdergaan, 28 nov 2026): stop na n nieuw beantwoorde vragen, zoals een kind dat weggaat. UITLOG=1 meldt welke. */
       /* De lijst uit het spoor van de pagina (elke 50 ms), als die er is; anders de gewone meting. */
       const lijst = async () => {
@@ -692,6 +767,34 @@ async function speel(c, id) {
         /* De speler wacht met antwoorden tot de meter dit moment beoordeeld heeft (alleen als er geen opdracht staat; met RUSTIG=1 altijd). */
         if (!z.knoppen.some((b) => b.k === "verder") && (await ev(`window.__f16Klaar ? window.__f16Klaar(${process.env.RUSTIG ? "true" : "false"}) : true`)) === false) continue;
       }
+      /* DENK=ms en STILNA2=ms (keurder, 1 dec 2026): de speler doet even niets. DENK: bij elke nieuwe vraag of opdracht 1 keer
+         (komt het hulphandje vanzelf?). STILNA2: na elke 2e fout (samen doen: maakt Bliepo het af als het kind niets doet?).
+         Daarna een foto denk-NNN.jpg en een regel DENK in de uitvoer: tekst voor en na, en of er een hulphand in beeld staat. */
+      if ((process.env.DENK || process.env.STILNA2) && z.tekst && !z.praat && !z.klaar && !z.kaart && !z.knoppen.some((b) => b.k === "verder")) {
+        let ms = 0;
+        if (process.env.DENK && !denkGedaan.has(z.tekst)) ms = Number(process.env.DENK);
+        if (process.env.STILNA2) {
+          /* Tel de rode schermen van de les zelf (window.__scherm); de speler telt niet elke foute tik (wagons, tegels). */
+          const rood = Number(await ev(`(window.__scherm ?? []).filter((x) => x.soort === "fout").length`)) || 0;
+          if (rood > 0 && rood % 2 === 0 && stilFoutTel !== rood) { ms = Number(process.env.STILNA2); stilFoutTel = rood; }
+        }
+        if (ms) {
+          denkGedaan.add(z.tekst);
+          const voor = z.tekst;
+          await wacht(ms);
+          const na = await ev(STAAT);
+          const hand = await ev(`[...document.querySelectorAll("[data-hulphand], img")].some((e) => (e.hasAttribute("data-hulphand") || /hulphand/.test(e.getAttribute("src") || "")) && e.getBoundingClientRect().width > 4)`);
+          let foto = "";
+          if (FOTOMAP) {
+            const { data } = await c.stuur("Page.captureScreenshot", { format: "jpeg", quality: 70 }, s);
+            foto = `denk-${String(++denkNr).padStart(3, "0")}.jpg`;
+            mkdirSync(join(FOTOMAP, id), { recursive: true });
+            writeFileSync(join(FOTOMAP, id, foto), Buffer.from(data, "base64"));
+          }
+          console.log(`DENK ${id} ${ms}ms ${foto} | hand(DOM): ${hand} | voor: ${voor.slice(0, 90)} | na: ${(na?.tekst ?? "").slice(0, 90)}`);
+          continue;
+        }
+      }
       /* PIJLTIK=nooit (20 nov 2026, meting 15.51): de speler tikt nooit op de pijl; de les moet vanzelf doorgaan. */
       const knoppen = z.knoppen.filter((b) => !["opnieuw", "terug"].includes(b.k) && !b.wolk && !(process.env.PIJLTIK === "nooit" && b.k === "verder"));
       const kaartFoto = !!(process.env.FOTOKAART && z.kaart); /* FOTOKAART=1: ook de eindkaart fotograferen terwijl Bliepo nog praat (voortgangsbalk, 24 nov 2026) */
@@ -729,6 +832,7 @@ async function speel(c, id) {
         const sleepFout = !!process.env.FOUTEERST && foutTel < Number(process.env.FOUTEERST) && (await ev(`!!window.__phaser?.s1Stap`));
         /* Liggen de dingen na een fout nog zo (de proef), dan valt er niets nieuws fout te slepen: dan eerst goed leggen. De
            volgende fout komt bij de volgende vraag. */
+        if (await draal(z)) continue;
         let sleepte = false;
         if (z.canvas && !z.praat) {
           if (sleepFout && (await canvasStap(z, "fout"))) {
@@ -755,6 +859,18 @@ async function speel(c, id) {
         }
         continue;
       }
+      /* STIPJE=1 (keurder, 1 dec 2026): staan er knoppen "Zet een stipje", tik er eerst 3 (1 keer per zin) en maak een foto. */
+      if (process.env.STIPJE && FOTOMAP && z.knoppen.some((b) => /stipje/i.test(b.t)) && !gefotografeerd.has("stip|" + z.tekst)) {
+        gefotografeerd.add("stip|" + z.tekst);
+        for (let i = 0; i < 3; i++) { await klik(`(b) => /stipje/i.test(b.getAttribute("aria-label") || b.textContent || "") && b.getAttribute("aria-pressed") !== "true"`); await wacht(300); }
+        await wacht(400);
+        const { data } = await c.stuur("Page.captureScreenshot", { format: "jpeg", quality: 75 }, s);
+        mkdirSync(join(FOTOMAP, id), { recursive: true });
+        writeFileSync(join(FOTOMAP, id, `stip-${gefotografeerd.size}.jpg`), Buffer.from(data, "base64"));
+        appendFileSync(join(FOTOMAP, id, "schermen.txt"), `stip-${gefotografeerd.size}.jpg\tna 3 stipjes: ${z.tekst}\n`);
+        continue;
+      }
+      if (await draal(z)) continue;
       stilSinds = null;
       stappen++;
       laatsteTik = Date.now();
@@ -790,6 +906,16 @@ async function speel(c, id) {
       if (soort === "goed" && goed && (await klik(`(b) => (b.textContent || "").trim() === ${JSON.stringify(goed)} || b.getAttribute("data-ding") === ${JSON.stringify(goed)}`))) continue;
       /* FOUTANTWOORD="10 uur": bij een fout dit antwoord kiezen als het er staat (om één denkfout, zoals spiegelbeeld, te testen). */
       if (soort === "fout" && process.env.FOUTANTWOORD && process.env.FOUTANTWOORD !== goed && (await klik(`(b) => b.closest('[data-knop="keuzes"], [class*="bediening"]') && (b.textContent || "").trim() === ${JSON.stringify(process.env.FOUTANTWOORD)}`))) continue;
+      /* FOUTNR=k (keurder, 1 dec 2026): bij een fout de k-de foute keuze (rondom), zodat over meerdere speelbeurten elke foute keuze een keer gekozen wordt. */
+      if (soort === "fout" && goed && process.env.FOUTNR && (await ev(`(() => { const naamVan = (b) => (b.getAttribute("data-ding") || b.textContent || "").trim(); const l = [...document.querySelectorAll('[data-knop="keuzes"] button, [class*="bediening"] button, button[data-keuze-rechts]')].filter((b) => { const r = b.getBoundingClientRect(); return r.width > 3 && r.height > 3 && !b.disabled && naamVan(b) && naamVan(b) !== ${JSON.stringify(goed)} && b.getAttribute("data-knop") !== "weetniet" && b.getAttribute("data-knop") !== "controleer" && !b.hasAttribute("data-controleer"); }); if (!l.length) return false; const b = l[${Number(process.env.FOUTNR)} % l.length]; (window.__keur ??= {}).gekozen = [...(window.__keur.gekozen ?? []), { t: Math.round(performance.now()), fout: naamVan(b), goed: ${JSON.stringify(goed)} }]; b.click(); return true; })()`))) {
+        foutTel++;
+        continue;
+      }
+      /* FOUTNR=n (keurder, 1 dec 2026): bij een fout de n-de foute keuze (0 = de eerste, zoals altijd), zodat een andere speelbeurt de andere foute keuzes langsgaat. */
+      if (soort === "fout" && goed && process.env.FOUTNR && (await ev(`(() => { const l = [...document.querySelectorAll("button")].filter((b) => b.closest('[data-knop="keuzes"], [class*="bediening"]') && b.getBoundingClientRect().width > 3 && !b.disabled && (b.textContent || "").trim() !== ${JSON.stringify(goed)} && b.getAttribute("data-knop") !== "weetniet"); if (!l.length) return false; l[${Number(process.env.FOUTNR)} % l.length].click(); return true; })()`))) {
+        foutTel++;
+        continue;
+      }
       if (soort === "fout" && goed && (await klik(`(b) => b.closest('[data-knop="keuzes"], [class*="bediening"]') && (b.textContent || "").trim() !== ${JSON.stringify(goed)} && b.getAttribute("data-knop") !== "weetniet"`))) {
         foutTel++;
         continue;
@@ -879,10 +1005,16 @@ async function speel(c, id) {
       writeFileSync(join(process.env.METERUIT, `${id}.json`), (await ev(`JSON.stringify({ bm: window.__bm ?? null, gouden: window.__gouden ?? [], stilte: window.__stilte ?? [], scherm: window.__scherm ?? [] })`)) ?? "{}");
     }
     /* DUMP=1: wat de gouden klokles over de les heeft vastgelegd (denkfouten, uitkomsten, zinnen van Bliepo). */
+    if (process.env.R3UIT) {
+      mkdirSync(process.env.R3UIT, { recursive: true });
+      writeFileSync(join(process.env.R3UIT, `${id}.json`), (await ev(`JSON.stringify({ r3: window.__r3 ?? null, geluiden: window.__geluiden ?? [], stilte: window.__stilte ?? [], scherm: window.__scherm ?? [], uitkomsten: (window.__uitkomsten ?? []), denk: window.__denkfouten ?? [] })`)) ?? "{}");
+    }
     if (process.env.DUMP) {
       const d = await ev(`JSON.stringify({ d: window.__denkfouten ?? [], u: window.__uitkomsten ?? [], g: (window.__gouden ?? []).filter((x) => x.wat === "reactie" || x.wat === "aanwijzing" || x.wat === "aanmoedigen") })`);
       writeFileSync(process.env.DUMP, d ?? "{}");
     }
+    /* KEURLOG=bestand (keurder, 1 dec 2026): alle logboeken van de pagina per les als 1 regel JSON erbij. */
+    if (process.env.KEURLOG) appendFileSync(process.env.KEURLOG, JSON.stringify({ id, foutnr: process.env.FOUTNR ?? null, data: JSON.parse((await ev(`JSON.stringify({ keur: window.__keur ?? null, geluiden: window.__geluiden ?? [], stilte: window.__stilte ?? [], scherm: window.__scherm ?? [], uitkomsten: window.__uitkomsten ?? [], spoor: window.__tekstSpoor ?? [] })`)) ?? "{}") }) + "\n");
     if (process.env.DEBUG) console.log("  eindstand:", JSON.stringify(await ev(STAAT)).slice(0, 900));
     if (process.env.DEBUG) console.log("  phaser:", JSON.stringify(await ev(`JSON.stringify(window.__phaser ?? null)`)).slice(0, 600));
     /* Nog steeds nieuwe zinnen, maar niet op tijd klaar: de speler is te dom of de les te lang (geen fout, wel zelf nakijken). */

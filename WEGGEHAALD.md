@@ -1373,3 +1373,328 @@ Er is niets weggehaald; alleen indeling en kleur veranderd. Terugzetten: `git di
 ### 1 december 2026, nacontrole (indeling, niets weg)
 - Tijd (gouden): kaarten met 2 dagen stonden rechts onder Bliepo's zin (eerst 2 + 1 met het vinkje erboven, even in 1 kolom met het vinkje rechts). Nu op 1 rij onder de trein, vinkje eronder. Dit wijzigt de plek uit Ronde 53 punt 2 (20 november), alleen voor de weekendkaarten.
 - Meer-minder (gouden): som boven de kaart dichter bij de eigen kaart; kaarten 140 hoog in plaats van 150, tussenruimte 72 in plaats van 56.
+
+## 1 december 2026 — keurder A, derde ronde (S19: zinnen die vertaald waren uit Synthesis)
+Gevonden met `output/nakijken/r3-synthesis-zinnen.mjs` (zinnen naast de Engelse opname `SYNTHESIS-ANALYSE/T1-de-urenwijzer.md` en de tutorzinnen in de draaiboeken). Zelfde plek, zelfde functie; alleen de woorden zijn eigen. Niets anders veranderd.
+- **Klok** (`squla-klok-gouden-zinnen.ts`): "Kijk, er staan nu 2 wijzers op de klok." (Two hands just appeared on our clock.) → "Kijk, de klok heeft nu wijzers. Een lange en een korte." · "Met de kleine wijzer lees je het uur." + "Kijk maar hoe hij werkt." (We use the hour hand to read the hour. Let's watch it work.) → "Het uur zie je aan de kleine wijzer." + "Let op, hij gaat draaien." · "Je kunt het uur lezen met de kleine wijzer." (You can read the hour from the hour hand.) → "Zo vind je het uur: je kijkt naar de kleine wijzer." · "Nu gaan we kijken wat de grote wijzer doet." (Let's take a look at what the minute hand is doing.) → "Let nu op de grote wijzer." · "Nu mag jij de klokken lezen." (Now some clocks for you to read.) → "Nu ben jij aan de beurt met klokkijken." · "Van de 6 ga je deze kant op, naar de 7." (From 6, we move this way to 7.) → "Ja, na de 6 komt de 7." · "Waar stond de grote wijzer elke keer?" / "Elke keer recht omhoog, naar de 12." (where was the minute hand pointing? Straight up at the 12, every single time.) → "Naar welk getal wees de grote wijzer steeds?" / "Hij stond steeds bovenaan, bij de 12." · "Welke wijzer liet het uur zien?" (+ 2 varianten bij opnieuw) (Which hand told you the hour?) → "Naar welke wijzer kijk je voor het uur?" (+ "…, denk je?", "Wat denk je nu? …").
+- **Huisnummers** (`squla-huisnummers-gouden-zinnen.ts`): "Laten we samen tellen en kijken." (Synthesis Tellen; in Plussommen en Meer-minder was hij op 19 november al vervangen, hier niet) → "Kijk maar met mij mee. We tellen samen." · "Je zit er 10 naast." (je zit er 10 onder) → "Jouw nummer ligt 10 te ver weg."
+- **Plussommen extra** (`squla-plussommen-extra-zinnen.ts`): "Maak er samen 7 van. Welke tegel moet erbij?" → "… Welke tegel heb je nog nodig?" · "Zet er een tegel bij, zodat het samen 10 is." → "Samen moet het 10 worden. Welke tegel past erbij?" · "Nu ligt de 3 bovenop." → "De 3 ligt nu op de andere tegel." · "Laten we nog een manier vinden om 10 te maken." → "Er is nog een manier om 10 te maken." · "Je zette de getallen naast elkaar. Dan lees je 37." (ah, je zette de cijfers naast elkaar) → "Hier tel je de getallen niet op. Er staat 37."
+- **Minsommen** (`squla-minsommen-gouden-zinnen.ts`), hint: "Kijk naar het totaal bovenaan. Wat stond daar eerst, en wat staat er nu?" (kijk naar het totaal bovenaan; ook "totaal" is een moeilijk woord) → "Kijk naar het getal boven de stippen. Wat stond er eerst, en wat staat er nu?"
+
+## 1 december 2026 — keurder B, derde ronde (S19: zinnen die vertaald waren uit Synthesis)
+Gevonden door alle zinnen van Rekenmix 1–4, Splitsen, Splitsen extra, Tellen, Tellen extra, Tijd en Vormen te vergelijken met de tutorzinnen in INSPIRATIE.md en SYNTHESIS-ANALYSE (`output/nakijken/r3b/s19b.py` en `output/nakijken/r3-synthesis-zinnen.mjs`). Zelfde plek, zelfde functie; alleen de woorden zijn eigen. Antwoorden, getallen en keuzes niet veranderd. Alle fouttabelscripts opnieuw gedraaid: in orde. Bleven staan: de openers die Sara zelf noemde ("Ja, …", "Precies, …", "Dat klopt, …", "Zie je, …", BLIEPO-KARAKTER.md), "Geeft niks." en "Ik help je even." (algemeen, in alle gouden lessen; vraag voor Sara in ronde3-B.md), en vragen en opdrachten in schooltermen ("Welk getal is het?", "Zoek nog een manier om 7 te splitsen.").
+- **Rekenmix 1 en 4** (eerste zin, te weinig): "X is dichtbij, maar je hebt ze nog niet allemaal geteld." → "Bijna! Na X komen er nog meer." · "Je koos X. Je hebt ze nog niet allemaal geteld." → "Je koos X. Er zijn er meer." (Rekenmix 4, lange rij: "Je koos X. Er horen er nog meer bij.") · "Je zit er dichtbij met X. Je hebt ze nog niet allemaal geteld." → "Je zit er dichtbij met X. Er zijn er nog meer." (Synthesis: "6 is dichtbij, maar …", "er zijn er nog die we niet geteld hebben").
+- **Rekenmix 1 en 4** (eerste zin, te veel): "X is dichtbij, maar dat is te veel." → "X scheelt weinig, maar het is te veel."
+- **Tellen** (eerste zin, te weinig): "Je koos X. Je hebt ze nog niet allemaal geteld." → "Je koos X. Dat is te weinig." · "Je zit er dichtbij met X. Je hebt ze nog niet allemaal geteld." → "Je zit er dichtbij met X. Er zijn er nog meer."
+- **Tellen, Rekenmix 1, 3 en 4** (na het natellen): "… Je had het precies goed." → "… Dat had jij ook gekozen." · "En X! Zie je? Je zat precies goed." → "En X! Zie je? Jouw getal klopt." (Synthesis: "zie je, je had het precies goed").
+- **Rekenmix 1 en 4** (slotzin): "Knap, hoor! Je hebt helemaal tot 12 geteld." → "Knap, hoor! Tellen tot 12 lukt jou nu." (in Tellen al op 19 nov vervangen, hier niet).
+- **Tellen extra** (samen maken): "Ik help je. Jij tikt en ik tel mee." / "Kom, we doen het samen. Jij tikt, ik tel." / "Weet je wat? Jij tikt en ik tel hardop." / "Geeft niks. Jij tikt en ik tel mee." → "Kom, we maken ze samen. Ik zeg de getallen." / "Kom, we doen het samen. Ik tel de vakjes voor je." / "Weet je wat? We vullen ze samen, ik tel hardop." / "Geeft niks. We maken ze samen en ik tel." (Synthesis: "jij tikt en ik tel voor je") · eindscherm: "Tik op de kaart om hem af te vinken." → "Tik maar op de kaart." (Synthesis-eindzin; de andere gouden lessen zeggen al "Tik op de kaart.").
+- **Splitsen extra**: "De delen zijn 3 en 2. Die schrijf je als 3 + 2." → "Onderaan staan de delen: 3 en 2. Met een plus ertussen wordt dat 3 + 2." · "Je hebt de delen omgedraaid. Dat mag ook!" → "Je zette de delen andersom. Dat mag ook!" · "Je hebt de delen omgedraaid. Het zijn dezelfde getallen. …" → "Je zette de delen andersom. Het zijn dezelfde getallen. …" · "Kijk, bovenaan staat hetzelfde getal. Daar staat het totaal." → "… Dat getal heet het totaal." · "Ik zet een nieuw totaal klaar." → "Bovenaan komt een nieuw totaal." (Synthesis Part Part Whole).
+- **Splitsen**: "Ja, je hebt de delen omgedraaid: …" → "Ja, je hebt de delen andersom gelegd: …" · "De laatste pion/bal is voor jou. Sleep hem …" → "Nu jij: sleep de laatste pion/bal …" · "Het laatste ei is voor jou. Sleep het erbij." → "Nu jij: sleep het laatste ei erbij." (Synthesis: "de laatste is voor jou") · "Fijn! Laat maar zien wat je kunt." → "Fijn! Dan begin jij maar."
+- **Klok, vervolg** (zelfde bestand; naast de Engelse opname T1-de-urenwijzer.md gelegd, zin voor zin): stap 11 "De ene wijzer telt de minuten. De andere wijst het uur aan." (One of them counts the minutes, and one of them names the hour.) → "Elke wijzer heeft een eigen taak." · na goed "De grote wijzer telt de minuten." (The long one counts the minutes.) → "Ja, met de grote wijzer tel je de minuten." · stap 12 "Deze paarse wijzer telt de minuten." (This purple long hand counts the minutes.) → "Kijk naar deze paarse wijzer." · stap 18 na goed en samen "Bij een heel uur wijst de grote wijzer recht omhoog. Deze wijst naar beneden." + "De kleine wijzer is de 7 al voorbij, maar nog niet bij de 8." (At an o'clock the minute hand points straight up. This one is down at the 6. / The hour hand has left the 7 and hasn't reached the 8.) → "Deze grote wijzer staat onderaan, niet bovenaan bij de 12." + "De kleine wijzer staat tussen de 7 en de 8 in." · `heelUur` "Bij elk heel uur wijst de grote wijzer naar de 12." + "Dan begint er een nieuw uur." + "Zo'n tijd heet een heel uur." (At every hour … the hour is brand new. We call this time o'clock.) → "Staat de grote wijzer op de 12, dan is het precies een heel uur." · `na2` "… Hij wijst recht omhoog, naar de 12." (The minute hand is pointing straight up at the 12.) → "… Nu staat hij bovenaan, bij de 12." · stap 7/8 na goed "De 12 staat helemaal bovenaan." / "De 6 staat helemaal onderaan." (The 12. Right at the top. / The 6. Down at the bottom.) → "Kijk, de 12 staat aan de bovenkant." / "Kijk, de 6 staat aan de onderkant." (eerst "Onderaan op de klok staat de 6.", maar dan stond de 6 2 keer achter elkaar met de vraag erna "Zoek de 6 op de klok.") · hint "Erna betekent: deze kant op. Ga verder, de kant op van de blauwe pijl." ('After' means this way around.) → "Erna gaat de kant van de blauwe pijl op. Volg de pijl maar." · 1e zin bij 13 "Op een getallenlijn komt de 13 na de 12, dat snap ik." (I see what you're thinking, because it would be on a number line.) → "Je dacht aan een getallenlijn. Daar komt de 13 na de 12."
+- **Rekenmix 2 (gedeeld vlak `squla-rekenmix-gouden-vlak.tsx`, alleen gebruikt door de gouden Rekenmix-lessen):** het groene vinkje op het gekozen plaatje had een witte rand van 4 px (`border: "4px solid #ffffff"`). S46: het vinkje heeft geen witte rand (zoals Meten, Tijd en Vormen). Rand weggehaald; vinkje, kleur, plek en grootte blijven.
+- **Rekenmix 2** (hint): "Kijk nog eens goed naar alle 3 boterhammen/spiesjes." De 3 stond wit (`{3:wit}`), maar telt de boterhammen of spiesjes. S37: een getal heeft de kleur van wat het telt → bruin (`{3:bruin}`, de kleur van brood en de houten spiesjes). Zin verder gelijk.
+- **Rekenmix 3 en Tellen (S44, licht blijft niet staan):** na de 1e fout bleef wat de hint noemt opgelicht zolang de vraag openstond, bij Rekenmix 3 zelfs 3 dingen tegelijk (de 8, de 4 en de ballen buiten; foto output/nakijken/r3b/foto-fout-rm3/squla-rekenmix-mix3-4-gouden/101.jpg). Nu licht het op terwijl Bliepo de hint zegt en gaat het uit zodra hij klaar is (of het kind tikt); bij Rekenmix 3 alleen wat de eerste hintzin noemt. Oud: "dat licht op zolang de vraag er staat (15.61)". Zinnen, knoppen en volgorde niet veranderd.
+- **Splitsen (S32, ballen bij de doos werden eieren):** de denkfout-omschrijving (komt in de fouttabel en de uitkomsten, niet in beeld) zei nog "1 bal te veel/te weinig (de plekken onder de doek verkeerd geteld)" → "1 ei …". De zinnen in beeld zeiden al "eieren".
+- **Alle gouden lessen, rijtje "eerste zin als de denkfout niet duidelijk is" (`ONDUIDELIJK` in squla-klok-gouden-zinnen.ts, BLIEPO-KARAKTER.md §10; S13):** "We zoeken het samen." → "We zoeken het rustig uit." en "Mijn geheugen zegt: samen lukt dit vast." → "Mijn geheugen zegt: dit lukt jou vast." Na deze zin komt bij de 1e fout alleen een hint, geen samen doen (gezien in Tellen extra: "Mijn geheugen zegt: samen lukt dit vast." en daarna een hint). Zelfde soort als "Kom, we kijken samen." dat op 30 november al werd vervangen. De rijtjes voor het samen doen na de 2e fout ("We zoeken het samen." enz.) blijven, daar volgt wel samen doen.
+- **Splitsen extra (S16, getal 2 keer achter elkaar):** na de foute keuze 32 zei Bliepo "… Maar we tellen ze op: 3 + 2 = 5." en direct daarna "5 kun je splitsen in 3 en 2." (5 … 5). Nu: "Je kunt 5 dus splitsen in 3 en 2." Verder niets veranderd.
+- **Tellen (S61, geen aparte groet):** het begin stond in 2 stukken: eerst alleen "Hoi …! Fijn dat je er bent." en daarna "We gaan samen fruit tellen. Kijk, de appels liggen in rijen van 5." Nu: "Hoi …! Fijn dat je er bent. We gaan samen fruit tellen." in 1 stuk, en daarna "Kijk, de appels liggen in rijen van 5." met het licht op de bovenste rij (alleen tijdens die zin). Zinnen zelf niet veranderd.
+- **Vormen (S51, andersom):** bij "Maak de ketting langer" zei Bliepo bij 2 omgewisselde kralen alleen "De eerste kraal klopt. Daarna sleepte je geel. Die kleur komt nooit na blauw." Nu zegt hij dat ze andersom liggen en wat waar hoort ("Het is net andersom: eerst groen, dan geel." / "Die kralen liggen andersom. Eerst hoort …, dan …." / "Je hebt … en … omgewisseld."), met de hint "Sleep ze nu in de andere volgorde." of "Leg ze nu andersom neer. Kijk goed naar het patroon." (de kralen gaan na een fout terug naar beneden, dus niet "wissel ze om") (zoals Splitsen: "Het is precies andersom."). Alleen bij precies 2 omgewisselde kralen; de andere fouten houden hun zinnen. Fouttabelscript leert de nieuwe zinnen (waarheidscontrole), in orde.
+- **Rekenmix 1, 3, 4, Tellen en Tellen extra (S13, zin bij het hulphandje):** als het kind bij samen tellen ±6 s niets doet, komt het handje met 1 zin. Die zin was soms "Je bent goed bezig.", "Het gaat goed zo." of "Toe maar, je doet het goed.", ook als het kind nog niets had gedaan (gezien in Rekenmix 1, output/nakijken/r3b/f1-rm1.log, DRAAL 03). Nu: "Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor." (`aanmoedigTikken`; dezelfde lijst als keurder A al gebruikte). Ook Rekenmix 2 (via Rekenmix 1), Vormen (`AANMOEDIG`), Tijd (`AANMOEDIG_DOEN`), Splitsen (`AANMOEDIG_SLEPEN`) en Splitsen extra (`AANMOEDIG_TIKKEN`).
+- **Aanmoediging bij het hulphandje (S13, melding keurder B; ook in mijn lessen dezelfde soort fout):** het rijtje zei "Je bent goed bezig." / "Het gaat goed zo." / "Toe maar, je doet het goed." terwijl het kind nog niets had gedaan. Nu: "Toe maar." / "Jij kunt dit." / "Neem rustig de tijd." / "Probeer het maar." / "Geen haast, hoor." In Dagen (`AANMOEDIG_DOEN`), Geld, Getallenlijn, Huisnummers, Meer-minder, Meten, Minsommen (`AANMOEDIG_TIKKEN`), Plussommen en Plussommen extra (`ZIN.aanmoedigTikken`), Rekentaal (`AANMOEDIG_DOEN`). In het gedeelde rijtje `AANMOEDIG` (`squla-klok-gouden-zinnen.ts`, ook gebruikt door andere gouden lessen) werd "Je bent goed bezig." → "Toe maar." (zelfde plek, de nummers 2, 8 en 9 blijven kloppen).
+- **Tellen extra (S51, het lijstje):** als het kind van 2 soorten de aantallen omwisselt (bijvoorbeeld 7 appels en 4 peren), zei Bliepo "De pruimen kloppen. Kijk naar de appels en de peren." Nu: "Bij de appels en de peren is het net andersom." of "Je hebt de appels en de peren omgewisseld.", en daarna zoals eerst de hint met wat er op het lijstje staat. Andere fouten bij het lijstje: niets veranderd.
+- **Splitsen extra (S44):** wat Bliepo noemt (het totaal, de 2 delen) lichtte op "zolang de zin in beeld staat", dus ook terwijl de les op het kind wachtte (foto output/nakijken/r3b/foto-fout-splx/…/005.jpg: de stippen in beide delen opgelicht bij "Welke som heb je gemaakt?"). Nu gaat het licht uit zodra Bliepo klaar is met die zin (als er geen nieuwe zin is). Wat oplicht en wanneer het aangaat: niet veranderd.
+- **Alle gouden lessen, eindscherm (S19):** "Tik op de kaart om hem af te vinken." (`EIND_TIK_KAART` in src/components/les/eindzinnen.ts; de eindzin van Synthesis in het Nederlands: "tik op de kaart om hem af te vinken") → "Tik op de kaart." (de woorden van Sara in S69). Alleen de gouden lessen gebruiken deze zin; de oude lessen (zoals klokkijken.tsx) zijn niet aangeraakt.
+- **Geld, vraag 9 (S13):** "Hier liggen weer 3 briefjes." → "Hier liggen 3 briefjes." (er lagen nog nooit 3 briefjes; "weer" klopte niet; gezien in de speelbeurt van ronde 3, foto output/nakijken/fotos-r3A/nee/squla-geld-geldmachine-1-gouden/015.jpg).
+- **Meer-minder, samen doen bij de koekjes (S16):** "14 is het meest. Tik op die kaart." / "14 is het grootste getal. Tik op die kaart." kwamen direct na "10 en 4 is samen 14." (het getal 2 keer achter elkaar; gezien in ronde 3, r3/nee t=89 s) → "De meeste koekjes liggen op de kaart met 14. Tik op die kaart." / "Het grootste getal is 14. Tik op die kaart."
+- **Minsommen, hint (S16):** "Tel 3 terug vanaf 9." werd direct gevolgd door "Hoeveel is 9 min 3 dan?" (het getal 2 keer achter elkaar; gezien in ronde 3, r3/allefout) → "Start bij 9. Tel dan 3 terug." (ook in "Probeer het nog eens. …"; 3 plekken).
+- **Plussommen, vraag 2 (S16):** "Hier liggen 5 witte broden." kwam direct na "… 1 + 4 = 5." of "… samen 5." van vraag 1 (het getal 5 2 keer achter elkaar; ronde 3) → "Kijk, hier liggen 5 witte broden." (inhoud gelijk).
+- **Splitsen (S16, 2 keer hetzelfde):** in de proef (na Ja) zei Bliepo bij omgedraaide delen "Wissel ze om. In het paarse vak horen 2 pionnen." en direct daarna "In het paarse vak horen 2 pionnen. Sleep de pionnen maar naar het goede vak." (gezien in output/nakijken/r3b/c3-spl.jsonl). Nu valt de herhaalde zin weg als de hint hem al zei: "… Sleep de pionnen maar naar het goede vak."
+- **Splitsen (S13):** na een geslaagde proef (Ja, vraag 1 en 2) zei Bliepo bij vraag 3 "Zie je, jij begint meteen goed!" (een beginzin), terwijl het kind al 2 vragen had gedaan en bij vraag 1 iets mis had (output/nakijken/r3b/c3-spl.jsonl). Nu telt alleen de echte 1e vraag als begin; bij vraag 3 komt een gewone lofzin.
+- **Plussommen extra, samen doen (S43/S11):** "Deze tegel past erbij. Zet hem op het veld." terwijl alleen de schaduw op het veld de gele rand had en geen tegel in de bak (foto output/nakijken/fotos-r3A/allefout/squla-plus-bakkerij-1-gouden-extra/027.jpg) → "Kijk naar de gele rand. Daar past een tegel van die vorm. Zet hem op het veld."
+- **Tijd (weekendkaarten rechts onder Bliepo, S26):** de vraag die na een hint terugkomt, "Kies nog een keer. Op welke dagen is het weekend?", gaf samen met de langste hint ("Het weekend komt aan het eind van de week.") 92 tekens: 5 regels, en dan schuift het vinkje tot tegen de bovenste weekendkaarten. Nu "Wanneer is het weekend?" (de kaarten noemen de dagen, dus het antwoord is een kaart met dagen). De andere 2 versies blijven. Gemeten: met de langste overgebleven tekst (4 regels) blijft er ±16 px tussen het vinkje en de kaarten (foto output/nakijken/r3b/foto-f1-tijd/…/018.jpg; overlapmeter in keur-meter.js: geen overlap).
+- **Tijd (S54, samen doen kan niet blijven hangen):** bij "Hoeveel dagen heeft het weekend?" en "Hoeveel dagen heeft een week?" tikt het kind na samen doen zelf op het getal (1 knop). Deed het kind niets, dan bleef de les daar wachten (gemeten: na 22 s nog steeds, output/nakijken/r3b/c3-tijd.log DRAAL 02). Nu maakt Bliepo het na ±20 s af ("Kijk, ik tik hem aan. Het weekend heeft 2 dagen."), zoals hij bij de kaarten al deed. Niets weggehaald.
+- **Klok en Minsommen, samen doen (S54, melding keurder B; dezelfde soort als Tijd):** de les wachtte eindeloos op de kleine stap. Nu maakt Bliepo het na ±20 s stilte zelf af: Klok keuzevraag (1 knop) → "Kijk, ik tik het aan: …"; Klok wijzer zetten → de wijzer draait zelf naar het doel en "Kijk, ik zet hem op de …"; Minsommen stippen weghalen → Bliepo haalt na 20 s stilte de volgende stip weg; Minsommen plusknop (alleen bij samen doen) → Bliepo tikt zelf. Niets weggehaald. De andere 9 lessen hadden al een vangnet van 20 s bij samen doen (VANGNET_MS).
+- **Klok, stap 15 na de 1e fout (S42):** de hint laat het kind de kleine wijzer nog een keer zetten (op de 7). Dat gaf een groen scherm, het goed-geluid en een lofzin; daardoor klonk bij het echte antwoord daarna het geluid van "goed in 1 keer" in plaats van "goed na hulp" (gemeten in ronde 3, r3/allefout t=152 s en 406 s, r3/nee t=72-74 s). Nu: bij deze hint-stap geen groen en geen goed-geluid, en Bliepo zegt "Kijk, de kleine wijzer staat nu op de 7."
+- **Klok, stap 9 samen doen (S19):** "Van de 6 ga je 1 getal verder, naar de 7 met de gele rand." (From 6, we move this way to 7.) → "Na de 6 komt de 7. Die heeft nu de gele rand."
+- **Plussommen, samen doen bij "Welke som hoort erbij?" (S54):** de les wachtte eindeloos op de tik op de ene som-knop (gezien in de STIL-beurt van ronde 3: na 22 s stond de vraag er nog). Nu tikt Bliepo na ±20 s zelf ("Kijk, ik tik de som aan.") en gaat de les door. Niets weggehaald.
+
+## 1 december 2026: 2 kleine punten uit ronde 3 (keurder A)
+
+- Plussommen goud: na "Kijk, ik tik de som aan." komt niet meer de variant "Kijk, zo hoort het: …" maar "Zo is het: …". Bij gewoon antwoorden blijven beide zinnen bestaan.
+- Klok goud: na "Kijk, ik tik het aan: …" wacht de les 2,6 seconden voor de klok verder draait. Niets weggehaald.
+
+## 1 december 2026: nog 2 punten uit ronde 3
+
+- Splitsen extra goud: oude beginzinnen "Vandaag werken we met een splitsmachine." en "We gaan samen werken met een splitsmachine." (er staat geen machine in beeld).
+
+## 1 december 2026: besluit Sara "doe wat je denkt dat het beste is"
+
+- Rekenmix 1, 2 en 3 goud: de tafel onder de dingen staat nu standaard aan (zonder tafel zien: `&tafel=0` in het adres). Rekenmix 4 en de oude lessen blijven zonder tafel.
+- Rekenmix 2 goud: volgorde van de 3 plaatjes was bij vraag 4 [2,0,1], vraag 6 [0,2,1], vraag 8 [2,0,1] (0 = weinig, 1 = veel, 2 = heel veel). Nu [1,2,0], [2,0,1], [0,2,1]. De oude Squla-les is niet veranderd; de inhoudscontrole laat alleen deze 3 afwijkingen toe.
+
+## 2 december 2026 · Splitsen als eerste proef: tekst zoals Synthesis, lettertype Work Sans
+Sara: zinnen die bij elkaar horen op 1 scherm, niet te veel tekst, hetzelfde lettertype als Synthesis. Alleen Splitsen (de andere gouden lessen wachten op haar akkoord). Back-up: `backups/voor-zinnen-samen-20261202/`.
+- Begin: "Fijn dat je er bent." weggelaten (nu "Hoi {naam}! We gaan … Kun jij deze 5 pionnen al splitsen?" = 3 zinnen; Synthesis: 2 tot 3). De groet-zin blijft in de andere lessen.
+- Eierdoos: 5 zinnen werden 3, allemaal op 1 scherm (eerst 2 stukken apart: functie `beschrijving` splitst niet meer).
+- Lettertype: Work Sans in deze les (was Figtree), `page.tsx` + `letterproef.css`.
+
+## 2 december 2026 · tekst zoals Synthesis: Splitsen extra
+Back-up: `backups/voor-zinnen-alle-20261202/`. Regel S86: wat bij elkaar hoort op 1 scherm, hooguit 3 korte zinnen.
+- Begin: "Bovenaan komt het totaal: alle stippen samen." en "Onderaan staan de 2 delen." stonden op 2 losse schermen → nu samen op 1 scherm; het licht volgt nog de zin die Bliepo zegt (eerst het totaal, dan de delen).
+- Andere manier voor 5: "… Kun jij het ook op een andere manier? Tik op de plus en de min bij de 2 delen onderaan. Het totaal blijft hetzelfde." (4 zinnen) → zonder "Het totaal blijft hetzelfde." (3 zinnen).
+- Eerste zin bij een foute splitsing: "Je hebt 3 en 3. Samen is dat 6. Dat is te weinig." → "Je hebt 3 en 3, samen 6. Dat is te weinig." (ook de versie "Je maakte …"); met de uitleg na de 2e keer nu 3 zinnen in plaats van 4.
+- "Het totaal is 5. Het staat altijd in de cirkel bovenaan." → "Het totaal is 5, en het staat altijd in de cirkel bovenaan." (met een lofzin van 2 zinnen erbij nu hooguit 3).
+- Uitleg bij de som: "Onderaan staan de delen: 3 en 2. Met een plus ertussen wordt dat 3 + 2." → "Onderaan staan de delen 3 en 2, met een plus ertussen: 3 + 2."; "Onderaan staan 3 en 2. Die tel je op in de som." → "Onderaan staan 3 en 2: die tel je op in de som."
+
+## 2 december 2026 · tekst zoals Synthesis: Vormen
+- Begin: "Vandaag maken we patronen af. Kijk: blauw, geel, blauw, geel. Dat komt steeds terug." (met "Hoi …!" 4 zinnen) → "Vandaag maken we patronen af. Blauw, geel, blauw, geel: dat komt steeds terug."
+- Ketting langer maken: de intro ("Maak de ketting langer. Kijk goed naar het patroon.") kwam eerst als eigen scherm, daarna de opdracht → nu samen op 1 scherm, hooguit 3 zinnen (een opdrachtversie die dan te lang is, wordt niet gekozen).
+- Puzzel: de intro ("Nu een puzzel. Kijk goed naar het patroon.") kwam eerst als eigen scherm → nu samen met de opdracht op 1 scherm (de kortste opdrachtversie die past).
+- Puzzel, 2e keer mis: "Dat stukje past daar niet." en de uitleg stonden op 2 losse schermen → samen op 1 scherm.
+- Ketting, 2e keer mis zonder gele rand: eerste zin en uitleg samen op 1 scherm als het samen hooguit 3 zinnen zijn (anders zoals het was).
+- Varianten die samen met de zin ervoor meer dan 3 zinnen worden, worden niet meer gekozen (regel in `passend`).
+
+## 2 december 2026 · tekst zoals Synthesis: Dagen van de week (Tijd)
+- Begin: "Kijk, de weektrein! Elke wagon is een dag. Samen zijn ze een week." (met "Hoi …!" 4 zinnen) → "Kijk, de weektrein! Elke wagon is een dag van de week."
+- 2e keer mis bij een getal (geen rand om een kaart): eerste zin en uitleg samen op 1 scherm als het hooguit 3 zinnen zijn.
+- Hint + vraag terug: alleen versies die samen hooguit 3 zinnen zijn (regel in `past`).
+
+## 2 december 2026 · tekst zoals Synthesis: Rekentaal
+- 2e keer mis zonder rand: eerste zin en uitleg samen op 1 scherm als het hooguit 3 zinnen zijn. Varianten die samen meer dan 3 zinnen worden, worden niet gekozen (regel in `passend`).
+
+## 2 december 2026 · tekst zoals Synthesis: Rekenmix 2
+- Varianten die samen met de zin ervoor meer dan 3 zinnen worden, worden niet gekozen (regel in `past`). Geen vragen of volgorde veranderd.
+
+## 2 december 2026 · tekst zoals Synthesis: Tellen
+- Begin: "Hoi …! Vandaag gaan we fruit tellen." en "Kijk, de appels liggen in rijen van 5." stonden op 2 losse schermen → samen op 1 scherm (3 zinnen); de bovenste rij licht nog alleen op tijdens die laatste zin.
+
+## 2 december 2026 · tekst zoals Synthesis: Tellen extra
+- Lijstje: eerst een eigen scherm "Dit is de laatste opdracht. Kijk, hier is een lijstje. Op het lijstje staat: …", daarna "Zet al het fruit van het lijstje neer. Kies eerst een soort fruit en tik dan op de vakjes." (5 zinnen op 2 schermen) → 1 scherm: "De laatste opdracht! Op het lijstje staat: … Kies een soort fruit en tik dan op de vakjes." De oude zinnen blijven in het zinnenbestand staan (`lijstOvergang`, `lijstOpdracht`).
+- Samen tellen: "We tellen de appels. Tik op elke appel. Ik tel mee." → "Tik op elke appel. Ik tel mee." (zo past het getal dat eronder komt erbij; ook de 2 andere versies).
+- Uitleg na de 2e keer in 1 zin (eerste zin + uitleg samen hooguit 3): "Eerst het ene fruit, dan het andere. Zo sla je niets over." → "…, dan het andere: zo sla je niets over."; "Elk fruit apart tellen helpt. Dan vergeet je er geen." → "…helpt, dan vergeet je er geen."; "Peren en pruimen horen allebei bij de vraag. Die tel je samen." → "…bij de vraag: die tel je samen."; "Je hebt er net 1 overgeslagen. We tellen ze rustig, stuk voor stuk." → "Je hebt er net 1 overgeslagen." (zo ook "Er ligt er nog 1 meer."); "Een stuk fruit dat je weer aantikt, gaat weg. Het getal in de opdracht zegt hoeveel er komen." → "Een stuk fruit dat je weer aantikt, gaat weg." (de 2e versie: "Het getal in de opdracht zegt hoeveel peren er komen."); "In de opdracht staat hoeveel er komen. Zoveel vakjes tik je aan." → "In de opdracht staat hoeveel vakjes je aantikt."
+- Lijstje mis: "Het fruit klopt nog niet met het lijstje. Kijk er nog eens naar." → "Het fruit klopt nog niet met het lijstje." (ook de andere versie); "De appels kloppen. Kijk nu naar de peren." → "De appels kloppen, kijk nu naar de peren." (zo ook "… kloppen al, nu nog …").
+
+## 2 december 2026 · tekst zoals Synthesis: alle 10 lessen van helper A (algemeen)
+- In Dagen, Geld, Getallenlijn, Huisnummers, Klok, Meer-minder, Meten, Minsommen, Plussommen en Plussommen extra: een stuk tekst met meer dan 3 zinnen (vooral na een fout: "wat je deed" + hint of uitleg + "Kom, we tellen samen.") komt nu in 2 stukken, zoals bij Splitsen: eerst de eerste zin, daarna de rest, steeds hooguit 3 zinnen per scherm. De zinnen zelf zijn niet veranderd. Nieuw bestand: `src/components/les/lessen/hooguit-3-zinnen.ts`. Back-up: `backups/voor-zinnen-alle-20261202/`.
+
+## 2 december 2026 · tekst zoals Synthesis: Dagen van de week
+- Er mist een dag: "Er ontbreekt een dag in de trein." (eigen scherm met pijl) + "Sleep de goede dag naar de lege plek." → samen op 1 scherm.
+
+## 2 december 2026 · tekst zoals Synthesis: Geld
+- De munten zoeken: "Kijk eens, wat veel geld! Daartussen liggen 3 munten van 1 euro." (eigen scherm) + "Zoek ze allemaal. Tik op elke munt van 1 euro." → 1 scherm; alleen opdrachtversies die samen hooguit 3 zinnen zijn ("Tik op alle munten van 1 euro.").
+- Hint + vraag terug: alleen versies die samen hooguit 3 zinnen zijn (regel in `past`). Was bijvoorbeeld 4: "Een briefje is van papier. Een munt niet. Waar ligt het briefje van 20 euro? Tik erop."
+
+## 2 december 2026 · tekst zoals Synthesis: Getallenlijn
+- Uitleg: "Het raketje begint bij de 0." (eigen scherm) + "Laat het raketje springen tot de 3. Tik steeds op het volgende getal." → 1 scherm (3 zinnen); de 0 licht op tot de opdracht gezegd is.
+- Wat is meer: "Het raketje zoekt graag sterren. Gisteren vond het er 13. Vandaag vond het er 14. Wat is meer: 13 of 14?" (4) → "Het raketje zoekt graag sterren. Gisteren vond het er 13, vandaag 14. Wat is meer: 13 of 14?"
+- Op volgorde: "Sleep een kaart naar een vak. Of tik op een kaart." → "Sleep een kaart naar een vak, of tik op een kaart." (met de vraag 3 zinnen in plaats van 4).
+
+## 2 december 2026 · tekst zoals Synthesis: Huisnummers
+- Vraagteken en lege plek: "Kijk, op 1 bordje staat een vraagteken." / "Er ontbreekt 1 huis in de straat." (eigen scherm) + de vraag → samen op 1 scherm. Bij terugtellen blijft "Nu lopen we terug." apart (daarna telt Bliepo hardop terug langs de huizen).
+
+## 2 december 2026 · tekst zoals Synthesis: Klok
+- Eigen getal: "Dit is de oranje wijzer. Die wijst een getal aan." (eigen scherm) + "Zet de oranje wijzer op jouw 3." → 1 scherm (3 zinnen).
+
+## 2 december 2026 · tekst zoals Synthesis: Meer-minder
+- Naar de koekjes: "Nu iets anders: 3 kaarten met koekjes." (eigen scherm) + "Waar liggen de meeste koekjes? Tik op die kaart." → 1 scherm. De 2e versie "Nu doen we iets anders. Kijk, hier zijn 3 kaarten met koekjes." → "Kijk, nu doen we iets anders: 3 kaarten met koekjes."
+
+## 2 december 2026 · tekst zoals Synthesis: Meten
+- De intro (wat er in beeld is) staat niet meer op een eigen scherm, maar samen met de vraag.
+- Vraag 1: "Kijk naar de schilderijen op de muur. Wat klopt er? Kies er 2. Tik op de kaartjes." (4) → "Wat klopt er bij de schilderijen op de muur? Kies er 2. Tik op de kaartjes."
+- Vraag 3: "Hier zijn 4 tafels met borden." + "Zet de tafels op volgorde. Van klein naar groot. Sleep een plaatje naar een leeg vak. Tikken mag ook." → "Hier zijn 4 tafels met borden. Zet de tafels op volgorde, van klein naar groot. Sleep een plaatje naar een leeg vak, of tik erop."
+- Vraag 5: "Hier liggen 2 kaartjes. Kaartje 2 ligt op zijn kant." + "Wat klopt? Zijn ze even groot, of niet even groot?" → "Hier liggen 2 kaartjes. Kaartje 2 ligt op zijn kant. Zijn ze even groot, of niet even groot?"
+- Vraag 7: "Kijk naar de 2 speelmatten. Ze zijn gemaakt van puzzelstukken." + "Wat klopt? Zijn ze even groot? Is mat 1 groter? Of is mat 2 groter?" → "Kijk naar de 2 speelmatten. Ze zijn gemaakt van puzzelstukken. Zijn ze even groot, of is mat 1 of mat 2 groter?" (zelfde vraag als bij vraag 8).
+- Vraag 9: "Op de tafel liggen blaadjes papier. Ze liggen over de hele tafel." + "Hoe groot is de tafel? Tik de blaadjes aan als je telt. Typ dan het getal." → "Over de hele tafel liggen blaadjes papier. Hoe groot is de tafel? Tik de blaadjes aan als je telt en typ dan het getal."
+
+## 2 december 2026 · tekst zoals Synthesis: Minsommen
+- Uitleg: "Kijk, hier zijn stippen en een plusknop. Die helpen ons straks bij het aftrekken." (eigen scherm) + "Tik op de plusknop met de gele rand." → 1 scherm (3 zinnen).
+- Schoolbord: "Kijk, nu staan de minsommen op het schoolbord." (eigen scherm) + "Hoeveel is 8 − 5?" → 1 scherm.
+
+## 2 december 2026 · tekst zoals Synthesis: Plussommen
+- Verhaaltje: "Hier ligt 1 taartje." / "Daar liggen er 4." / "Hoeveel taartjes zijn het samen?" stonden op 3 losse schermen → 1 scherm: elke zin komt onder de vorige terwijl Bliepo praat; het rondje gaat nog steeds mee naar het groepje dat hij noemt. Ook bij "Welke som hoort erbij?".
+- Samen tellen: "We beginnen bij 5. Tik op elk bruin brood daar. Ik tel mee." (met het getal eronder 4 zinnen) → "We beginnen bij 5. Tik op elk bruin brood daar, ik tel mee."
+
+## 2 december 2026 · tekst zoals Synthesis: Plussommen extra
+- Begin: "Hoi …! Vandaag rekenen we met tegels. Elke tegel heeft vakjes. Tel de vakjes, dan weet je welk getal het is." (4) → "Hoi …! Vandaag rekenen we met tegels. Tel de vakjes op een tegel, dan weet je welk getal het is."
+
+## 2 december 2026 · tekst zoals Synthesis: zinnen met licht per zin samen op 1 scherm (Rekenmix 2, 3, 4, Tellen, Rekentaal, Tijd, Vormen)
+- Waar Bliepo bij elke zin iets anders liet oplichten (15.61, 15.67), kwam elke zin op een eigen scherm, bijvoorbeeld "Je tikte weer op 3." en daarna apart "Dan zijn het er minder dan 6.", of bij Rekentaal "We zoeken het samen." / "In dit glas zit niets." / "En dit zit tot de rand vol." op 3 schermen. Nu staan ze samen op 1 scherm (hooguit 3 zinnen): de eerste zin blijft staan en de volgende komt eronder; het licht volgt nog steeds de zin die Bliepo zegt. Zijn het samen meer dan 3 zinnen, dan blijft het zoals het was (elke zin een eigen scherm). Nieuw hulpbestand: `src/components/les/lessen/squla-zeg-samen.ts`. Geen zinnen weggehaald.
+- Rekenmix 2: de 3 zinnen bij "samen kijken" (bij elk plaatje 1 zin) en de eerste zin + uitleg na de 2e keer.
+- Rekenmix 3 en 4, Tellen: de eerste zin + uitleg na de 2e keer.
+- Rekentaal: eerste zin + uitleg na de 2e keer; de samen-zin met de stappen van samen doen.
+- Tijd: eerste zin + uitleg na de 2e keer; de samen-zin met de wagons die Bliepo aanwijst.
+- Vormen: eerste zin + uitleg na de 2e keer (keuze en ketting); bij samen doen "het stukje dat terugkomt" en "hier komt dus …" samen.
+
+## 2 december 2026 · tekst zoals Synthesis: aanvulling (helper A)
+- Geld: is de hint zelf al 3 zinnen, dan eerst de hint en daarna de vraag alleen (was: "Dit geld is niet rond. Het is een briefje. Lees het getal erop. Hoeveel euro is dit, denk je?" op 1 scherm).
+- Meten, samen tellen: "Nu jij! Tik op elk stuk van mat 2. Ik tel mee." → "Nu jij! Tik op elk stuk van mat 2, ik tel mee." (zo ook "… elk geel hokje, ik tel mee."), zodat het getal eronder er nog bij past.
+- Plussommen, samen tellen met stippen: "We beginnen bij 5. Tik op elke blauwe stip. Ik tel mee." → "…, ik tel mee."
+
+## 2 december 2026 · Klok: begin van 4 naar 3 zinnen (S86)
+Het begin had na "Hoi {naam}!" nog 3 zinnen. Nu 2, dezelfde betekenis.
+- "Vandaag lezen we op de klok hoe laat het is. We kijken naar de wijzers. Kun jij al klokkijken?" → "Vandaag lezen we op de klok hoe laat het is. Kun jij al klokkijken?"
+- "We gaan samen klokkijken. De wijzers laten zien hoe laat het is. Kun jij de klok al lezen?" → "We gaan samen klokkijken met de wijzers. Kun jij de klok al lezen?"
+- "Vandaag leren we klokkijken. We kijken naar de wijzers en lezen het uur. Lukt jou dat al?" → "Vandaag leren we het uur lezen op de klok. Lukt jou dat al?"
+
+## 2 december 2026 · Terugkomen bij Klok en Getallenlijn: opening in 2 stukken (S86)
+Bij "opnieuw doen" of "verdergaan" kwamen de terugzin, de groet en de beginzin samen in 1 stuk (tot 5 zinnen). Nu: de terugzin eerst, daarna de groet met de beginzin (hooguit 3 zinnen). De zinnen zelf zijn niet veranderd. Zonder terugzin (gewoon beginnen) is er niets veranderd.
+Ook: scripts/speelcontrole.mjs geeft geen fout meer als de startlaag (de afspeelknop in het begin) nog over de eerste knop ligt; hij wacht dan even. Daardoor liep Splitsen extra in de test vast, niet in de les zelf.
+
+## 2 december 2026 · Minsommen: de machine draait ook na de 2e fout (zoals de oude les)
+Sara: "precies hoe de oude les in elkaar zat". In de oude les draaide de machine (geluid, blokjes, stoom) ook na de 2e fout. In de gouden les kwamen dan alleen de stippen. Nu komen de stippen (samen voordoen) en daarna draait de machine nog 1 keer met 2 korte zinnen: "De machine haalt er 5 af. Dan komen er 5 blokjes uit." Er is niets weggehaald.
+
+## 2 december 2026 · antwoordkeuzes: Minsommen (S87)
+Sara: "veel antwoorden zijn 5 6 7 of 1 2 3". Het goede antwoord is bij elke vraag gelijk gebleven; alleen de foute keuzes wisselen nu (soms vlak naast, soms verder weg, soms een getal uit de som). Ligt een keuze 3 of meer van het antwoord, dan zegt Bliepo geen "bijna" en geen "iets" ("Dat is iets te veel." wordt "Dat is te veel.").
+- Vraag 1 (10 − 3): 6, 7, 8 → 4, 7, 8
+- Vraag 2 (10 − 5): 4, 5, 6 → 3, 5, 10
+- Vraag 3 (10 − 1): 8, 9, 10 → niet veranderd
+- Vraag 4 (10 − 4): 5, 6, 7 → 4, 6, 7
+- Vraag 5 (10 − 2): 7, 8, 9 → 6, 8, 10
+- Vraag 6 (8 − 5): 2, 3, 4 → 1, 3, 5
+- Vraag 7 (9 − 3): 6, 7, 8 → 4, 6, 9
+- Vraag 8 (7 − 3): 3, 4, 5 → niet veranderd
+- Vraag 9 (10 − 6): 4, 5, 6 → 4, 6, 8
+- Vraag 10 (6 − 4): 1, 2, 3 → 2, 4, 6
+- Vraag 11 (9 − 6): 2, 3, 4 → 2, 3, 7
+- Vraag 12 (8 − 4): 3, 4, 5 → 1, 4, 8
+- Vraag 13 (6 − 5): 1, 2, 3 → 1, 2, 6
+- Vraag 14 (10 − 5): 4, 5, 6 → 4, 5, 7
+- Vraag 15 (7 − 5): 2, 3, 4 → 2, 4, 5
+
+## 2 december 2026 · antwoordkeuzes: Meer of minder, kralen tellen (S87)
+Het goede antwoord is gelijk gebleven. De koekjesvragen (9 t/m 15) zijn niet veranderd: daar zijn de getallen de koekjes zelf. Bij een keuze 3 of meer ervandaan geen "bijna" en geen "iets".
+- Vraag 1 (9 kralen): 9, 10, 11 → 5, 9, 10
+- Vraag 2 (12 kralen): 11, 12, 13 → 8, 12, 14
+- Vraag 3 (16 kralen): 15, 16, 17 → niet veranderd
+- Vraag 4 (13 kralen): 13, 14, 15 → 10, 13, 14
+- Vraag 5 (10 kralen): 8, 9, 10 → 7, 10, 11
+- Vraag 6 (17 kralen): 15, 16, 17 → 15, 17, 19
+- Vraag 7 (11 kralen): 10, 11, 12 → niet veranderd
+- Vraag 8 (14 kralen): 12, 13, 14 → 13, 14, 17
+
+## 2 december 2026 · antwoordkeuzes: Plussommen (S87)
+Het goede antwoord is gelijk gebleven. Ook 1 uitlegzin aangepast, omdat hij nu na "Dat zijn er te veel." kon komen en dan "zijn er" herhaalde: "Het zijn er een paar minder." → "Het zijn een paar broden minder." (met het lekkers van de vraag).
+- Vraag 1 (1 + 4): 4, 5, 6, 1 → niet veranderd
+- Vraag 2 (5 + 2): 6, 7, 8, 3 → 3, 5, 7, 9
+- Vraag 3 (4 + 5): 8, 9, 10, 1 → 1, 5, 6, 9
+- Vraag 4 (2 + 6): 7, 8, 4, 9 → niet veranderd
+- Vraag 6 (toonbank 5 + 3): 9, 7, 8 → 3, 8, 10
+- Vraag 7 (toonbank 6 + 4): 10, 8, 9 → 2, 9, 10
+- Vraag 9 (4 + 4): 4, 8, 7, 0 → niet veranderd
+- Vraag 10 (2 + 5): 6, 7, 8, 2 → 2, 3, 7, 10
+- Vraag 11 (3 + 6): 8, 9, 10, 3 → niet veranderd
+- Vraag 13 (toonbank 2 + 6): 7, 9, 8 → niet veranderd
+- Vraag 15 (7 + 2): 8, 9, 10, 5 → 5, 7, 9, 10
+- Vraag 16 (5 + 5): 5, 10, 9, 0 → niet veranderd
+- Vraag 5, 8, 12, 14 (welke som, verbinden): niet veranderd
+
+## 2 december 2026 · antwoordkeuzes: Plussommen extra (S87)
+De keuzes worden hier uitgerekend uit het getal. Was: het goede getal en de 2 buren (bij tegel 5: 4, 5, 6). Nu: het goede getal, 1 buur en 1 getal 2 tot 4 verder, steeds een andere kant (bij tegel 5: 1, 5, 6; bij tegel 2: 1, 2, 6; bij tegel 7: 5, 7, 8). Bij 2 tegels samen gaan de keuzes nu tot 10 (was tot 18; de sommen zijn hooguit 9). "Bijna", "iets" en "net" zegt Bliepo alleen als er nog 2 keuzes vlakbij liggen; "dichtbij" ook. Anders: "Je koos 6. Ik kom op een ander getal." De omdraaivraag (9, 10, 11) is niet veranderd.
+
+## 2 december 2026 · antwoordkeuzes: Getallenlijn (S87)
+Het goede antwoord is gelijk gebleven.
+- Vraag 1 (raketje bij 6): 7, 5, 6 → 7, 4, 6
+- Vraag 3 (raketje bij 9): 8, 9, 10 → 6, 9, 10
+- De andere vragen en de uitlegvraag (2, 3, 4 sprongen: elke foute keuze is een eigen denkfout) zijn niet veranderd.
+
+## 2 december 2026 · antwoordkeuzes: Rekenmix 1 (tellen) (S87)
+Het goede antwoord en de volgorde van de vragen zijn gelijk gebleven; alleen foute keuzes zijn vervangen.
+- Vraag 1 (appel, goed 7): 8, 6, 7 → 7, 4, 8
+- Vraag 2 (bal, goed 10): 10, 11, 9 → 10, 8, 11
+- Vraag 3 (potlood, goed 6): 5, 6, 7 → 6, 8, 5
+- Vraag 4 (auto, goed 9): 9, 8, 10 → 9, 6, 10
+- Vraag 5 (bloem, goed 12): 11, 12, 13 → 12, 11, 9
+- Vraag 6 (knikker, goed 5): 5, 4, 6 → 5, 7, 3
+- Vraag 8 (appel, goed 11): 12, 11, 10 → 11, 13, 10
+- Vraag 9 (auto, goed 8): 7, 8, 9 → 8, 6, 11
+- Vraag 11 (bloem, goed 12): 12, 11, 13 → 12, 8, 11
+- Vraag 12 (ster, goed 11): 11, 10, 12 → 11, 9, 12
+- Vraag 13 (appel, goed 9): 9, 8, 10 → 9, 12, 8
+- Vraag 15 (auto, goed 8): 8, 7, 9 → 8, 4, 10
+
+## 2 december 2026 · antwoordkeuzes: Rekenmix 3 (wat zit erin?) (S87)
+Het goede antwoord en de volgorde van de vragen zijn gelijk gebleven; alleen foute keuzes zijn vervangen.
+- Vraag 1 (6 in totaal, 2 buiten, goed 4): 4, 5, 3 → 4, 2, 6
+- Vraag 3 (8 in totaal, 5 buiten, goed 3): 4, 3, 2 → 3, 1, 5
+- Vraag 4 (10 in totaal, 7 buiten, goed 3): 3, 4, 2 → 3, 7, 1
+- Vraag 5 (9 in totaal, 4 buiten, goed 5): 5, 6, 4 → 5, 9, 3
+- Vraag 6 (7 in totaal, 4 buiten, goed 3): 2, 3, 4 → 3, 7, 2
+- Vraag 7 (9 in totaal, 2 buiten, goed 7): 7, 6, 8 → 7, 4, 8
+- Vraag 8 (10 in totaal, 4 buiten, goed 6): 6, 5, 7 → 6, 4, 3
+- Vraag 9 (7 in totaal, 2 buiten, goed 5): 4, 5, 6 → 5, 3, 7
+- Vraag 10 (8 in totaal, 7 buiten, goed 1): 2, 1, 3 → 1, 7, 3
+- Vraag 11 (6 in totaal, 5 buiten, goed 1): 1, 2, 3 → 1, 6, 2
+- Vraag 12 (10 in totaal, 2 buiten, goed 8): 8, 9, 7 → 8, 5, 10
+- Vraag 13 (5 in totaal, 1 buiten, goed 4): 3, 4, 5 → 4, 1, 2
+- Vraag 14 (9 in totaal, 5 buiten, goed 4): 4, 3, 5 → 4, 5, 9
+- Vraag 15 (8 in totaal, 4 buiten, goed 4): 5, 4, 3 → 4, 6, 2
+
+## 2 december 2026 · antwoordkeuzes: Rekenmix 4 (tellen, druk plaatje, 2 rijen samen) (S87)
+Het goede antwoord en de volgorde van de vragen zijn gelijk gebleven; alleen foute keuzes zijn vervangen.
+- Vraag 1 (druk, raket, goed 8): 10, 8, 9 → 8, 12, 6
+- Vraag 2 (tel, knoop, goed 6): 5, 7, 6 → 6, 9, 5
+- Vraag 3 (tel, planeet, goed 11): 11, 10, 12 → 11, 10, 8
+- Vraag 4 (samen, bal, goed 4): 3, 4, 5 → 4, 3, 6
+- Vraag 5 (samen, appel, goed 6): 6, 7, 5 → 6, 3, 7
+- Vraag 6 (druk, ufo, goed 5): 4, 5, 6 → 5, 8, 4
+- Vraag 7 (tel, aardbei, goed 5): 5, 6, 4 → 5, 7, 3
+- Vraag 8 (tel, raket, goed 12): 12, 11, 10 → 12, 10, 9
+- Vraag 9 (samen, knikker, goed 4): 4, 5, 3 → 4, 2, 5
+- Vraag 10 (samen, bal, goed 7): 7, 6, 8 → 7, 3, 9
+- Vraag 11 (druk, satelliet, goed 6): 6, 7, 8 → 6, 9, 4
+- Vraag 12 (tel, kraal, goed 4): 3, 5, 4 → 4, 7, 3
+- Vraag 13 (tel, ster, goed 9): 9, 8, 10 → 9, 5, 10
+- Vraag 14 (samen, appel, goed 8): 9, 8, 7 → 8, 4, 7
+- Vraag 15 (samen, knikker, goed 9): 9, 10, 8 → 9, 5, 11
+
+## 2 december 2026 · antwoordkeuzes: Tellen (fruit) (S87)
+Het goede antwoord en de volgorde van de vragen zijn gelijk gebleven; alleen foute keuzes zijn vervangen.
+- Vraag 1 (appel, goed 12): 10, 11, 12 → 12, 10, 14
+- Vraag 2 (peer, goed 11): 11, 12, 13 → 11, 9, 12
+- Vraag 3 (pruim, goed 13): 12, 13, 14 → 13, 9, 14
+- Vraag 4 (appel, goed 14): 14, 15, 16 → 14, 17, 13
+- Vraag 5 (peer, goed 12): 11, 12, 13 → 12, 16, 10
+- Vraag 6 (pruim, goed 15): 13, 14, 15 → 15, 12, 16
+- Vraag 7 (appel, goed 16): 15, 16, 17 → 16, 15, 18
+- Vraag 8 (peer, goed 13): 13, 14, 15 → 13, 10, 11
+- Vraag 9 (pruim, goed 17): 15, 16, 17 → 17, 13, 18
+- Vraag 10 (peer, goed 14): 13, 14, 15 → 14, 11, 16
+- Vraag 11 (appel, goed 13): 12, 13, 14 → 13, 16, 12
+- Vraag 12 (pruim, goed 16): 16, 17, 18 → 16, 13, 18
+- Vraag 13 (peer, goed 15): 14, 15, 16 → 15, 18, 11
+- Vraag 14 (appel, goed 17): 16, 17, 18 → 17, 15, 14
+- Vraag 15 (pruim, goed 11): 9, 10, 11 → 11, 10, 13
+
+## 2 december 2026 · antwoordkeuzes: Tijd, dagen van de week (S87)
+Het goede antwoord is gelijk gebleven.
+- Vraag 10 (Hoeveel dagen heeft een week?, goed 7): 6, 7, 8 → 5, 7, 8 (5 = de schooldagen)
+- De andere vragen (dagkaarten en 1, 2, 5 bij het weekend) zijn al afwisselend en niet veranderd.
+
+## 2 december 2026 · antwoordkeuzes: nagekeken zonder wijziging (S87)
+- Rekenmix 2 (plaatjes weinig, veel, heel veel), Rekentaal (voorwerpen in maat), Vormen (kleuren, vormen, dingen), Splitsen (1, 4, 5: de delen en het totaal), Splitsen extra (3, 2, 5; sommen; 5, 4, 32; alleen 8, 7, 6 bij het nieuwe totaal, uit het Synthesis-draaiboek), Tellen extra (soort fruit; 4, 6, 7): al afwisselend of goed te onderscheiden, niet veranderd.
+- Erbij voor de hints (geen hint veranderd, alleen varianten erbij): Rekenmix 1 en 4 kregen een paar extra zinnen voor keuzes die verder weg liggen ("Je koos 9. Dat zijn er te veel.", "Een paar heb je 2 keer geteld.", "Je hebt er een paar 2 keer geteld."); bij Tellen vallen zinnen met "dichtbij", "bijna", "scheelt" en "iets" weg als een keuze meer dan 2 van het goede getal ligt (zoals al bij Rekenmix).
+
+## 2 december 2026 · antwoordkeuzes: Klok (S87)
+- Klok 2 (12 uur): 12, 10, 11 → 12, 9, 11. Klok 4 (4 uur): 6, 4, 5 → 9, 4, 5. Het goede antwoord is gelijk. De andere klokken wisselden al af; de 13 bij "wat komt na de 12?" blijft (bewuste denkfout, doortellen).
+
+## 2 december 2026 · Plussommen: verbinden laat goed en fout zien (S88)
+Sara: bij verbinden wordt maar 1 foute som uitgelegd en je ziet niet welke verbindingen goed zijn. Nu: na het nakijken zijn goede lijnen groen en foute lijnen oranje (geen rood), Bliepo zegt "De groene lijnen kloppen." (alleen als er goede zijn) en noemt elke foute som met zijn eigen reactie (de bestaande reactiezinnen per som). Na de 2e fout krijgt elke foute som zijn eigen uitleg en wordt elke foute som samen met de stippen uitgerekend ("Nu 4 + 2.", dan tellen). Er is niets weggehaald. De kleur oranje geldt alleen in de gouden les (randLicht); de lijnkleur in de andere les is niet veranderd.
+
+## 2 december 2026 · Plus bakkerij: oplichten bij "hier" en "daar" (S89)
+- Niets weggehaald. Wel veranderd: het licht volgt nu per zin wat Bliepo zegt (hier = linker groepje, daar = rechter groepje, hier en daar = allebei, geen van beide = niets) en gaat meteen uit als de zin klaar is. Dit werkt nu ook bij de hint na een 1e fout, de uitleg na een 2e fout en bij "Hoeveel koekjes zijn er hier? En hoeveel daar?" (eerst hier, dan daar). Daarvoor lichtte alleen de eerste zin van de 1e fout en de verhaaltjes op.
+- Zinnen als "Hier komen er bij" en "Hier zie je" wijzen niets aan en laten dus niets oplichten.
+- Bestand: squla-plussommen-gouden.tsx (lichtVan, zegDoor, vraagMetKnoppen).
+
+## 2 december 2026 · Na "Nee" geen blije woorden meer (S90)
+- Getallenlijn: "Fijn, ik help je op weg." is nu "Geeft niks, ik help je op weg." Klok: "Prima! Dan gaan we het samen leren." is nu "Geeft niks. Dan gaan we het samen leren." Splitsen was al goed ("Geeft niks, …").
+- Alleen deze 3 lessen hebben een ja/nee-vraag aan het begin. Niets anders veranderd.
+
+## 2 december 2026 · Nee-zinnen: de 34 zinnen van Sara (S90)
+- Na "Nee" bij de vraag aan het begin kiest Bliepo nu 1 van Sara's 34 zinnen (nee-zinnen.ts), in Getallenlijn, Klok en Splitsen. De oude losse zinnen ("Geeft niks, ik help je op weg", "Dan doen we het samen. Ik help je.", "Geeft niks, dat leer je nu…") worden daar niet meer gebruikt; ze staan nog in de zinnenbestanden.
+- Zinnen over voordoen/uitleggen/laten zien (6, 15, 16, 24, 28 en 3) staan uit, omdat Bliepo na Nee niet echt eerst voordoet.
+
+## 2 december 2026 · Oplichten per zin in alle gouden lessen (S89)
+- Niets weggehaald, geen zinnen of antwoorden veranderd. In 20 lessen (alle behalve Plus bakkerij, dat ik zelf deed) licht nu per zin op wat Bliepo noemt, en gaat het licht uit zodra de zin klaar is. Kopieën van de bestanden van vóór deze wijziging: backups/voor-s89-20261202/.
+- Nieuw: licht-per-zin.ts. Aangepast: de 20 lesbestanden, squla-extra-basis.ts, vlak Meer-minder en vlak Minsommen.
+- Nog niet opgelost (keuzes voor Sara): licht blijft staan zolang het kind sleept of tikt (15.67); Meten noemt soms voorwerpen zonder licht; Huisnummers kan 2 huizen niet tegelijk laten oplichten; Splitsen extra kan delen en totaal niet tegelijk laten oplichten.

@@ -111,6 +111,9 @@ export const ZIN = {
   /* Sara 20 nov 2026 (Ronde 53): Bliepo leest het lijstje voor zoals het er staat, met "keer" voor het teken ×. */
   lijstOvergang: () => `Dit is de laatste opdracht. Kijk, hier is een lijstje. ${lijstZin()}`,
   lijstOpdracht: "Zet al het fruit van het lijstje neer. Kies eerst een soort fruit en tik dan op de vakjes.",
+  /** S86 (Sara, 2 dec 2026): het lijstje en de opdracht samen op 1 scherm, 3 korte zinnen. Was 2 schermen: eerst
+      lijstOvergang ("Dit is de laatste opdracht. Kijk, hier is een lijstje. Op het lijstje staat: …"), dan lijstOpdracht. */
+  lijstStart: () => `De laatste opdracht! ${lijstZin()} Kies een soort fruit en tik dan op de vakjes.`,
   lijstHand: ["Tik op een leeg vakje.", "Zoek een leeg vakje en tik erop."],
   /** Handje terwijl er nog geen soort fruit gekozen is (besluit Sara 21 nov: bij het begin is niets gekozen). */
   lijstHandKies: ["Tik eerst op een soort fruit in het lijstje.", "Kies eerst een soort fruit in het lijstje."],
@@ -118,7 +121,10 @@ export const ZIN = {
   lijstVoor: () => lijstZin(),
   /** Samen tellen (2e fout, soort kiezen). */
   samenHelp: ["Kom, we tellen samen.", "Weet je wat? We tellen samen.", "Geeft niks. We tellen samen.", "Ik help je even. We tellen samen.", "Ik doe mee. We tellen samen."],
-  samenSoort: (f: Fruit) => [`We tellen de ${f.naam}. Tik op elke ${f.een}. Ik tel mee.`, `We tellen de ${f.naam}. Tik elke ${f.een} aan. Ik zeg het getal.`, `Nu de ${f.naam}. Tik op elke ${f.een}. Ik tel hardop mee.`],
+  /* 2 dec 2026 (S86): 2 zinnen, zodat het getal dat Bliepo bij elke tik eronder zet erbij past (hooguit 3 op 1 scherm). Was:
+     "We tellen de appels. Tik op elke appel. Ik tel mee." / "We tellen de appels. Tik elke appel aan. Ik zeg het getal." /
+     "Nu de appels. Tik op elke appel. Ik tel hardop mee." */
+  samenSoort: (f: Fruit) => [`Tik op elke ${f.een}. Ik tel mee.`, `Tik elke ${f.een} aan. Ik zeg het getal.`, `Tik op alle ${f.naam}. Ik tel hardop mee.`],
   samenTwee: (a: Fruit, b: Fruit) => [`Tik op elke ${a.een} en elke ${b.een}. Ik tel mee.`, `Tik alle ${a.naam} en ${b.naam} aan. Ik zeg het getal.`],
   samenHand: (f: Fruit) => [`Tik op een ${f.een} zonder nummer.`, `Zoek een ${f.een} zonder nummer en tik erop.`, `Welke ${f.een} heeft nog geen nummer? Tik erop.`],
   samenHandTwee: (a: Fruit, b: Fruit) => [`Tik op een ${a.een} of ${b.een} zonder nummer.`, `Zoek een ${a.een} of ${b.een} zonder nummer en tik erop.`],
@@ -128,7 +134,7 @@ export const ZIN = {
   samenZelf: (n: number, f: Fruit) => [`Kijk, ik tel de rest. Het zijn er ${gk(n, f)}.`, `Kijk, ik tel even verder. Het zijn er ${gk(n, f)}.`],
   samenZelfTwee: (n: number) => [`Kijk, ik tel de rest. Het zijn er ${gw(n)}.`, `Kijk, ik tel even verder. Het zijn er ${gw(n)}.`],
   /** Samen maken (2e fout bij maken en bij het lijstje). */
-  maakHelp: ["Ik help je. Jij tikt en ik tel mee.", "Kom, we doen het samen. Jij tikt, ik tel.", "Weet je wat? Jij tikt en ik tel hardop.", "Geeft niks. Jij tikt en ik tel mee."],
+  maakHelp: ["Kom, we maken ze samen. Ik zeg de getallen.", "Kom, we doen het samen. Ik tel de vakjes voor je.", "Weet je wat? We vullen ze samen, ik tel hardop.", "Geeft niks. We maken ze samen en ik tel."],
   maakSamenZin: (f: Fruit) => [`Tik op een leeg vakje voor een ${f.een}.`, `Tik steeds op een leeg vakje. Dan komt er een ${f.een}.`],
   /** Het getal staat er 1 keer (was: "En 4. Samen maakten we 4 peren."). */
   maakKlaar: (n: number, f: Fruit) => [`En ${gk(n, f)}! Nu liggen alle ${f.naam} er.`, `En ${gk(n, f)}. Samen hebben we alle ${f.naam} neergezet.`],
@@ -151,9 +157,9 @@ export const ZIN = {
   /** Onder 40% goed in 1 keer (Sara, 26 nov 2026): warm en eerlijk, geen lof voor een uitslag die er niet is, nooit "slecht" of "fout". */
   eindWeinig: ["De les is af. Van oefenen word je steeds beter!", "Jij hebt de hele les gedaan. Fijn dat je doorging!", "We oefenen dit samen nog een keer. Dan gaat het steeds beter.", "Je bent klaar! Door te oefenen leer jij dit."],
   /** Na de leerzin (Sara, 26 nov 2026, haar eigen woorden): de kaart met het onderwerp licht op en moet aangetikt worden. */
-  eindTikKaart: "Tik op de kaart om hem af te vinken.",
+  eindTikKaart: "Tik maar op de kaart.",
   /** Aanmoediging bij het hulphandje tijdens samen tellen en samen maken (het kind moet tikken; 14.35). */
-  aanmoedigTikken: ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."],
+  aanmoedigTikken: ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."],
   weerGekozen: (f: Fruit) => `Je koos weer de ${f.naam}.`,
 };
 
@@ -191,7 +197,8 @@ const SCHERM_SOORT = "knoppen even weg; het gekozen fruit blijft helder en heeft
 /** De hints bij "van welk fruit zie je er N?" (zonder het antwoord; de 3e zegt nog eens wat we zoeken, 14.32). */
 const HINT_SOORT = (n: number) => ["Tel ook het andere fruit. Een stipje op het fruit helpt je.", "Tel elk fruit apart. Zet een stipje op wat je al geteld hebt.", `We zoeken het fruit waar je er ${gw(n)} van ziet. Tik op het fruit voor een stipje.`];
 /** De uitleg na de 2e fout (uitleg, geen opdracht). */
-const UITLEG_SOORT = ["Als je elk fruit apart telt, weet je het zeker.", "Eerst het ene fruit, dan het andere. Zo sla je niets over.", "Elk fruit apart tellen helpt. Dan vergeet je er geen."];
+/* 2 dec 2026 (S86: eerste zin + uitleg samen hooguit 3 zinnen): elke versie 1 zin (was: "Eerst het ene fruit, dan het andere. Zo sla je niets over." en "Elk fruit apart tellen helpt. Dan vergeet je er geen."). */
+const UITLEG_SOORT = ["Als je elk fruit apart telt, weet je het zeker.", "Eerst het ene fruit, dan het andere: zo sla je niets over.", "Elk fruit apart tellen helpt, dan vergeet je er geen."];
 const EERSTE_SOORT = (f: Fruit, c: number, n: number) => [`Bij de ${f.naam} tel ik er ${gk(c, f)}, niet ${gw(n)}.`, `Je koos de ${f.naam}. Ik tel er ${gk(c, f)}.`, `${f.naam[0].toUpperCase()}${f.naam.slice(1)}? Daar tel ik er ${gk(c, f)}.`, `Je koos de ${f.naam}. Dat zijn er ${gk(c, f)}.`, `Je tikte op de ${f.naam}. Daar liggen er ${gk(c, f)} van.`];
 const WEER_SOORT_UITLEG = ["Elk fruit tel je apart, stuk voor stuk.", "We tellen elk fruit apart. Zo weten we het zeker."];
 
@@ -227,7 +234,8 @@ export function tweeFout(x: string): FoutV {
     return metV({ code: "een-soort-vergeten", soort: "een-soort-vergeten", denkfout: "telde maar 1 van de 2 soorten", scherm: schermTwee }, 0, {
       eerste: [`Je koos ${gw(c)}. Dat is nog niet genoeg.`, `${gw(c)}? Dat zijn er nog niet genoeg.`, `Je tikte op ${gw(c)}. Dat is nog te weinig.`],
       hint: ["Tel de peren en de pruimen. Ze tellen allebei mee.", "Tel eerst de peren en dan de pruimen. Ze horen er allebei bij."],
-      uitleg: ["Peren en pruimen horen allebei bij de vraag. Die tel je samen.", "De peren en de pruimen tellen allebei mee."],
+      /* 2 dec 2026 (S86): 1 zin (was: "Peren en pruimen horen allebei bij de vraag. Die tel je samen."). */
+      uitleg: ["Peren en pruimen horen allebei bij de vraag: die tel je samen.", "De peren en de pruimen tellen allebei mee."],
       weerEerste: ["Je telde weer maar 1 van de 2.", "Dat is weer maar 1 van de 2."],
       weerUitleg: ["De peren en de pruimen tel je samen.", "De peren en de pruimen horen bij elkaar."],
     });
@@ -235,7 +243,8 @@ export function tweeFout(x: string): FoutV {
     return metV({ code: "te-weinig-samen", soort: "te-weinig-samen", denkfout: "telde er 1 te weinig (sloeg er 1 over)", scherm: "knoppen even weg; peren en pruimen blijven helder; Bliepo's scherm 1,5 s rood", noot: "richting niet genoemd: dan bleef er maar 1 keuze over" }, 0, {
       eerste: [`Je koos ${gw(c)}. Je zit er dichtbij.`, `${gw(c)}? Dat is heel dichtbij.`, `Bijna! ${gw(c)} is het net niet.`],
       hint: ["Tel nog eens, eerst de peren en dan de pruimen. Zet stipjes op wat je geteld hebt.", "Tel ze nog eens rustig. Een stipje op elk stuk fruit helpt je."],
-      uitleg: [`Je hebt er net ${gw(1)} overgeslagen. We tellen ze rustig, stuk voor stuk.`, `Er ligt er nog ${gw(1)} meer. We tellen ze rustig, stuk voor stuk.`],
+      /* 2 dec 2026 (S86): zonder "We tellen ze rustig, stuk voor stuk." (meteen daarna komt "We tellen samen."). */
+      uitleg: [`Je hebt er net ${gw(1)} overgeslagen.`, `Er ligt er nog ${gw(1)} meer.`],
       weerEerste: ["Je zit er weer dichtbij.", "Weer heel dichtbij."],
       weerUitleg: ["We tellen ze rustig, stuk voor stuk."],
     });
@@ -259,14 +268,17 @@ export function maakFout(c: number): FoutV {
     return metV({ code: "te-veel-gemaakt", soort: "te-veel-gemaakt", denkfout: "maakte er te veel", scherm: schermMaak }, 0, {
       eerste: [`Je zette ${stuks(c, f)} neer. Dat zijn er te veel.`, `Ik tel ${stuks(c, f)}. Dat zijn er te veel.`, `Er liggen nu ${stuks(c, f)}. Zo veel hoeven er niet.`, ...(c >= MAAK.n + 2 ? [`Je zette ${stuks(c, f)} neer. Dat zijn er een paar meer dan nodig.`] : [])],
       hint: ["Tik op een peer om hem weer weg te halen.", "Tik op een peer. Dan gaat hij weer weg."],
-      uitleg: ["Een stuk fruit dat je weer aantikt, gaat weg. Het getal in de opdracht zegt hoeveel er komen.", "Het getal in de opdracht zegt hoeveel peren er komen. Een peer die je aantikt, gaat weer weg."],
+      /* 2 dec 2026 (S86): 1 zin per versie (was: "Een stuk fruit dat je weer aantikt, gaat weg. Het getal in de opdracht zegt
+         hoeveel er komen." en "Het getal in de opdracht zegt hoeveel peren er komen. Een peer die je aantikt, gaat weer weg."). */
+      uitleg: ["Een stuk fruit dat je weer aantikt, gaat weg.", "Het getal in de opdracht zegt hoeveel peren er komen."],
       weerEerste: ["Je zette er weer te veel neer.", "Het zijn er weer te veel."],
       weerUitleg: ["Een peer die je weer aantikt, gaat weg.", "Een peer gaat weg als je hem aantikt."],
     });
   return metV({ code: "te-weinig-gemaakt", soort: "te-weinig-gemaakt", denkfout: "maakte er te weinig", scherm: schermMaak }, 0, {
     eerste: [`Je zette ${stuks(c, f)} neer. Dat zijn er nog niet genoeg.`, `Ik tel ${stuks(c, f)}. Dat zijn er nog niet genoeg.`, `Er liggen nu ${stuks(c, f)}. Er moeten er meer komen.`],
     hint: ["Tik op een leeg vakje. Dan komt er een peer bij.", "Tik nog op een leeg vakje voor een peer erbij."],
-    uitleg: ["In de opdracht staat hoeveel er komen. Zoveel vakjes tik je aan.", "Het getal in de opdracht zegt hoeveel peren er komen."],
+    /* 2 dec 2026 (S86): 1 zin (was: "In de opdracht staat hoeveel er komen. Zoveel vakjes tik je aan."). */
+    uitleg: ["In de opdracht staat hoeveel vakjes je aantikt.", "Het getal in de opdracht zegt hoeveel peren er komen."],
     weerEerste: ["Je zette er weer te weinig neer.", "Het zijn er weer te weinig."],
     weerUitleg: ["Een leeg vakje dat je aantikt, krijgt een peer.", "In een leeg vakje dat je aantikt, komt een peer."],
   });
@@ -287,9 +299,20 @@ export function lijstFout(tel: number[]): FoutV {
   const naam = (f: Fruit) => `de ${f.naam}`;
   const groot = (z: string) => `${z[0].toUpperCase()}${z.slice(1)}`;
   let eerste: string[];
-  if (goed.length === 0) eerste = ["Het fruit klopt nog niet met het lijstje. Kijk er nog eens naar.", "In de vakjes ligt nog niet wat op het lijstje staat. Kijk er nog eens naar."];
-  else if (mis.length === 1) eerste = [`De ${goed.map((r) => r.f.naam).join(" en de ")} kloppen. Kijk nu naar ${naam(mis[0].f)}.`, `De ${goed.map((r) => r.f.naam).join(" en de ")} kloppen al. Nu nog ${naam(mis[0].f)}.`];
-  else eerste = [`${groot(naam(goed[0].f))} kloppen. Kijk naar ${mis.map((r) => naam(r.f)).join(" en ")}.`, `${groot(naam(goed[0].f))} kloppen al. Nu nog ${mis.map((r) => naam(r.f)).join(" en ")}.`];
+  /* 2 dec 2026 (S86: eerste zin + uitleg samen hooguit 3 zinnen): elke versie 1 zin. Was: "Het fruit klopt nog niet met het
+     lijstje. Kijk er nog eens naar.", "De appels kloppen. Kijk nu naar de peren.", "De appels kloppen al. Nu nog de peren." */
+  if (goed.length === 0) eerste = ["Het fruit klopt nog niet met het lijstje.", "In de vakjes ligt nog niet wat op het lijstje staat."];
+  else if (mis.length === 1) eerste = [`De ${goed.map((r) => r.f.naam).join(" en de ")} kloppen, kijk nu naar ${naam(mis[0].f)}.`, `De ${goed.map((r) => r.f.naam).join(" en de ")} kloppen al, nu nog ${naam(mis[0].f)}.`];
+  else eerste = [`${groot(naam(goed[0].f))} kloppen, kijk naar ${mis.map((r) => naam(r.f)).join(" en ")}.`, `${groot(naam(goed[0].f))} kloppen al, nu nog ${mis.map((r) => naam(r.f)).join(" en ")}.`];
+  /* S51 (keurder B, 1 dec 2026): 2 soorten precies omgewisseld (bijvoorbeeld 7 appels en 4 peren): zeg dat het andersom is en wat er hoort. */
+  if (mis.length === 2) {
+    const [i, j] = regels.map((r, k) => (tel[k] !== r.n ? k : -1)).filter((k) => k >= 0);
+    if (tel[i] === regels[j].n && tel[j] === regels[i].n) {
+      const A = regels[i], B = regels[j];
+      /* Wat er hoort, zegt de hint erna ("Op het lijstje staat: 4 keer appel, …"); daarom hier geen getallen (S15/S16). */
+      eerste = [`Bij ${naam(A.f)} en ${naam(B.f)} is het net andersom.`, `Je hebt ${naam(A.f)} en ${naam(B.f)} omgewisseld.`];
+    }
+  }
   const eerstMis = regels.findIndex((r, i) => tel[i] !== r.n);
   const m = regels[eerstMis];
   const ikTel = tel[eerstMis] > 0 ? `Ik tel ${stuks(tel[eerstMis], m.f)}.` : `Ik tel nog geen ${m.f.naam}.`;

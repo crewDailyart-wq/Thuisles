@@ -47,6 +47,8 @@ import { percentageGoed } from "@/lib/les-kleuren";
 import { EIND_TIK_KAART, eindzin } from "../eindzinnen";
 import { BEVESTIG, LOF, LOF_KIJK_INDEX, MOMENT, NAAM_GROET, NAAM_LOF, ONDUIDELIJK, ONDUIDELIJK_NOG_1_KEER, OVERGANG, RM, TELREACTIE_JA, TELREACTIE_ROBOT, TELREACTIE_RM, VRAGEN, WISSEL_RM, foutReactie, foutenRm, gk, metNaam, opnieuwZin, plekken, type Fout, type Rijtje, type Rmvraag, type Varianten } from "./squla-rekenmix-gouden-zinnen";
 import { maakKiezer } from "./nooit-dubbel";
+import { losseZinnen } from "./hooguit-3-zinnen";
+import { zegPerLicht } from "./licht-per-zin";
 import { alleenBijKeuze } from "./squla-klok-gouden-zinnen";
 
 const LES_ID = "squla-rekenmix-mix1-1-gouden";
@@ -281,14 +283,42 @@ function zegOpdracht(l: Lesgids, zin: string): Promise<void> {
   return z;
 }
 
+/**
+ * S89 (Sara, 2 dec 2026): noemt de hint een plek ("Begin bovenaan", "Begin links", "ook de laatste"), dan licht precies
+ * dat op (de bovenste rij, de linker 2, het laatste ding) zolang Bliepo die zin zegt. "Rij voor rij" of "van links naar
+ * rechts" noemt geen ding: niets.
+ */
+function lichtHint(v: Rmvraag, zin: string): number[] {
+  if (/begin bovenaan/i.test(zin) && v.vorm === "rijen") return Array.from({ length: v.rijen?.[0] ?? 0 }, (_, i) => i);
+  if (/begin links/i.test(zin) && v.vorm === "paren") return [0, 1];
+  if (/ook (het|de) laatste\b/i.test(zin)) return [v.n - 1];
+  return [];
+}
+
 /** De keuzeknoppen tegelijk met de zinnen (de vraag, of bij de 2e poging de hint). Een tik tijdens de zin telt. */
-async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[]): Promise<string> {
+async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[], licht?: (zin: string) => number[]): Promise<string> {
   const p = l.kies(opties, { direct: true, weetniet: false });
   log(l, "vraag", { zin: zinnen.join(" "), opties });
   /* De vraag is 1 uiting: tikt het kind al tijdens de 1e zin, dan begint Bliepo niet alsnog aan de 2e. */
-  const z = zeg(l, zinnen.join(" "));
+  /* S89: noemen de zinnen van de hint iets anders, dan zin voor zin (de vorige blijft erboven staan), met het licht alleen
+     bij de zin die het noemt; na de zin of een tik is het licht uit. */
+  const los = licht ? zinnen.flatMap((x) => losseZinnen(x)) : [];
+  let tikt = false;
+  void p.then(() => (tikt = true), () => {});
+  const z: Promise<void> =
+    licht && new Set(los.map((x) => licht(x).join())).size > 1 && l.zegBijOpdracht
+      ? (async () => {
+          for (const [i, zin] of los.entries()) {
+            if (tikt) break;
+            zet(l, { licht: licht(zin) });
+            await (i ? l.zegBijOpdracht!(los.slice(0, i), zin) : zeg(l, zin));
+          }
+        })()
+      : (licht && zet(l, { licht: licht(zinnen.join(" ")) }), zeg(l, zinnen.join(" ")));
   z.catch(() => {});
+  if (licht) void z.then(() => zet(l, { licht: [] }), () => {});
   const eerst = await Promise.race([z.then(() => "gezegd" as const), p.then(() => "getikt" as const)]);
+  if (licht) zet(l, { licht: [] });
   const klaar = eerst === "gezegd" ? performance.now() : null;
   if (klaar) log(l, "vraag-klaar");
   const x = (await p) ?? "";
@@ -440,7 +470,7 @@ async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<U
   for (let poging = 1 as 1 | 2; poging <= 2; poging++) {
     zetTestAntwoord(goed);
     haak(l, { soort: "kies", opties, goed, poging, vraag: v.id, fout: v.keuzes.filter((k) => k !== v.n).map(String) });
-    const x = await vraagMetKnoppen(l, opties, zinnen);
+    const x = await vraagMetKnoppen(l, opties, zinnen, poging === 2 ? (z) => lichtHint(v, z) : undefined);
     haak(l, null);
     await l.wacht(DENK_MS);
     if (x === goed) {
@@ -482,7 +512,8 @@ async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<U
       eersteZin = fz[0];
     } else {
       /* 2e fout (draaiboek Tellen §3 A.3, 15.11): uitleg, samen tellen, door. */
-      await zegDoor(l, ...fz);
+      /* S89: noemt de uitleg een plek, dan licht die op zolang Bliepo die zin zegt. */
+      await zegPerLicht(fz, (z) => (lichtHint(v, z).length ? lichtHint(v, z) : null), (x) => zet(l, { licht: (x as number[] | null) ?? [] }), (...z) => zegDoor(l, ...z));
       await zegDoor(l, variant("samenHelp", RM.samenHelp));
       await samenTellen(l, v);
       return noteer(l, v.id, "samen");

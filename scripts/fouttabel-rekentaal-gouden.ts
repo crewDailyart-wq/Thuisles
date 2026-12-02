@@ -348,7 +348,7 @@ const VAST: [string, readonly string[], number, boolean][] = [
   ["aanmoediging (hulphandje)", AANMOEDIG_DOEN, 5, false],
 ];
 for (const [naam, lijst, min, opdracht] of VAST) rijtje(naam, lijst, min, opdracht);
-for (const z of ZIN.start) if (lengte("Hoi Testkind! Fijn dat je er bent.", z) > MAX_STUK) fouten.push(`begin: te lang met de groet: "${z}"`);
+for (const z of ZIN.start) if (lengte("Hoi Testkind!", z) > MAX_STUK) fouten.push(`begin: te lang met de groet: "${z}"`);
 for (const p of ZIN.picknick) for (const z of p) algemeen("naar de picknick", z);
 for (const z of ZIN.volgVangnet) if (/samen/i.test(z) === false && !/help/i.test(z)) fouten.push(`vangnet op volgorde zegt niet dat Bliepo helpt: "${z}"`);
 

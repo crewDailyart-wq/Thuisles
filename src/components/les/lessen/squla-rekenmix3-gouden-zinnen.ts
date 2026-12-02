@@ -69,23 +69,25 @@ const V = (nr: number, d: Ding, houder: Houder, tot: number, buiten: number, keu
 });
 
 /* Squla level 4 van Rekenmix 3 (oude les: squla-rekenmix.tsx mix3_4): een splitsbeen met het totaal, het deel dat je ziet en een
-   vraagteken; alleen wat buiten ligt zie je, de rest zit in de doos (zak). Totalen 5 t/m 10. */
+   vraagteken; alleen wat buiten ligt zie je, de rest zit in de doos (zak). Totalen 5 t/m 10.
+   S87 (Sara, 2 dec 2026): de foute keuzes zijn afwisselender gemaakt (soms het deel dat buiten ligt, soms het totaal, soms
+   1 tot 3 ernaast), altijd tussen 1 en 10. Het goede antwoord en de volgorde zijn gelijk; oud -> nieuw in WEGGEHAALD.md. */
 export const VRAGEN: Vraag3[] = [
-  V(1, BAL, "doos", 6, 2, [4, 5, 3]),
+  V(1, BAL, "doos", 6, 2, [4, 2, 6]),
   V(2, BAL, "doos", 5, 3, [2, 1, 3]),
-  V(3, BAL, "doos", 8, 5, [4, 3, 2]),
-  V(4, KNIKKER, "zak", 10, 7, [3, 4, 2]),
-  V(5, KNIKKER, "zak", 9, 4, [5, 6, 4]),
-  V(6, BAL, "doos", 7, 4, [2, 3, 4]),
-  V(7, BAL, "doos", 9, 2, [7, 6, 8]),
-  V(8, BAL, "doos", 10, 4, [6, 5, 7]),
-  V(9, KNIKKER, "zak", 7, 2, [4, 5, 6]),
-  V(10, KNIKKER, "zak", 8, 7, [2, 1, 3]),
-  V(11, KNIKKER, "zak", 6, 5, [1, 2, 3]),
-  V(12, BAL, "doos", 10, 2, [8, 9, 7]),
-  V(13, KNIKKER, "zak", 5, 1, [3, 4, 5]),
-  V(14, BAL, "doos", 9, 5, [4, 3, 5]),
-  V(15, BAL, "doos", 8, 4, [5, 4, 3]),
+  V(3, BAL, "doos", 8, 5, [3, 1, 5]),
+  V(4, KNIKKER, "zak", 10, 7, [3, 7, 1]),
+  V(5, KNIKKER, "zak", 9, 4, [5, 9, 3]),
+  V(6, BAL, "doos", 7, 4, [3, 7, 2]),
+  V(7, BAL, "doos", 9, 2, [7, 4, 8]),
+  V(8, BAL, "doos", 10, 4, [6, 4, 3]),
+  V(9, KNIKKER, "zak", 7, 2, [5, 3, 7]),
+  V(10, KNIKKER, "zak", 8, 7, [1, 7, 3]),
+  V(11, KNIKKER, "zak", 6, 5, [1, 6, 2]),
+  V(12, BAL, "doos", 10, 2, [8, 5, 10]),
+  V(13, KNIKKER, "zak", 5, 1, [4, 1, 2]),
+  V(14, BAL, "doos", 9, 5, [4, 5, 9]),
+  V(15, BAL, "doos", 8, 4, [4, 6, 2]),
 ];
 
 /* ---------- de plek van de dingen ---------- */
@@ -128,7 +130,7 @@ export const ZIN = {
   samenZelf: (v: Vraag3) => `Kijk, ik tel de rest. In ${de(v.houder)} ${zat(v)} er ${gk(v.binnen, v.ding)}.`,
   /** Bij de eerste vraag goed in 1 keer: samen controleren (zoals natellen bij Tellen). */
   natellen: "Laten we samen kijken wat er verstopt zit.",
-  natellenKlaar: (v: Vraag3) => `Zie je? In ${de(v.houder)} ${zat(v)} er ${gk(v.binnen, v.ding)}. Je had het precies goed.`,
+  natellenKlaar: (v: Vraag3) => `Zie je? In ${de(v.houder)} ${zat(v)} er ${gk(v.binnen, v.ding)}. Dat had jij ook gekozen.`,
   slot: "Je vond alles wat er verstopt zat.",
   kaartTik: ZIN4.kaartTik,
   weerGekozen: (x: number, d: Ding) => ZIN4.weerGekozen(x, d),
@@ -280,15 +282,15 @@ export const RM3 = {
   /** Bij de eerste vraag goed in 1 keer: samen nakijken (zoals natellen bij Tellen). */
   natellen: (v: Vraag3) => ["Laten we samen kijken wat er verstopt zit.", `Kom, we kijken samen in ${de(v.houder)}.`, "Ik tel hardop verder. Tel maar mee!"],
   /** Na het hardop tellen: het laatste getal (het totaal) zegt Bliepo hier, niet ook nog los ervoor. */
-  natellenKlaar: (v: Vraag3) => [`En ${gk(v.tot, v.ding)}! In ${de(v.houder)} ${zat(v)} er ${gk(v.binnen, v.ding)}. Je had het precies goed.`, `En ${gk(v.tot, v.ding)}! Er ${zat(v)} ${n3(v.binnen, v.ding)} verstopt. Jij had het goed.`],
+  natellenKlaar: (v: Vraag3) => [`En ${gk(v.tot, v.ding)}! In ${de(v.houder)} ${zat(v)} er ${gk(v.binnen, v.ding)}. Dat had jij ook gekozen.`, `En ${gk(v.tot, v.ding)}! Er ${zat(v)} ${n3(v.binnen, v.ding)} verstopt. Jij had het goed.`],
   /** Als het kind op de pijl tikte (alle nummers staan er meteen): Bliepo noemde nog geen getal. De eerste is de oude zin. */
-  natellenKlaarSnel: (v: Vraag3) => [`Zie je? In ${de(v.houder)} ${zat(v)} er ${gk(v.binnen, v.ding)}. Je had het precies goed.`, `Kijk, daar ${zat(v) === "zat" ? "is" : "zijn"} ze: ${n3(v.binnen, v.ding)}. Jij had het goed.`],
+  natellenKlaarSnel: (v: Vraag3) => [`Zie je? In ${de(v.houder)} ${zat(v)} er ${gk(v.binnen, v.ding)}. Dat had jij ook gekozen.`, `Kijk, daar ${zat(v) === "zat" ? "is" : "zijn"} ze: ${n3(v.binnen, v.ding)}. Jij had het goed.`],
   /** Stap 10: einde. De eerste versie is de oude zin. */
   slot: ["Je vond alles wat er verstopt zat.", "Knap, hoor! Je vond alles wat er verstopt zat.", "Wat goed gezocht! Niets bleef verstopt voor jou."],
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
   /** Hetzelfde getal 2 keer gekozen: niet 2 keer dezelfde eerste zin. */
   weerGekozen: (x: number, d: Ding) => [`Je koos weer ${gk(x, d)}.`, `Je tikte weer op ${gk(x, d)}.`, `Weer ${gk(x, d)}, zie ik.`],
-  aanmoedigTikken: ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."],
+  aanmoedigTikken: ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."],
 };
 
 /**

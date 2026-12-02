@@ -229,10 +229,13 @@ export const kaal = (z: string) => z.replace(/\{([^}:]+):[a-zA-Z]+\}/g, "$1");
     andere gouden lessen het langste dat past). */
 export const MAX_STUK = 110;
 export const lengte = (...zinnen: string[]) => kaal(zinnen.filter(Boolean).join(" ")).length;
-/** Harde eis: alleen varianten die passen (samen met `rest` in 1 stuk). Past er geen, dan de kortste. */
+/** Hoeveel zinnen samen op 1 scherm staan (S86, Sara 2 dec 2026: hooguit 3 korte zinnen, zoals Synthesis). */
+export const zinTal = (...zinnen: string[]) => kaal(zinnen.filter(Boolean).join(" ")).split(/(?<=[.!?])\s+/).filter(Boolean).length;
+export const MAX_ZINNEN = 3;
+/** Harde eis: alleen varianten die passen (samen met `rest` in 1 stuk, hooguit 3 zinnen: S86). Past er geen, dan de kortste. */
 export const passend = (zinnen: readonly string[], ...rest: string[]): string[] => {
-  const over = zinnen.filter((z) => lengte(...rest, z) <= MAX_STUK);
-  return over.length ? over : [[...zinnen].sort((a, b) => lengte(a) - lengte(b))[0]];
+  const over = zinnen.filter((z) => lengte(...rest, z) <= MAX_STUK && zinTal(...rest, z) <= MAX_ZINNEN);
+  return over.length ? over : [[...zinnen].sort((a, b) => zinTal(a) - zinTal(b) || lengte(a) - lengte(b))[0]];
 };
 
 /** De woorden die in dezelfde zin wisselen (voor de kiezer): voorwerpen, meervouden, rekenwoorden en hun vormen. */
@@ -366,7 +369,7 @@ function ZIN_ZELF(klaar: string) {
 }
 
 /** Aanmoediging bij het hulphandje (het kind moet tikken, niet nadenken; 14.35, geleerd bij Tellen). */
-export const AANMOEDIG_DOEN = ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."];
+export const AANMOEDIG_DOEN = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /* ---------- reactie na de lof (BLIEPO-KARAKTER.md §4 Meten, plus zinnen zonder "Ja") ---------- */
 

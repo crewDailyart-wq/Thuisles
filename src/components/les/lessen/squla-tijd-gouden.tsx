@@ -83,6 +83,7 @@ import {
   type Vraag,
 } from "./squla-tijd-gouden-zinnen";
 import { alleenBijKeuze } from "./squla-klok-gouden-zinnen";
+import { zegSamenMetLicht } from "./squla-zeg-samen";
 
 const LES_ID = "squla-tijd-dagen-1-gouden";
 
@@ -498,7 +499,7 @@ async function tikSamen(l: Lesgids, o: { ids: string[]; goed: string; zin: strin
 }
 
 /** De kleine stap bij een getal: het kind tikt het getal (de enige knop bij Bliepo; zoals de klokles). */
-async function tikGetalSamen(l: Lesgids, v: Vraag) {
+async function tikGetalSamen(l: Lesgids, v: Vraag): Promise<boolean> {
   zetTestAntwoord(v.goed);
   haak(l, { soort: "samenGetal", goed: v.goed, vraag: v.id });
   const p = l.kies([v.goed], { direct: true, weetniet: false });
@@ -508,48 +509,54 @@ async function tikGetalSamen(l: Lesgids, v: Vraag) {
   const z = zeg(l, jij);
   z.catch(() => {});
   await Promise.race([z, p]);
-  await p;
-  log(l, "tik", { x: v.goed, samen: true });
+  /* S54 (keurder B, 1 dec 2026): doet het kind ±20 s niets, dan maakt Bliepo het af (zoals bij de kaarten, tikSamen). De knop
+     gaat weg door een lege rij knoppen; die belofte blijft open en wordt bij de volgende vraag vervangen. */
+  const zelf = await Promise.race([p.then(() => false), l.wacht(VANGNET_MS).then(() => true)]);
+  if (zelf) {
+    log(l, "vangnet", { samenGetal: v.goed });
+    void l.knoppen([]).catch(() => {});
+  } else log(l, "tik", { x: v.goed, samen: true });
   haak(l, null);
   zetTestAntwoord(null);
+  return zelf;
 }
 
 /** Samen voordoen (2e fout, 15.11): Bliepo wijst de dagen aan met het rondje, dan doet het kind de kleine stap. */
 async function samenDoen(l: Lesgids, v: Vraag, kaarten: string[]) {
   const V = (sleutel: string, zinnen: readonly string[]) => variant(l, sleutel, zinnen);
   zet(l, { kies: null });
-  await zegDoor(l, samenZin(l));
+  const start = samenZin(l);
   /* De hele weektrein in beeld (de kaarten blijven staan). */
-  zet(l, { wagons: ALLE, licht: [] });
+  const trein = () => zet(l, { wagons: ALLE, licht: [] });
+  /* S86 (Sara, 2 dec 2026): de samen-zin en wat Bliepo aanwijst samen op 1 scherm als het hooguit 3 zinnen zijn; het rondje
+     om de wagons nog per zin (was: elke zin een eigen scherm). Past het niet, dan zoals vroeger 1 voor 1. */
+  const samenStuk = (zinnen: string[], lichten: string[][]) =>
+    zegSamenMetLicht(l, [start, ...zinnen], { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z, i) => {
+      if (z === null || i === 0) return;
+      if (i === 1) trein();
+      zet(l, { licht: lichten[i - 1] });
+    } });
   let klaar: readonly string[] = [];
   let zelfZin: readonly string[] = [];
   if (v.soort === "eerste" || v.soort === "laatste") {
     const d = v.soort === "eerste" ? 0 : 6;
-    zet(l, { licht: [`w${d}`] });
-    await zegDoor(l, v.soort === "eerste" ? V("samenEerste", ZIN.samenEerste) : V("samenLaatste", ZIN.samenLaatste));
+    await samenStuk([v.soort === "eerste" ? V("samenEerste", ZIN.samenEerste) : V("samenLaatste", ZIN.samenLaatste)], [[`w${d}`]]);
     klaar = v.soort === "eerste" ? ZIN.samenEersteKlaar : ZIN.samenLaatsteKlaar;
     zelfZin = v.soort === "eerste" ? ZIN.samenEersteZelf : ZIN.samenLaatsteZelf;
   } else if (v.soort === "weekendWelke") {
-    zet(l, { licht: ["w0", "w1", "w2", "w3", "w4"] });
-    await zegDoor(l, V("samenSchool", ZIN.samenSchool));
-    zet(l, { licht: ["w5", "w6"] });
-    await zegDoor(l, V("samenWeekendDagen", ZIN.samenWeekendDagen));
+    await samenStuk([V("samenSchool", ZIN.samenSchool), V("samenWeekendDagen", ZIN.samenWeekendDagen)], [["w0", "w1", "w2", "w3", "w4"], ["w5", "w6"]]);
     klaar = ZIN.samenWelkeKlaar;
     zelfZin = ZIN.samenWelkeZelf;
   } else if (v.soort === "na") {
     const d = v.dag;
-    zet(l, { licht: [`w${d}`] });
-    await zegDoor(l, V("samenHier", ZIN.samenHier(d)));
-    zet(l, { licht: [`w${na(d)}`] });
-    await zegDoor(l, V("samenNa", ZIN.samenNa(d)));
+    await samenStuk([V("samenHier", ZIN.samenHier(d)), V("samenNa", ZIN.samenNa(d))], [[`w${d}`], [`w${na(d)}`]]);
     klaar = ZIN.samenNaKlaar(d);
     zelfZin = ZIN.samenNaZelf(d);
   } else if (v.soort === "weekendHoeveel") {
-    zet(l, { licht: ["w0", "w1", "w2", "w3", "w4"] });
-    await zegDoor(l, V("samenSchool", ZIN.samenSchool));
-    zet(l, { licht: ["w5", "w6"] });
-    await zegDoor(l, V("samenWeekendTel", ZIN.samenWeekendTel));
+    await samenStuk([V("samenSchool", ZIN.samenSchool), V("samenWeekendTel", ZIN.samenWeekendTel)], [["w0", "w1", "w2", "w3", "w4"], ["w5", "w6"]]);
   } else {
+    await zegDoor(l, start);
+    trein();
     /* Hoeveel dagen heeft een week: met het rondje langs de wagons (vast tempo; een tik op de pijl zet alles klaar). */
     let snel = await zegDoor(l, V("samenTelBegin", ZIN.samenTelBegin));
     for (let i = 0; i < 7 && !snel; i++) {
@@ -562,12 +569,19 @@ async function samenDoen(l: Lesgids, v: Vraag, kaarten: string[]) {
   }
   if (v.invoer === "getal") {
     /* Het getal is een knop bij Bliepo: het rondje blijft om de wagons waar Bliepo over praat. */
-    await tikGetalSamen(l, v);
+    const zelfGetal = await tikGetalSamen(l, v);
     zet(l, { licht: [] });
     await l.wacht(DENK_MS);
     speelLesgeluid("goed");
     bliepoScherm("goed");
-    await zegDoor(l, V("samenKlaar", v.soort === "weekendHoeveel" ? ZIN.samenWeekendKlaar : ZIN.samenWeekKlaar));
+    /* Na het vangnet: "Kijk, ik tik hem aan." en dan de zin met het getal (het kind deed het niet zelf). */
+    const klaarGetal = V("samenKlaar", v.soort === "weekendHoeveel" ? ZIN.samenWeekendKlaar : ZIN.samenWeekKlaar);
+    const kern = klaarGetal.replace(/^(Ja|Goed zo!|Precies),? /, "");
+    /* S89: "Dat klopt, op die dagen ben je vrij." = zaterdag en zondag lichten op zolang Bliepo het zegt. */
+    const klaarZinGetal = zelfGetal ? `Kijk, ik tik hem aan. ${kern.charAt(0).toUpperCase()}${kern.slice(1)}` : klaarGetal;
+    const weekendLicht = v.soort === "weekendHoeveel" && /\b(die|deze)\b|zaterdag|zondag|weekend/i.test(klaarZinGetal) ? ["w5", "w6"] : [];
+    await zegSamenMetLicht(l, [klaarZinGetal], { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z) => zet(l, { licht: z !== null ? weekendLicht : [] }) });
+    zet(l, { licht: [] });
     return;
   }
   /* Een rondje om de goede kaart; het kind tikt hem aan. "Nu jij" noemt de dag niet nog een keer: hij zegt waar. */
@@ -578,7 +592,13 @@ async function samenDoen(l: Lesgids, v: Vraag, kaarten: string[]) {
   await l.wacht(DENK_MS);
   speelLesgeluid("goed");
   bliepoScherm("goed");
-  await zegDoor(l, zelf ? V("samenZelf", zelfZin) : V("samenKlaar", klaar));
+  /* S89 (Sara, 2 dec 2026): "Dit is het weekend", "op die dagen is er geen school": zaterdag en zondag lichten op zolang
+     Bliepo het zegt (was: niets licht op). */
+  const klaarZin = zelf ? V("samenZelf", zelfZin) : V("samenKlaar", klaar);
+  const wijst = v.soort === "weekendWelke" && /\b(dit|die|deze)\b/i.test(klaarZin);
+  if (wijst) zet(l, { licht: ["w5", "w6"] });
+  await zegSamenMetLicht(l, [klaarZin], { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z) => zet(l, { licht: z !== null && wijst ? ["w5", "w6"] : [] }) });
+  zet(l, { licht: [] });
 }
 
 /* ---------- een vraag ---------- */
@@ -616,8 +636,11 @@ async function speelVraag(l: Lesgids, v: Vraag, eersteVraag: boolean): Promise<U
       const zz = poging === 1 ? lofZinnen(l, v, eersteVraag) : [bevestig(l)];
       log(l, "reactie", { soort: poging === 1 ? "goed" : "goed-na-fout", vraag: id, zin: zz.join(" ") });
       /* Het rondje om zaterdag en zondag alleen als de reactie ze noemt (7.8; alle reacties bij het weekend doen dat). */
-      if (poging === 1 && lofLicht(v).length) zet(l, { licht: lofLicht(v) });
-      await zegDoor(l, ...zz);
+      /* S89 (2 dec 2026): alleen bij de zin die het weekend noemt ("op die dagen ben je vrij"), niet al bij "Top, daar word
+         ik blij van!" (was: het licht tijdens alle zinnen, en na een fout helemaal niet). */
+      const weekend = lofLicht(v);
+      const noemt = (z: string) => weekend.length > 0 && /\b(die|deze|dit)\b|zaterdag|zondag|weekend/i.test(z) && !/^(Top|Super|Goed zo|Knap)\b[^.]*!$/.test(z);
+      await zegSamenMetLicht(l, zz, { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z) => zet(l, { licht: z !== null && noemt(z) ? weekend : [] }) });
       zet(l, { licht: [] });
       return noteer(l, id, poging === 1 ? "goed" : "naFout");
     }
@@ -632,6 +655,14 @@ async function speelVraag(l: Lesgids, v: Vraag, eersteVraag: boolean): Promise<U
     log(l, "reactie", { soort: `fout${poging}`, vraag: id, x, denkfout: f.code, zin: fz.join(" ") });
     /* Het rondje om de gekozen kaart zolang Bliepo hem noemt (7.8; nooit om het antwoord, 15.17). Bij een getal geen
        rondje: het antwoord is een knop bij Bliepo. */
+    /* S86 (2 dec 2026): 2e keer zonder rondje: de eerste zin en de uitleg horen bij elkaar, samen op 1 scherm (hooguit 3 zinnen). */
+    if (poging === 2) {
+      if (f.rondje) log(l, "rondje", { ids: [x], wanneer: "fout", goed: v.goed });
+      /* Het rondje om de gekozen kaart alleen tijdens de eerste zin (7.8). */
+      await zegSamenMetLicht(l, fz, { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z, i) => zet(l, { licht: z !== null && i === 0 && f.rondje ? [`k${x}`] : [] }) });
+      await samenDoen(l, v, kaarten);
+      return noteer(l, id, "samen");
+    }
     if (f.rondje) {
       zet(l, { licht: [`k${x}`] });
       log(l, "rondje", { ids: [x], wanneer: "fout", goed: v.goed });

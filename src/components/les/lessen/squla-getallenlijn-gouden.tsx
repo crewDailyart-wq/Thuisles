@@ -38,6 +38,8 @@
  */
 
 import { WAS_NAKIJKEN } from "./squla-klok-gouden-zinnen";
+import { kiesNee } from "./nee-zinnen";
+import { inStukken } from "./hooguit-3-zinnen";
 import type { Lesdraaiboek, Lesgids } from "../soort";
 import { GetallenlijnGoudenVlak, KaartGetallenlijn, LIJN_Y, bordPlek, getalPlek, kaartThuis, vakPlek, wezenPlek, lijnX, type GLBeeld, type GLLicht, type GLProps, type Punt } from "../vlakken/squla-getallenlijn-gouden-vlak";
 import { GETALLENLIJN_VOORWERPEN } from "../vlakken/squla-getallenlijn-teken";
@@ -53,6 +55,7 @@ import {
   LOF,
   LOF_KIJK_INDEX,
   MOMENT,
+  NAAM,
   NAAM_GROET,
   NAAM_LOF,
   ONDUIDELIJK,
@@ -136,6 +139,8 @@ type Staat = {
   nakijk: number;
   terug: number;
   zetK: number;
+  /** S89: het licht van het stuk dat Bliepo nu zegt (undefined = zegDoor raakt het licht niet aan). */
+  stukLicht?: GLLicht;
   golf: number;
   ordenUitgelegd: boolean;
   /** Voortgangsbalk (28 nov 2026): wat het kind in de uitleg afmaakte (springen, de vraag; na een mislukte proef ook de
@@ -357,11 +362,22 @@ function schudNietOplopend(lijst: number[]): number[] {
 async function zegDoor(l: Lesgids, ...zinnen: string[]): Promise<boolean> {
   zinnen = zinnen.filter(Boolean);
   if (!zinnen.length) return false;
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis en Splitsen): hooguit 3 zinnen op 1 scherm. Is het stuk langer, dan eerst de
+     eerste zin (wat het kind deed) en daarna de rest, steeds hooguit 3 zinnen. De zinnen zelf blijven hetzelfde. */
+  const stukken = inStukken(zinnen);
+  if (stukken.length > 1) {
+    let tik = false;
+    for (const s of stukken) tik = (await zegDoor(l, ...s)) || tik;
+    return tik;
+  }
   log(l, "pijl-door", { zin: zinnen.join(" ") });
   const p = l.verder();
+  const aan = st(l).stukLicht;
+  if (aan !== undefined) zet(l, { licht: aan });
   const z = zeg(l, ...zinnen);
   z.catch(() => {});
   const wie = await Promise.race([z.then(() => "gezegd" as const), p.then(() => "getikt" as const)]);
+  if (aan !== undefined) zet(l, { licht: null });
   if (wie === "getikt") {
     log(l, "pijl-getikt");
     return true;
@@ -370,6 +386,82 @@ async function zegDoor(l: Lesgids, ...zinnen: string[]): Promise<boolean> {
   const tik = await Promise.race([l.wacht(DOOR_NA_MS).then(() => false), p.then(() => true)]);
   if (tik) log(l, "pijl-getikt");
   return tik;
+}
+
+/**
+ * S89 (Sara, 2 dec 2026): zinnen met elk hun eigen licht. Wat een zin noemt (het getal van de hint, het getal dat het kind
+ * koos, het vak met de kaarten die Bliepo noemt) licht op zolang Bliepo die zin zegt, en gaat daarna uit. Een zin die
+ * niets noemt: niets licht op. Was: het licht van de hint stond al aan tijdens de eerste zin en bleef tot het einde.
+ */
+async function zegMetLicht(l: Lesgids, zinnen: string[], lichtZin: (zin: string) => GLLicht): Promise<boolean> {
+  zinnen = zinnen.filter(Boolean);
+  const s = st(l);
+  const k = zinnen.map((z) => lichtZin(z));
+  /* "Je tikte op 15. Daar is het raketje al voorbij." / "Kijk naar de 10. Tel vanaf daar …": "daar" wijst naar wat de zin
+     ervoor noemde; dat blijft dan aan. */
+  k.forEach((x, i) => {
+    if (x === null && i > 0 && k[i - 1] !== null && /\bdaar\b/i.test(zinnen[i])) k[i] = k[i - 1];
+  });
+  const sleutel = k.map((x) => JSON.stringify(x));
+  const delen: { n: GLLicht; z: string[] }[] = [];
+  zinnen.forEach((z, i) => (i > 0 && sleutel[i] === sleutel[i - 1] ? delen[delen.length - 1].z.push(z) : delen.push({ n: k[i], z: [z] })));
+  let tik = false;
+  try {
+    for (const d of delen) {
+      s.stukLicht = d.n;
+      tik = (await zegDoor(l, ...d.z)) || tik;
+    }
+  } finally {
+    s.stukLicht = undefined;
+    zet(l, { licht: null });
+  }
+  return tik;
+}
+
+/** S89: het licht bij 1 zin van een reactie (zie zegMetLicht). Een vak alleen bij een zin die een kaart van dit beeld noemt. */
+function lichtZin(f: Licht, zin: string, x: string | null, c: Ctx): GLLicht {
+  /* De uitlegvraag: "Het begin telt niet mee." = de 0. */
+  if (f && f.soort === "getal" && f.n === 0 && /het begin|\bbegon\b/i.test(zin)) return lichtVan(f);
+  /* "Je tikte op de ufo. Die staat voorbij de 12.": het ding dat het kind koos (nooit het antwoord: x is hier fout). */
+  if (x !== null && x in NAAM) {
+    const woord = NAAM[x as Wezen].split(" ").at(-1) ?? x;
+    if (new RegExp(`\\b${woord}\\b`, "i").test(zin) || /^(die|dat) staat\b/i.test(zin)) return { soort: "wezen", naam: x as Wezen };
+  }
+  if (f && f.soort === "vak") return getallenIn(zin).some((n) => c.kaarten.includes(n)) ? lichtVan(f) : null;
+  if (f && f.soort === "bordje" && !getallenIn(zin).includes(f.n)) return x === null ? null : lichtFout(null, [zin], x, c.beeld);
+  return x === null ? lichtBij(f, [zin]) : lichtFout(f, [zin], x, c.beeld);
+}
+
+/**
+ * S89: de zinnen bij een opdracht met elk hun eigen licht (zie zegMetLicht), na elkaar op hetzelfde scherm. Doet het kind
+ * de opdracht al tijdens een zin, dan stopt Bliepo na die zin en gaat het licht uit.
+ */
+async function zegOpdrachtMetLicht(l: Lesgids, zinnen: string[], melding: Promise<unknown>, lichtZin: (zin: string) => GLLicht) {
+  zinnen = zinnen.filter(Boolean);
+  if (!l.zegBijOpdracht || zinnen.length < 2) {
+    const n = lichtZin(zinnen.join(" "));
+    zet(l, { licht: n });
+    try {
+      await zegOpdracht(l, zinnen, melding);
+    } finally {
+      zet(l, { licht: null });
+    }
+    return;
+  }
+  log(l, "opdrachtzin", { zin: zinnen.join(" ") });
+  l.verderWeg?.();
+  let klaar = false;
+  void melding.then(() => (klaar = true), () => {});
+  const eerder: string[] = [];
+  for (const zin of zinnen) {
+    if (klaar) break;
+    zet(l, { licht: lichtZin(zin) });
+    const z = eerder.length ? l.zegBijOpdracht(eerder, zin) : zeg(l, zin);
+    z.catch(() => {});
+    await Promise.race([z, melding]);
+    eerder.push(zin);
+  }
+  zet(l, { licht: null });
 }
 
 /** De zin bij een opdracht: geen pijl; de les wacht daarna op de opdracht. Doet het kind hem al tijdens de zin, dan meteen door. */
@@ -382,7 +474,7 @@ async function zegOpdracht(l: Lesgids, zinnen: string[], melding: Promise<unknow
 }
 
 /** Het hulphandje na ± 6 s stilte (gerekend vanaf het einde van de opdrachtzin), met 1 korte zin (alleen de 1e keer per opdracht). */
-function handKlok(l: Lesgids, plek: () => { plek: Punt; naar?: Punt | null } | null, zin: () => string) {
+function handKlok(l: Lesgids, plek: () => { plek: Punt; naar?: Punt | null } | null, zin: () => string, licht?: () => GLLicht) {
   let gezegd = false;
   let weg = false;
   let klok: ReturnType<typeof setTimeout> | undefined;
@@ -397,7 +489,13 @@ function handKlok(l: Lesgids, plek: () => { plek: Punt; naar?: Punt | null } | n
       if (!gezegd) {
         gezegd = true;
         /* De zin wordt pas gekozen als Bliepo hem echt zegt: een zin die niemand hoorde telt niet mee voor "nooit 2 keer hetzelfde". */
-        void zeg(l, `${variant("aanmoedigTikken", AANMOEDIG_TIKKEN)} ${zin()}`).catch(() => {});
+        const tekst = `${variant("aanmoedigTikken", AANMOEDIG_TIKKEN)} ${zin()}`;
+        /* S89: "Tik op dit getal", "Sleep een kaart naar dit vak", "Hier mag een kaart liggen": dat licht op zolang hij het zegt. */
+        const aan = licht && /\b(dit|deze|hier|hierheen)\b/i.test(tekst) ? licht() : null;
+        if (aan) zet(l, { licht: aan });
+        const z = zeg(l, tekst);
+        z.catch(() => {});
+        if (aan) void z.then(() => zet(l, { licht: null }), () => zet(l, { licht: null }));
       }
     }, AANWIJZING_MS);
   };
@@ -489,6 +587,15 @@ function lichtVan(f: Licht): GLLicht {
   return { soort: "vak", i: f.i };
 }
 
+/** S89: wat "hier" of "daar" in een zin na een goed antwoord aanwijst: het antwoord (of bij "wie" het getal of het ding). */
+function antwoordLicht(v: Vraag, c: Ctx, zin: string): GLLicht {
+  if (v.soort === "wie") return /\b(hier|daar) is de\b/i.test(zin) ? { soort: "getal", n: v.n! } : { soort: "wezen", naam: v.goed as Wezen };
+  if (v.soort === "orden") return null;
+  const n = Number(v.goed);
+  if (c.beeld.soort === "bordjes") return { soort: "bordje", n };
+  return Number.isFinite(n) ? { soort: "getal", n } : null;
+}
+
 /** De lichtgolf bij goed, op de plek van het antwoord (7.6). */
 function golfBijGoed(l: Lesgids, v: Vraag, c: Ctx) {
   const s = st(l);
@@ -563,7 +670,10 @@ async function ordenAntwoord(l: Lesgids, v: Vraag, c: Ctx, zinnen: string[]): Pr
     const i = stand.findIndex((n) => n === null);
     return i < 0 ? null : { plek: plekNaast(vakPlek(i, 4)) };
   };
-  const hand = handKlok(l, eersteLeeg, () => variant("ordenHand", ZIN.ordenHand));
+  const hand = handKlok(l, eersteLeeg, () => variant("ordenHand", ZIN.ordenHand), () => {
+    const i = stand.findIndex((n) => n === null);
+    return i < 0 ? null : { soort: "vak", i };
+  });
   const eerst = l.wachtOpVlak<{ soort: string; vakken: (number | null)[] }>("ordenStand");
   /* De eerste keer per les zegt Bliepo hoe het werkt (3.15). */
   const zin = s.ordenUitgelegd ? zinnen : [...zinnen, ZIN.ordenHoe];
@@ -625,6 +735,7 @@ async function samenDoen(l: Lesgids, v: Vraag, c: Ctx) {
   const s = st(l);
   zet(l, { ...LEEG });
   let zelf = false;
+  let klaarLicht: (z: string) => GLLicht = () => null;
 
   if (v.soort === "orden") {
     const goed = v.goed.split(",").map(Number);
@@ -646,7 +757,7 @@ async function samenDoen(l: Lesgids, v: Vraag, c: Ctx) {
     zet(l, { orden: { actief: true, terug: s.terug, zet: { kaarten: [...gelegd], k: ++s.zetK } } });
     haak(l, { soort: "ordenSamen", goed: String(laatst), vraag: v.id });
     zetTestAntwoord(String(laatst));
-    const hand = handKlok(l, () => ({ plek: plekNaast(van), naar: plekNaast(naar) }), () => variant("samenHand", ZIN.samenHand(v)));
+    const hand = handKlok(l, () => ({ plek: plekNaast(van), naar: plekNaast(naar) }), () => variant("samenHand", ZIN.samenHand(v)), () => ({ soort: "vak", i: goed.length - 1 }));
     let gedaan: (() => void) | null = null;
     const klaar = new Promise<void>((r) => (gedaan = r));
     void zegOpdracht(l, [variant("samenStap", ZIN.samenStap(v))], klaar).then(() => hand.opnieuw(), () => {});
@@ -690,20 +801,32 @@ async function samenDoen(l: Lesgids, v: Vraag, c: Ctx) {
     if (!lijn) return;
     const start = sprongStart(v);
     const doel = v.soort === "wie" ? v.n! : v.soort === "meer" ? v.meer!.b : v.soort === "dichtst" ? v.n! : Number(v.goed);
-    if (v.soort !== "ongeveer") zet(l, { licht: { soort: "getal", n: start } });
+    /* S89 (2 dec 2026): het beginnetal licht op bij de zin die het noemt ("Ik begin bij de 5."), niet al bij "Kom, we
+       springen samen." (was: aan vanaf het begin van het hele stuk). */
+    const startLicht = (z: string): GLLicht => (getallenIn(z).includes(start) || /\bhier\b/i.test(z) ? { soort: "getal", n: start } : null);
     if (v.soort === "ongeveer") {
       await zegDoor(l, variant("samen", ZIN.samen(v)), variant("samenStreepjes", ZIN.samenStreepjes));
       zet(l, { licht: { soort: "getal", n: start } });
       await zegDoor(l, variant("samenBegin", ZIN.samenBegin(v)));
-    } else await zegDoor(l, variant("samen", ZIN.samen(v)), variant("samenBegin", ZIN.samenBegin(v)));
+    } else await zegMetLicht(l, [variant("samen", ZIN.samen(v)), variant("samenBegin", ZIN.samenBegin(v))], startLicht);
+    zet(l, { licht: { soort: "getal", n: start } });
     /* Samen springen. Bij "dichtst" telt Bliepo de sprongen (1, 2), anders zegt hij het getal waar het raketje landt. */
     await springSamen(l, lijn, start, doel, (k, i) => (k === doel ? null : v.soort === "dichtst" ? ZIN.samenTelSprong(i) : ZIN.samenSprong(k)));
     /* Bij het doel: het getal komt erbij (nu pas het antwoord in beeld, 15.11). */
     const doelGetal = v.soort === "dichtst" ? Number(v.goed) : doel;
     if (v.soort === "bij" || v.soort === "natien" || v.soort === "ongeveer" || v.soort === "wie") zet(l, { extra: [doel] });
-    zet(l, { licht: v.soort === "wie" ? { soort: "wezen", naam: v.goed as Wezen } : { soort: "getal", n: doelGetal } });
+    const doelLicht: GLLicht = v.soort === "wie" ? { soort: "wezen", naam: v.goed as Wezen } : { soort: "getal", n: doelGetal };
+    zet(l, { licht: doelLicht });
     speelLesgeluid("tik");
-    await zegDoor(l, variant("samenDoel", ZIN.samenDoel(v)));
+    /* S89: "Hier is de 12. Daar staat de ufo.": eerst de 12, dan de ufo (was: de ufo bij allebei de zinnen). */
+    const doelZin = variant("samenDoel", ZIN.samenDoel(v));
+    if (v.soort === "wie" && /^Hier is de/.test(doelZin)) {
+      const [a, ...rest] = doelZin.split(/(?<=\.) /);
+      zet(l, { licht: { soort: "getal", n: v.n! } });
+      await zegDoor(l, a);
+      zet(l, { licht: doelLicht });
+      await zegDoor(l, rest.join(" "));
+    } else await zegDoor(l, doelZin);
     /* 15.68 (Sara, 29/30 nov 2026): geen vage plek. Het getal (of ding) houdt zijn felle rand tot het kind erop tikt, zodat
        "Wil jij erop tikken?" precies 1 plek aanwijst. */
 
@@ -731,6 +854,7 @@ async function samenDoen(l: Lesgids, v: Vraag, c: Ctx) {
       zet(l, { tik: null, wezens: null, licht: null });
     }
     if (v.soort === "meer") zet(l, { raketje: v.meer!.b });
+    klaarLicht = (z: string) => (/\b(hier|daar)\b/i.test(z) ? doelLicht : null);
   }
   haak(l, null);
   zetTestAntwoord(null);
@@ -738,7 +862,8 @@ async function samenDoen(l: Lesgids, v: Vraag, c: Ctx) {
   golfBijGoed(l, v, c);
   speelLesgeluid("goed");
   bliepoScherm("goed");
-  await zegDoor(l, zelf ? variant("samenZelf", ZIN.samenZelf(v)) : variant("samenKlaar", ZIN.samenKlaar(v)));
+  /* S89: "Kijk, hier is de 8.", "Precies, daar staat het raketje.": dat licht op zolang Bliepo het zegt. */
+  await zegMetLicht(l, [zelf ? variant("samenZelf", ZIN.samenZelf(v)) : variant("samenKlaar", ZIN.samenKlaar(v))], klaarLicht);
 }
 
 /* ---------- een vraag ---------- */
@@ -782,7 +907,8 @@ async function speelVraag(l: Lesgids, v: Vraag, eersteVraag: boolean, stopNaFout
       bliepoScherm("goed");
       const zz = poging === 1 ? lofZinnen(l, v, eersteVraag) : [bevestig(l)];
       log(l, "reactie", { soort: poging === 1 ? "goed" : "goed-na-fout", vraag: v.id, zin: zz.join(" ") });
-      await zegDoor(l, ...zz);
+      /* S89: "Ja, daar is de 12." licht de 12 op zolang Bliepo het zegt. */
+      await zegMetLicht(l, zz, (z) => (/\b(hier|daar)\b/i.test(z) ? antwoordLicht(v, c, z) : null));
       return noteer(l, v.id, poging === 1 ? "goed" : "naFout");
     }
     /* Geen fout-geluidje en geen rood op de keuze; alleen Bliepo's scherm kleurt rood (BOUWREGELS 5.3). */
@@ -800,10 +926,8 @@ async function speelVraag(l: Lesgids, v: Vraag, eersteVraag: boolean, stopNaFout
     /* Het vinkje gaat weg; gelegde kaarten blijven even liggen bij de hint en glijden daarna terug (geen schudden, geen rood). */
     zet(l, { wezens: null });
     if (poging === 1) {
-      /* 1e fout: het rondje om wat Bliepo noemt (nooit om het antwoord, 15.17). */
-      zet(l, { licht: lichtFout(f.licht, fz, x, c.beeld) });
-      await zegDoor(l, ...fz);
-      zet(l, { licht: null });
+      /* 1e fout: het rondje om wat Bliepo noemt (nooit om het antwoord, 15.17). S89: per zin, alleen zolang hij het zegt. */
+      await zegMetLicht(l, fz, (z) => lichtZin(f.licht, z, x, c));
       if (v.soort === "orden") zet(l, { orden: { actief: false, terug: ++s.terug } });
       /* De vraag komt terug in andere woorden (3.23; zo staat er altijd een vraag of opdracht, F16). */
       zinnen = [variant("opnieuw", ZIN.opnieuw(v))];
@@ -813,9 +937,7 @@ async function speelVraag(l: Lesgids, v: Vraag, eersteVraag: boolean, stopNaFout
       continue;
     }
     /* 2e fout (15.11): uitleg, dan samen springen; het kind doet de laatste stap. Het gekozen getal licht op als Bliepo het noemt (15.61). */
-    zet(l, { licht: lichtFout(null, fz, x, c.beeld) });
-    await zegDoor(l, ...fz);
-    zet(l, { licht: null });
+    await zegMetLicht(l, fz, (z) => lichtZin(null, z, x, c));
     await samenDoen(l, v, c);
     return noteer(l, v.id, "samen");
   }
@@ -833,11 +955,12 @@ async function uitlegRoute(l: Lesgids, naProef: boolean) {
   speelLesgeluid("verschijn");
   await l.wacht(300);
   /* 1. Samen beginnen en geruststellen. 2. 1 ding uitleggen en laten zien. */
-  if (!naProef) await zegDoor(l, variant("samenBeginnen", ZIN.samenBeginnen));
+  if (!naProef) await zegDoor(l, kiesNee(l.naam));
   await zegDoor(l, ...variantStukken("uitlegLijn", ZIN.uitlegLijn));
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis): waar het raketje begint en de opdracht samen op 1 scherm (3 zinnen). Was: "Het
+     raketje begint bij de 0." als eigen stuk met de pijl, daarna de opdracht. De 0 licht op tot de opdracht gezegd is. */
   zet(l, { raketje: 0, licht: { soort: "getal", n: 0 } });
-  await zegDoor(l, variant("uitlegStart", ZIN.uitlegStart));
-  zet(l, { licht: null });
+  const startZin = variant("uitlegStart", ZIN.uitlegStart);
 
   /* 3. De kleine stap: het raketje laten springen tot de 3 (draaiboek §3 A en B). Alleen de volgende getallen zijn wit. */
   const doel = 3;
@@ -847,11 +970,18 @@ async function uitlegRoute(l: Lesgids, naProef: boolean) {
   zet(l, { tik: tikbaar(), grijs: true });
   haak(l, { soort: "spring", goed: String(nu + 1), vraag: "uitleg-springen" }, true);
   zetTestAntwoord(String(nu + 1));
-  const hand = handKlok(l, () => ({ plek: plekNaast(getalPlek(lijn, nu + 1)) }), () => variant("uitlegSpringHand", ZIN.uitlegSpringHand));
+  const hand = handKlok(l, () => ({ plek: plekNaast(getalPlek(lijn, nu + 1)) }), () => variant("uitlegSpringHand", ZIN.uitlegSpringHand), () => ({ soort: "getal", n: nu + 1 }));
   let eerste: (() => void) | null = null;
   const gedaan = new Promise<void>((r) => (eerste = r));
-  void zegOpdracht(l, variantStukken("uitlegSpring", ZIN.uitlegSpring), gedaan).then(() => {
+  /* S89 (2 dec 2026): de 0 licht op bij "Het raketje begint bij de 0", de 3 bij "springen tot de 3", daarna niets (was: de 0
+     tijdens alle 3 de zinnen). */
+  void zegOpdrachtMetLicht(l, [startZin, ...variantStukken("uitlegSpring", ZIN.uitlegSpring)], gedaan, (z) => {
+    const n = getallenIn(z)[0];
+    return n === undefined ? null : { soort: "getal", n };
+  }).then(() => {
     log(l, "vraag-klaar");
+    /* Nog niets getikt: de 0 hoeft niet meer op te lichten. */
+    if (nu === 0 && mis === 0) zet(l, { licht: null });
     hand.opnieuw();
   }, () => {});
   let mis = 0;
@@ -888,10 +1018,17 @@ async function uitlegRoute(l: Lesgids, naProef: boolean) {
     hand.stop();
     /* Elke variant eindigt met wat het kind doet: de les wacht hierna op een tik (F16). */
     const zinnen = t.n === doel && nu === 0 && mis === 1 ? variantStukken("uitlegOverslaan", ZIN.uitlegHeleStuk) : mis === 1 ? variantStukken("uitlegOverslaan", ZIN.uitlegOverslaan) : variantStukken("uitlegOverslaan", ZIN.uitlegOverslaanWeer);
-    zet(l, { licht: { soort: "getal", n: nu } });
     /* Dit hoort bij de opdracht (het kind springt verder): geen pijl, en een tik tijdens de zin telt (zoals de klokles). */
     wachtend = l.wachtOpVlak<{ soort: string; n: number }>("getalTik");
-    if (mis < 3) await zegOpdracht(l, zinnen, wachtend);
+    /* S89 (2 dec 2026): per zin wat hij noemt: "Daar wil het raketje straks heen" / "meteen op het eind" = het getal dat het
+       kind tikte; "het getal vlak naast het raketje" / "het volgende getal" = het getal na het raketje. Was: het getal
+       onder het raketje tijdens de hele opdracht. */
+    const getikt = t.n;
+    const naNu = nu + 1;
+    if (mis < 3)
+      await zegOpdrachtMetLicht(l, zinnen, wachtend, (z) =>
+        /\bdaar\b|op het eind/i.test(z) ? { soort: "getal", n: getikt } : /vlak naast het raketje|volgende getal/i.test(z) ? { soort: "getal", n: naNu } : null,
+      );
     zet(l, { licht: null });
     if (mis >= 3) {
       zelf = true;
@@ -946,9 +1083,7 @@ async function uitlegRoute(l: Lesgids, naProef: boolean) {
     const fz = foutZinnen(l, f, poging, eerder, x === eersteX, eersteZin, ZIN.weerGekozen(x, VRAGEN[0])).filter(Boolean);
     log(l, "reactie", { soort: `fout${poging}`, vraag: UITLEG_VRAAG.id, x, denkfout: f.code, zin: fz.join(" ") });
     if (poging === 1) {
-      zet(l, { licht: lichtBij(f.licht, fz) });
-      await zegDoor(l, ...fz);
-      zet(l, { licht: null });
+      await zegMetLicht(l, fz, (z) => lichtZin(f.licht, z, null, { beeld: lijn, kaarten: [], bordjes: [] }));
       zinnen = [ZIN.uitlegVraagOpnieuw];
       eerder = f;
       eersteX = x;
@@ -971,7 +1106,8 @@ async function uitlegRoute(l: Lesgids, naProef: boolean) {
     const h = handKlok(l, () => ({ plek: plekNaast(getalPlek(lijn, doel)) }), () => variant("samenHand", ZIN.uitlegSamenHand));
     let klaar: (() => void) | null = null;
     const k2 = new Promise<void>((r) => (klaar = r));
-    void zegOpdracht(l, [variant("samenStap", ZIN.uitlegSamenStap)], k2).then(() => h.opnieuw(), () => {});
+    /* S89: "Tik jij de 3 aan?": de 3 licht op zolang Bliepo het zegt. */
+    void zegOpdrachtMetLicht(l, [variant("samenStap", ZIN.uitlegSamenStap)], k2, () => ({ soort: "getal", n: doel })).then(() => h.opnieuw(), () => {});
     const t = await Promise.race([l.wachtOpVlak("getalTik"), l.wacht(VANGNET_MS).then(() => null)]);
     (klaar as (() => void) | null)?.();
     h.stop();
@@ -984,7 +1120,8 @@ async function uitlegRoute(l: Lesgids, naProef: boolean) {
     speelLesgeluid("goed");
     bliepoScherm("goed");
     /* Het aantal sprongen is net gezegd ("1. 2. 3. Zoveel sprongen …"): niet nog een keer; na het vangnet geen "Ja". */
-    await zegDoor(l, t === null ? variant("samenZelf", ZIN.uitlegSamenZelf) : variant("samenKlaar", ZIN.uitlegSamenNa));
+    /* S89: "Ja, daar staat het raketje nu." = de 3. */
+    await zegMetLicht(l, [t === null ? variant("samenZelf", ZIN.uitlegSamenZelf) : variant("samenKlaar", ZIN.uitlegSamenNa)], (z) => (/\bdaar\b/i.test(z) ? { soort: "getal", n: doel } : null));
   }
   uitlegStap(l);
   /* 6. Met minder hulp verder. */
@@ -1067,7 +1204,7 @@ const gouden: Lesdraaiboek = {
     /* Groet en vraag in 1 alinea (19 nov 2026, keuring F16/15.37): als 2 alinea's stond de groet soms 3 s alleen wit in beeld,
        met Ja en Nee al tikbaar en de vraag nog gedimd. Nu komen ze samen in beeld en worden ze samen uitgesproken. */
     /* Opnieuw doen (15.59): eerst zeggen dat het kind de les al deed. */
-    void zeg(l, `${l.openingsZin ? `${l.openingsZin} ` : ""}${NAAM_GROET} ${variant("start", ZIN.start)}`).catch(() => {});
+    void (l.openingsZin ? zegDoor(l, l.openingsZin, `${NAAM_GROET} ${variant("start", ZIN.start)}`) : zeg(l, `${NAAM_GROET} ${variant("start", ZIN.start)}`)).catch(() => {});
     st(l).naamKeer = 1;
     st(l).naamVraag = 0;
     const start = await pStart;

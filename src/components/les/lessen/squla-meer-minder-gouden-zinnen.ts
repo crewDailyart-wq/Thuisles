@@ -58,15 +58,17 @@ export type Vraag = Telvraag | Driekaart;
 const tel = (nr: number, n: number, keuzes: number[]): Telvraag => ({ nr, id: `vraag${nr}-kralen-${n}`, soort: "tel", n, keuzes });
 const drie = (nr: number, kaarten: number[]): Driekaart => ({ nr, id: `vraag${nr}-koekjes-${kaarten.join("-")}`, soort: "drie", kaarten });
 
+/* S87 (Sara, 2 dec 2026): de foute keuzes bij het tellen wisselen per vraag (soms vlak naast het antwoord, soms verder
+   weg, soms alleen de volle rijen), binnen het bereik van de les. Het goede antwoord is niet veranderd (WEGGEHAALD.md). */
 export const VRAGEN: Vraag[] = [
-  tel(1, 9, [9, 10, 11]),
-  tel(2, 12, [11, 12, 13]),
+  tel(1, 9, [5, 9, 10]),
+  tel(2, 12, [8, 12, 14]),
   tel(3, 16, [15, 16, 17]),
-  tel(4, 13, [13, 14, 15]),
-  tel(5, 10, [8, 9, 10]),
-  tel(6, 17, [15, 16, 17]),
+  tel(4, 13, [10, 13, 14]),
+  tel(5, 10, [7, 10, 11]),
+  tel(6, 17, [15, 17, 19]),
   tel(7, 11, [10, 11, 12]),
-  tel(8, 14, [12, 13, 14]),
+  tel(8, 14, [13, 14, 17]),
   drie(9, [11, 13, 12]),
   drie(10, [14, 16, 15]),
   drie(11, [12, 10, 11]),
@@ -101,7 +103,8 @@ export const ZIN = {
   /** Een nieuwe poging na de hint (een nieuwe antwoordpoging mag de vraag opnieuw stellen, 3.23), iets anders gezegd. Varianten. */
   telOpnieuw: ["Hoeveel kralen tel je nu?", "Hoeveel kralen zijn het, denk je?", "Op hoeveel kralen kom je nu?"],
   /** De overgang naar de koekjes (draaiboek §2 stap 5: "nu iets anders"); wat het kind ziet verandert. */
-  naarKoekjes: ["Nu iets anders: 3 kaarten met koekjes.", "Nu doen we iets anders. Kijk, hier zijn 3 kaarten met koekjes."],
+  /* S86 (2 dec 2026): samen met de vraag op 1 scherm, dus 1 zin. Was ook: "Nu doen we iets anders. Kijk, hier zijn 3 kaarten met koekjes." */
+  naarKoekjes: ["Nu iets anders: 3 kaarten met koekjes.", "Kijk, nu doen we iets anders: 3 kaarten met koekjes."],
   /** De vraag van de oude les; de eerste keer met wat het kind doet (tikken), daarna alleen de vraag. */
   drieVraag: (eerste: boolean, nr = 0): string[] => (eerste ? ["Waar liggen de meeste koekjes?", "Tik op die kaart."] : [nr % 2 ? "Op welke kaart liggen de meeste koekjes?" : "Waar liggen de meeste koekjes?"]),
   drieOpnieuw: ["Waar liggen nu de meeste koekjes?", "Welke kaart heeft nu de meeste koekjes?", "Kijk nog eens goed. Welke kaart heeft de meeste koekjes?"],
@@ -127,7 +130,7 @@ export const ZIN = {
   samenOnder: (rest: number) => (rest === 1 ? `Eronder ligt nog ${ko(1)} koekje.` : `Eronder liggen er nog ${ko(rest)}.`),
   samenSom: (rest: number) => `${ko(10)} en ${ko(rest)} is samen ${ko(10 + rest)}.`,
   samenPrecies: (j: number) => [`Kijk bij de 1e kaart. Alleen de bovenste rij: precies ${ko(10)} koekjes.`, `Op de 2e kaart ligt alleen de bovenste rij: ${ko(10)} koekjes.`, `Op de 3e kaart ligt alleen de bovenste rij: ${ko(10)} koekjes.`][j] ?? `Hier liggen er precies ${ko(10)}.`,
-  samenMeeste: (max: number) => [`${ko(max)} is het meest. Tik op die kaart.`, `${ko(max)} is het grootste getal. Tik op die kaart.`, `De meeste koekjes, dat zijn er ${ko(max)}. Tik op die kaart.`],
+  samenMeeste: (max: number) => [`De meeste koekjes liggen op de kaart met ${ko(max)}. Tik op die kaart.`, `Het grootste getal is ${ko(max)}. Tik op die kaart.`, `De meeste koekjes, dat zijn er ${ko(max)}. Tik op die kaart.`],
   samenKaartHand: ["Tik op de kaart met het grootste getal.", "Zoek het grootste getal. Tik op die kaart."],
   samenKaartKlaar: (max: number) => [`Ja, daar liggen de meeste koekjes: ${ko(max)}.`, "Ja, op deze kaart liggen de meeste koekjes.", `Ja, ${ko(max)} koekjes. Dat zijn de meeste.`],
   /** Na het vangnet (Bliepo wees de kaart zelf aan): geen "Ja", want het kind tikte die kaart niet (keuring 10 nov). */
@@ -140,7 +143,7 @@ export const ZIN = {
 };
 
 /** Aanmoediging bij het hulphandje (het kind moet tikken, niet nadenken; 14.35, geleerd bij Tellen). */
-export const AANMOEDIG_TIKKEN = ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."];
+export const AANMOEDIG_TIKKEN = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /** Een kort overgangszinnetje tussen de koekjes (BLIEPO-KARAKTER.md §12), af en toe. */
 export { OVERGANG } from "./squla-klok-gouden-zinnen";
@@ -255,7 +258,10 @@ export function telFout(x: number, v: Telvraag): Fout {
   const andere = v.keuzes.filter((k) => k !== x);
   const verschil = Math.abs(n - x);
   const NOOT = "richting niet genoemd: dan bleef er maar 1 keuze over";
-  const metX = (l: ((X: string) => string)[]) => l.map((z) => z(X));
+  /* S87 (2 dec 2026): ligt de keuze 3 of meer van het antwoord, dan geen "bijna" en geen "iets" (dat klopt dan niet). */
+  const ver = verschil >= 3;
+  const nietBijna = (l: string[]) => (ver ? l.filter((z) => !/bijna/i.test(z)).map((z) => z.replace(/\biets /g, "")) : l);
+  const metX = (l: ((X: string) => string)[]) => nietBijna(l.map((z) => z(X)));
   const vast = <T,>(l: T[], plus = 0): T => l[(v.nr + plus) % l.length];
   const maak = (d: { code: Denkfoutnaam; soort: string; denkfout: string; over: number[]; noot?: string; hintPlus?: number } & Varianten): Fout => ({
     code: d.code,
@@ -290,7 +296,7 @@ export function telFout(x: number, v: Telvraag): Fout {
       eerste: verklapt ? metX(DICHTBIJ) : metX(WEINIG),
       hint: verklapt ? HINT_NEUTRAAL : HINT_WEINIG,
       uitleg: verschil === 1 ? UITLEG_WEINIG_1 : UITLEG_WEINIG_PAAR,
-      weerEerste: WEER_WEINIG,
+      weerEerste: nietBijna(WEER_WEINIG),
       weerUitleg: WEER_WEINIG_UITLEG,
       over: verklapt ? andere : kant,
       ...(verklapt ? { noot: NOOT } : {}),
@@ -303,7 +309,7 @@ export function telFout(x: number, v: Telvraag): Fout {
       eerste: verklapt ? metX(DICHTBIJ) : metX(VEEL),
       hint: verklapt ? HINT_NEUTRAAL : HINT_VEEL,
       uitleg: verschil === 1 ? UITLEG_VEEL_1 : UITLEG_VEEL_PAAR,
-      weerEerste: WEER_VEEL,
+      weerEerste: nietBijna(WEER_VEEL),
       weerUitleg: WEER_VEEL_UITLEG,
       over: verklapt ? andere : kant,
       ...(verklapt ? { noot: NOOT, hintPlus: 1 } : {}),

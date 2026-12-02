@@ -221,6 +221,15 @@ function waarKetting(c: C, z: string): string | null {
   if (/^In deze ketting komt na een kleur steeds een andere kleur\.$/.test(z)) return geenBuren(v.eenheid) ? null : "klopt niet";
   if (/^Daarna komt in dit patroon steeds dezelfde kleur\.$/.test(z)) return naVan(v.eenheid, ervoor).size === 1 ? null : "klopt niet";
   if (/^(Een patroon gaat steeds in dezelfde volgorde|In een patroon komt steeds hetzelfde stukje terug|In een patroon blijft de volgorde steeds hetzelfde)\.$/.test(z)) return null;
+  /* S51 (keurder B, 1 dec 2026): 2 kralen omgewisseld. */
+  const j = g.findIndex((k, p) => p > i && k !== v.doel[p]);
+  const wissel = j > i && g[i] === v.doel[j] && g[j] === v.doel[i] && g.every((k, p) => p === i || p === j || k === v.doel[p]);
+  if ((m = z.match(/^Het is net andersom: eerst (\w+), dan (\w+)\.$/))) return wissel && KLEURVAN[m[1]] === v.doel[i] && KLEURVAN[m[2]] === v.doel[j] ? null : "klopt niet (omgewisseld)";
+  if (/^Die kralen liggen andersom\.$/.test(z) || /^(Ze liggen weer andersom\.|Weer andersom, zie ik\.)$/.test(z)) return wissel ? null : "niet omgewisseld";
+  if ((m = z.match(/^Eerst hoort (\w+), dan (\w+)\.$/))) return wissel && KLEURVAN[m[1]] === v.doel[i] && KLEURVAN[m[2]] === v.doel[j] ? null : "klopt niet (omgewisseld)";
+  if ((m = z.match(/^Je hebt (\w+) en (\w+) omgewisseld\.$/))) return wissel && KLEURVAN[m[1]] === g[i] && KLEURVAN[m[2]] === g[j] ? null : "klopt niet (omgewisseld)";
+  if ((m = z.match(/^Eerst komt (\w+)\.$/))) return wissel && KLEURVAN[m[1]] === v.doel[i] ? null : "klopt niet (omgewisseld)";
+  if ((m = z.match(/^Na (\w+) komt in dit patroon (\w+)\.$/))) return KLEURVAN[m[1]] === ervoor && KLEURVAN[m[2]] === v.doel[i] && naVan(v.eenheid, ervoor).size === 1 ? null : "klopt niet";
   return `onbekende zin (niet na te lopen): "${z}"`;
 }
 /** Een hint (als geheel): klopt hij, en verwijst hij naar iets dat er echt ligt? */
@@ -240,6 +249,11 @@ function waarHint(c: C, h: string): string | null {
     const ervoor = i === 0 ? v.rij.at(-1)! : v.doel[i - 1];
     if ((m = h.match(/^Zoek in de ketting nog een (\w+) kraal\. Kijk wat daarna komt\.$/))) return KLEURVAN[m[1]] === ervoor && v.rij.includes(ervoor) && naVan(v.eenheid, ervoor).size === 1 ? null : "klopt niet";
     if (/^Kijk naar de laatste kraal\. Zoek die kleur nog een keer en kijk wat daarna komt\.$/.test(h)) return i === 0 && v.rij.slice(0, -1).includes(ervoor) && naVan(v.eenheid, ervoor).size === 1 ? null : "klopt niet";
+    /* S51: 2 kralen omgewisseld (keurder B, 1 dec 2026). */
+    if (/^(Sleep ze nu in de andere volgorde\.|Leg ze nu andersom neer\. Kijk goed naar het patroon\.)$/.test(h)) {
+      const j = g.findIndex((k, p) => p > i && k !== v.doel[p]);
+      return j > i && g[i] === v.doel[j] && g[j] === v.doel[i] && g.every((k, p) => p === i || p === j || k === v.doel[p]) ? null : "niet omgewisseld";
+    }
     return `onbekende hint: "${h}"`;
   }
   const kv = v as Keuzevraag;
@@ -429,7 +443,7 @@ for (const [naam, lijst, min, opdracht, telDing] of VAST) rijtje(naam, lijst, mi
 for (const z of [...PUZZEL_FOUT.uitleg, ...ZIN.samenKettingZelf, ...ZIN.samenPuzzelZelf, ...keuzes.flatMap((v) => ZIN.samenZelf(v))]) if (/^(Ja|Precies)\b/.test(z)) fouten.push(`na het vangnet begint "${z}" met lof`);
 for (const z of PUZZEL_FOUT.uitleg) for (const s of zinnenVan(z)) if (GEBIEDEND.test(s)) fouten.push(`puzzel uitleg: een opdracht bij de 2e keer: "${s}"`);
 /* De begin-zin past samen met de groet in 1 stuk. */
-for (const z of ZIN.start) if (lengte("Hoi Testkind! Fijn dat je er bent.", z) > MAX_STUK) fouten.push(`begin: te lang met de groet: "${z}"`);
+for (const z of ZIN.start) if (lengte("Hoi Testkind!", z) > MAX_STUK) fouten.push(`begin: te lang met de groet: "${z}"`);
 /* Het hulphandje zegt een aanmoediging + een opdracht in 1 keer: ook dat past. */
 for (const z of [...ZIN.kettingHand, ...ZIN.puzzelHand, ...ZIN.samenHand, ...ZIN.samenKettingHand]) if (!passend(AANMOEDIG, z).some((a) => lengte(a, z) <= MAX_STUK)) fouten.push(`hulphandje te lang: "${z}"`);
 /* Per vraag. */

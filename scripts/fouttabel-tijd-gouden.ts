@@ -77,7 +77,8 @@ const OUD: [string, string[], string][] = [
   ["na2", ["1", "6", "3"], "3"],
   ["na5", ["4", "6", "0"], "6"],
   ["na6", ["0", "5", "1"], "0"],
-  ["hoeveelWeek", ["6", "7", "8"], "7"],
+  /* S87 (Sara, 2 dec 2026): bij Squla 6, 7, 8; de foute keuze 6 is 5 geworden (de schooldagen), voor afwisseling. */
+  ["hoeveelWeek", ["5", "7", "8"], "7"],
   ["na1", ["2", "0", "4"], "2"],
   ["na4", ["3", "5", "6"], "5"],
 ];

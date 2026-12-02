@@ -39,7 +39,8 @@ export function eindzin(percentage: number): string {
 }
 
 /** De zin die Bliepo zegt als de kaart in beeld komt (voor alle lessen gelijk). */
-export const EIND_TIK_KAART = "Tik op de kaart om hem af te vinken.";
+/* Was "Tik op de kaart om hem af te vinken." (vertaalde eindzin van Synthesis, S19; keurder B 1 dec 2026). Sara zelf: "Tik op de kaart." (S69). */
+export const EIND_TIK_KAART = "Tik op de kaart.";
 
 /**
  * Wat Bliepo eerst zegt als het kind terugkomt (BOUWREGELS 15.53; zoals Synthesis: de tutor noemt dat het de les al eens deed).

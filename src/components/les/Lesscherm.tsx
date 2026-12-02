@@ -18,7 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { abonneerEersteTik, abonneerPraten, meldStemOnderweg, praatVos, stopPraten, wachtOpEersteTik, zegNaElkaar, zetLesStem } from "@/lib/stem";
 import { laadEindgeluiden, speelLesgeluid, zetGoedGeluidVervangen, zetLesgeluiden } from "@/lib/lesgeluiden";
 import { magGeluidSpelen, speelGeluid, zetGeluidenAan, type Geluidsplek } from "@/lib/reactiegeluid";
-import { abonneerBliepoScherm, huidigeBliepoScherm } from "@/lib/bliepo-scherm";
+import { abonneerBliepoScherm, huidigeBliepoScherm, zetKorteSchermkleur } from "@/lib/bliepo-scherm";
 import { isLofReactie, maakStilteKiezer } from "./lessen/stilte-bij-goed";
 import { GeluidjesKnop } from "./GeluidjesKnop";
 import { wachtOpBliepo } from "@/lib/bliepo-in-beeld";
@@ -624,9 +624,12 @@ function Lesscherm({
     if (!goudenStart) return;
     zetGeluidenAan(true);
     zetGoedGeluidVervangen(true);
+    /* S48 (BOUWREGELS 5.3): Bliepo's scherm rood 1,5 s en groen 1 s, alleen in de gouden lessen (lib/bliepo-scherm.ts). */
+    zetKorteSchermkleur(true);
     return () => {
       zetGeluidenAan(false);
       zetGoedGeluidVervangen(false);
+      zetKorteSchermkleur(false);
     };
   }, [goudenStart]);
 

@@ -2,7 +2,8 @@
  * Maakt FOUTTABEL-squla-rekenmix-mix1-1-gouden.md uit de code (squla-rekenmix-gouden-zinnen.ts), zodat de tabel altijd
  * klopt met de les, en controleert de fouttabel (11 november 2026). Gemaakt naar scripts/fouttabel-tellen-gouden.ts (de
  * vragen volgen de gouden les Tellen), met de controles die later zijn geleerd (LESRECEPT "Geleerd bij …"):
- *   1. inhoud: dezelfde 15 vragen, aantallen en keuzes als de oude les squla-rekenmix-mix1-1 (gelezen uit de bron);
+ *   1. inhoud: dezelfde 15 vragen, aantallen en goede antwoorden als de oude les squla-rekenmix-mix1-1 (gelezen uit de bron;
+ *      de foute keuzes zijn sinds 2 dec 2026 afwisselender, S87, en blijven binnen het bereik van de oude les);
  *   2. elk fout antwoord heeft een rij met een vaste denkfout;
  *   3. verklapcontrole (15.17): na eerste zin + hint blijven er minstens 2 keuzes logisch over; zonder richting ook geen
  *      richtingwoord in de hint;
@@ -50,11 +51,15 @@ const fouten: string[] = [];
   VRAGEN.forEach((v, i) => {
     const o = oud[i];
     if (!o) return;
-    const zelfde = o.ding === v.ding.naam && o.vorm === v.vorm && o.n === v.n && JSON.stringify(o.keuzes) === JSON.stringify(v.keuzes) && JSON.stringify(o.rijen) === JSON.stringify(v.rijen);
+    /* S87 (Sara, 2 dec 2026): de foute keuzes zijn bewust afwisselender dan bij Squla. Gelijk blijven: het aantal keuzes en
+       het goede antwoord; elke keuze blijft binnen het bereik van de oude les (niet onder 3, niet boven de grootste oude keuze). */
+    const bereik = Math.max(...oud.flatMap((x) => x.keuzes));
+    if (v.keuzes.some((k) => k < 3 || k > bereik)) fouten.push(`vraag ${v.nr}: een keuze valt buiten het bereik van de les (3 t/m ${bereik})`);
+    const zelfde = o.ding === v.ding.naam && o.vorm === v.vorm && o.n === v.n && o.keuzes.length === v.keuzes.length && o.keuzes.includes(v.n) && JSON.stringify(o.rijen) === JSON.stringify(v.rijen);
     if (!zelfde) fouten.push(`inhoud vraag ${v.nr}: oud ${JSON.stringify(o)} / nieuw ${JSON.stringify({ ding: v.ding.naam, vorm: v.vorm, n: v.n, keuzes: v.keuzes, rijen: v.rijen })}`);
     if (!v.keuzes.includes(v.n) || new Set(v.keuzes).size !== 3) fouten.push(`vraag ${v.nr}: het goede antwoord staat er niet in of keuzes dubbel`);
   });
-  console.log(`Inhoud: ${oud.length} vragen van squla-rekenmix-mix1-1 vergeleken (ding, manier van liggen, aantal, keuzes, rijen).`);
+  console.log(`Inhoud: ${oud.length} vragen van squla-rekenmix-mix1-1 vergeleken (ding, manier van liggen, aantal, aantal keuzes en het goede antwoord, rijen; de foute keuzes zijn sinds 2 dec 2026 afwisselender, S87).`);
 }
 
 /* 2–6. Tabel, verklappen, waarheid, opdrachten, paren: voor ALLE varianten (18 nov 2026, zoals Tellen en Dagen). */
@@ -270,7 +275,7 @@ Gemaakt op 11 november 2026, bijgewerkt op 18 november 2026 (Bliepo als warme ju
 
 **Welke gouden les deze vragen volgen (BOUWREGELS 15.25):** alle 15 vragen zijn telvragen, dus ze volgen de **gouden les Tellen** (squla-tellen-fruit-1-gouden; draaiboek Tellen, Color Count). Zelfde verloop, zelfde zinnen (vraag, natellen, samen tellen, vangnet, lof met het aantal), zelfde soort reactie bij een fout (§3 A, §7): Bliepo noemt het gekozen getal en de richting (te weinig / te veel), of geen richting als die maar 1 keuze zou overlaten.
 
-**Eigen invulling, niet van Synthesis (net als bij Tellen):** de hints, de uitleg en deze tabel. Anders dan bij Tellen: de dingen liggen hier soms **door elkaar**, soms **in rijen** en soms **2 aan 2**; de hint past bij wat het kind ziet ("rij voor rij" alleen bij rijen, "van links naar rechts" bij 2 aan 2, "van boven naar beneden" bij door elkaar). Sommige keuzes liggen 3 naast het goede getal (Squla): dan zegt Bliepo niet "dichtbij". En geen woord of getal 2 keer in 1 reactie (geleerd bij Rekentaal en Tijd).
+**Eigen invulling, niet van Synthesis (net als bij Tellen):** de hints, de uitleg en deze tabel. Anders dan bij Tellen: de dingen liggen hier soms **door elkaar**, soms **in rijen** en soms **2 aan 2**; de hint past bij wat het kind ziet ("rij voor rij" alleen bij rijen, "van links naar rechts" bij 2 aan 2, "van boven naar beneden" bij door elkaar). Sommige keuzes liggen 3 of meer naast het goede getal (Squla, en sinds 2 dec 2026 vaker: S87, afwisselende keuzes): dan zegt Bliepo niet "dichtbij". En geen woord of getal 2 keer in 1 reactie (geleerd bij Rekentaal en Tijd).
 
 In de les staan de getallen in de kleur van het ding (appel, bal, auto en bloem rood; potlood groen; knikker blauw; ster geel); hier zonder kleur.
 
@@ -334,13 +339,13 @@ ${voorbeeld(BAL, "rijen", "9")}
 ${VARIANTEN_FOUT_RM(APPEL, "los", "9").filter(([n]) => n.startsWith("Hint")).map(([naam, z]) => `| ${naam} (door elkaar) | ${z.map(kaal).join(" / ")} |`).join("\n")}
 ${VARIANTEN_FOUT_RM(POTLOOD, "paren", "9").filter(([n]) => n.startsWith("Hint")).map(([naam, z]) => `| ${naam} (2 aan 2) | ${z.map(kaal).join(" / ")} |`).join("\n")}
 
-Liggen er 3 of meer tussen het gekozen en het goede getal (vraag 7, 10 en 14), dan vallen de versies met "dichtbij", "bijna", "scheelt", "iets" en "een klein beetje" weg.
+Liggen er 3 of meer tussen het gekozen en het goede getal (${VRAGEN.filter((v) => v.keuzes.some((k) => Math.abs(k - v.n) >= 3)).map((v) => v.nr).join(", ").replace(/, (\d+)$/, " en $1")}), dan vallen de versies met "dichtbij", "bijna", "scheelt", "iets" en "een klein beetje" weg.
 
 ### Het verloop
 
 | Situatie | Varianten |
 |---|---|
-| Begin van de les (na "Hoi …! Fijn dat je er bent.") | ${RM.begin.join(" / ")} |
+| Begin van de les (na "Hoi …!") | ${RM.begin.join(" / ")} |
 | De vraag (blijft gelijk) | ${RM.vraag(BAL)} (de eerste keer met: ${RM.vraagEerste}) |
 | De vraag terug na de hint | ${RM.opnieuw(BAL).join(" / ")} |
 | Eerste vraag goed: Bliepo telt na | ${RM.natellen.join(" / ")} |

@@ -100,24 +100,32 @@ export const kaartRect = (kaarten: string[], i: number) => {
  * 15.32). Vroeger stonden ze links onder de trein (kaartX/KBODEM hierboven; die maten blijven bestaan). Nu staan ze op een
  * vaste plek onderin het tekstvak (lesvlak 1280 × 720: tekstvak x 880–1272, y 112–468; zoals de kaartjes van Meten en de
  * keuzes van Vormen). Dat valt buiten het Phaser-canvas (980 breed), dus worden ze hier in HTML getekend, met dezelfde
- * gloeiende wagonplaatjes en bordjes als de trein. Kaarten met 1 dag: 3 naast elkaar; met 2 dagen: sinds 1 december 2026 op 1 rij onder de trein.
+ * gloeiende wagonplaatjes en bordjes als de trein. Kaarten met 1 dag: 3 naast elkaar; met 2 dagen: kleiner, 2 boven en 1 eronder (1 december 2026).
  */
 const KOLOM_X = 1076;
 /** Onderkant: net boven het knopje "Nog eens horen" (zoals Meten en Vormen, gemeten 19 nov 2026). */
 const KOLOM_ONDER = 418;
 /** De hoogte van een wagon zonder gloed (en het randje eronder), in punten bij schaal 1. */
 const WAGON_H = BEELD_H + 2;
-export type KaartPlek = { x: number; y: number; s: number; b: number; h: number; vinkBoven: boolean };
+export type KaartPlek = { x: number; y: number; s: number; b: number; h: number; vinkBoven: boolean; vinkKant?: "links" | "rechts" };
 /** Waar kaart i rechts onder Bliepo's zin staat: x = midden, y = onderkant (de wielen), s = schaal van 1 wagon, b × h = zichtbaar. */
 export function kaartPlekken(kaarten: string[]): KaartPlek[] {
   const dubbel = kaarten.some((k) => dagenVan(k).length > 1);
   /*
-   * 1 december 2026 (Sara: keuzes onder het plaatje waar het past; niet 2 + 1): de kaarten met 2 dagen staan naast elkaar
-   * op 1 rij onder de trein, met het vinkje eronder. Onder Bliepo's zin paste 3 keer onder elkaar niet (de knop viel erachter).
+   * 1 december 2026 (besluit Sara): de kaarten met 2 dagen staan rechts onder Bliepo, kleiner, 2 boven en 1 eronder. Het
+   * vinkje staat aan de BUITENKANT van de kaart (links bij de linkerkaart, anders rechts): zo valt er niets over de zin,
+   * de knop, een andere kaart of een naambordje.
    */
   if (dubbel) {
-    const b = 2 * W + TUS;
-    return kaarten.map((_, i) => ({ x: MIDDEN + (i - (kaarten.length - 1) / 2) * (b + 70), y: KBODEM, s: 1, b, h: WAGON_H, vinkBoven: false }));
+    const s = 0.68;
+    const b = 2 * W * s + TUS * s;
+    const h = WAGON_H * s;
+    const boven = KOLOM_ONDER - h - 16;
+    return kaarten.map((_, i) => {
+      const alleen = i === 2;
+      const x = alleen ? KOLOM_X : KOLOM_X + (i === 0 ? -1 : 1) * (b / 2 + 8);
+      return { x, y: alleen ? KOLOM_ONDER : boven, s, b, h, vinkBoven: false, vinkKant: i === 0 ? ("links" as const) : ("rechts" as const) };
+    });
   }
   const s = 1.08;
   const b = W * s;
@@ -565,7 +573,7 @@ export function TijdGoudenVlak({ beeld, wagons, kaarten = [], licht = [], weeken
                 if (mag) meld({ soort: "dagKies", id: sleutel });
               }}
             >
-              {vinkje && <Vinkje boven={plekken[i].vinkBoven} onder={!plekken[i].vinkBoven} />}
+              {vinkje && <Vinkje boven={plekken[i].vinkBoven} onder={!plekken[i].vinkBoven && !plekken[i].vinkKant} kant={plekken[i].vinkKant} />}
             </button>
           );
         })}
@@ -614,9 +622,9 @@ function HtmlWagon({ dag, x, koppeling, wit = false }: { dag: number; x: number;
 }
 
 /* `onder` (Sara, 29 nov 2026): bij kaarten naast elkaar staat het vinkje midden onder de kaart; in de hoek lag het over de buurkaart. */
-function Vinkje({ boven = false, onder = false }: { boven?: boolean; onder?: boolean }) {
+function Vinkje({ boven = false, onder = false, kant }: { boven?: boolean; onder?: boolean; kant?: "links" | "rechts" }) {
   return (
-    <span className={`${s.vinkje} ${boven ? s.vinkjeBoven : ""} ${onder ? s.vinkjeOnder : ""}`} aria-hidden data-vinkje="">
+    <span className={`${s.vinkje} ${boven ? s.vinkjeBoven : ""} ${onder ? s.vinkjeOnder : ""} ${kant === "links" ? s.vinkjeLinks : kant === "rechts" ? s.vinkjeRechts : ""}`} aria-hidden data-vinkje="">
       <svg viewBox="0 0 24 24">
         <path d="M5 12.5l4.5 4.5L19 7.5" />
       </svg>

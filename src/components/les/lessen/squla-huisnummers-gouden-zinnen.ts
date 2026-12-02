@@ -171,7 +171,7 @@ export const ZIN = {
   /** Typen: het vinkje zonder nummer telt niet als fout (draaiboek §2 stap 6: "vinkje zonder keuze"). */
   typEerst: "Typ eerst een nummer.",
   /** 2e fout: Bliepo doet het samen voor (draaiboek §3 C.5 en D.3: hij telt zelf, 1 stap per keer, het vakje licht op). */
-  samen: ["Kom, we tellen samen.", "Weet je wat? We tellen samen.", "Geeft niks. We tellen samen.", "Ik help je even. We tellen samen.", "Laten we samen tellen en kijken."],
+  samen: ["Kom, we tellen samen.", "Weet je wat? We tellen samen.", "Geeft niks. We tellen samen.", "Ik help je even. We tellen samen.", "Kijk maar met mij mee. We tellen samen."],
   samenBegin: (v: Vraag): string[] =>
     vooruit(v)
       ? ["Ik tel langs de huizen.", "Ik wijs elk huis aan en zeg het nummer.", "Ik tel hardop langs de huizen. Tel maar mee!"]
@@ -225,7 +225,7 @@ export const ZIN = {
 export const OPNIEUW_BEGIN = ["Probeer het nog eens.", "Toe maar, probeer het nog eens.", "Kom, we proberen het nog eens.", "Nog 1 keer."];
 
 /** Aanmoediging bij het hulphandje (het kind moet slepen of tikken, niet nadenken; 14.35, geleerd bij Tellen). */
-export const AANMOEDIG_TIKKEN = ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."];
+export const AANMOEDIG_TIKKEN = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /**
  * Reactie na de lof (BLIEPO-KARAKTER.md §4 Huisnummers, zin 56 t/m 60, plus zinnen zonder "Ja"; 18 nov 2026: 3 warme
@@ -451,7 +451,7 @@ function huisFoutRuw(x: number, v: Vraag): Fout {
       v: {
         eerste: [`${X} begint met een ${w(Math.floor(x / 10))}. De huizen ernaast beginnen met een ${T}.`, `${koos} Kijk naar de buren: die beginnen met een ${T}.`, `${vraagt} De huizen ernaast beginnen met een ${T}.`],
         hint,
-        uitleg: ["Je zit er 10 naast.", "Dat scheelt precies 10."],
+        uitleg: ["Jouw nummer ligt 10 te ver weg.", "Dat scheelt precies 10."],
         weerEerste: [`Je ${ww} weer een nummer met een ander cijfer vooraan.`, "Weer een ander cijfer vooraan, zie ik.", "Vooraan staat weer een ander cijfer dan bij de buren."],
         weerUitleg: ["Kijk naar het eerste cijfer van de buren.", "De buren laten zien welk cijfer vooraan hoort."],
       },

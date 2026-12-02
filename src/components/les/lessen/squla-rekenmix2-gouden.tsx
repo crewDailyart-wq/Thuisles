@@ -33,6 +33,9 @@ import { EIND_TIK_KAART, eindzin } from "../eindzinnen";
 import { BEVESTIG, LOF, LOF_KIJK_INDEX, MOMENT, NAAM_GROET, NAAM_LOF, OVERGANG, VRAGEN, WISSEL, ZIN, foutReactie, foutenVan, goedPlaatje, goedReactie, handZin, metVoorbeeld, metNaam, opnieuwZin, samenKlaarZin, samenZinnen, vergelijkFout, woordenVan, type Rijtje, type Vraag2 as Rmvraag } from "./squla-rekenmix2-gouden-zinnen";
 import { maakKiezer } from "./nooit-dubbel";
 import { alleenBijKeuze } from "./squla-klok-gouden-zinnen";
+import { zegSamenMetLicht } from "./squla-zeg-samen";
+import { losseZinnen } from "./hooguit-3-zinnen";
+import { zegPerLicht } from "./licht-per-zin";
 
 const LES_ID = "squla-rekenmix-mix2-1-gouden";
 
@@ -288,6 +291,29 @@ function lichtVan(v: Rmvraag, zin: string): number[] {
 }
 
 /**
+ * S89 (Sara, 2 dec 2026): wat Bliepo noemt, licht op, en alleen dat. "Daar", "hier", "deze boterham", "jouw spiesje",
+ * "je koos …" wijzen het plaatje `plek` aan (het gekozen of het goede plaatje); "bovenaan" het voorbeeld; noemt de zin
+ * allebei ("Daar zit meer kaas op dan bovenaan."), dan lichten ze allebei op. `plek` < 0: geen plaatje gekozen.
+ */
+function wijsZin(v: Rmvraag, zin: string, plek: number): number[] {
+  const uit = new Set(lichtVan(v, zin));
+  if (plek >= 0 && /\b(hier|daar|jouw|je koos|je tikte|nu koos je|deze keer)\b|\b(deze|dit|die|dat) (boterham|spiesje)\b|\b(die|dat) lijkt\b|\b(deze|dit) is het\b|goed gezien, dat\b|tik (maar )?op (deze|dit)\b|^(deze|dit)\b/i.test(zin)) uit.add(plek);
+  return [...uit].sort((a, b) => a - b);
+}
+/** Een tekst waarvan de zinnen iets anders aanwijzen, in losse zinnen (zodat het licht per zin klopt); anders heel. */
+const perZin = (zinnen: string[], licht: (z: string) => number[]) =>
+  zinnen.flatMap((z) => {
+    const los = losseZinnen(z);
+    return new Set(los.map((x) => licht(x).join())).size > 1 ? los : [z];
+  });
+/** Zegt de zinnen (vanzelf door) met per deel het licht op wat dat deel noemt; daarna uit. */
+const zegMetWijs = (l: Lesgids, v: Rmvraag, plek: number, zinnen: string[], terug: number[] = []) =>
+  zegPerLicht(zinnen, (z) => {
+    const w = wijsZin(v, z, plek);
+    return w.length ? w : terug.length ? terug : null;
+  }, (x) => zet(l, { licht: (x as number[] | null) ?? [] }), (...z) => zegDoor(l, ...z));
+
+/**
  * Het kind tikt een plaatje (alleen een vinkje erop; nog een tik haalt het weg, een ander plaatje neemt het over) en dan
  * het vinkje van het lesscherm (draaiboek Meer-minder §2 stap 2: tik + vinkje; BOUWREGELS 6.5). Een tik tijdens de
  * vraagzin telt. Geeft de plek (0, 1 of 2 van links naar rechts) van het gekozen plaatje.
@@ -296,20 +322,37 @@ async function kiesPlaatje(l: Lesgids, v: Rmvraag, zinnen: string[]): Promise<nu
   let gekozen: number | null = null;
   const e = eerstePlek(v);
   /* 15.61: noemt de vraag of de hint een plaatje ("de boterham bovenaan"), dan licht dat op zolang Bliepo praat. */
-  const licht = lichtVan(v, zinnen.join(" "));
+  /* S89 (Sara, 2 dec 2026): zin voor zin. Noemt alleen de 1e zin het plaatje bovenaan ("Kijk naar de boterham bovenaan.
+     Op welke boterham zit meer kaas?"), dan licht het alleen bij die zin op (de vorige zin blijft erboven staan). */
+  const los = zinnen.flatMap((x) => losseZinnen(x));
+  const perZinLicht = new Set(los.map((x) => lichtVan(v, x).join())).size > 1 && !!l.zegBijOpdracht;
+  const licht = lichtVan(v, perZinLicht ? los[0] : zinnen.join(" "));
   zet(l, { tikbaar: true, tikbaarOp: kaartPlekken(v), vinkje: null, licht });
   log(l, "vraag", { zin: zinnen.join(" "), opties: ["plaatje"] });
   l.verderWeg?.();
-  const z = zeg(l, zinnen.join(" "));
+  let getikt = false;
+  const z: Promise<void> = perZinLicht
+    ? (async () => {
+        for (const [i, zin] of los.entries()) {
+          if (getikt) break;
+          zet(l, { licht: lichtVan(v, zin) });
+          await (i ? l.zegBijOpdracht!(los.slice(0, i), zin) : zeg(l, zin));
+        }
+      })()
+    : zeg(l, zinnen.join(" "));
   z.catch(() => {});
   void z.then(() => log(l, "vraag-klaar"), () => {});
-  if (licht.length) void z.finally(() => zet(l, { licht: [] })).catch(() => {});
+  void z.finally(() => zet(l, { licht: [] })).catch(() => {});
   for (;;) {
     type Uit = { t: { soort: string; index: number } | null };
     const tik: Promise<Uit> = l.wachtOpVlak<{ soort: string; index: number }>("telTik").then((t) => ({ t }));
     const knop: Promise<Uit> | null = gekozen === null ? null : l.knoppen(["controleer"]).then(() => ({ t: null }));
     const r: Uit = await Promise.race(knop ? [tik, knop] : [tik]);
     if (!r.t) break;
+    if (!getikt) {
+      getikt = true;
+      zet(l, { licht: [] });
+    }
     const k = r.t.index - e;
     gekozen = gekozen === k ? null : k;
     log(l, "tik", { plaatje: k, gekozen });
@@ -334,12 +377,16 @@ async function samenKijken(l: Lesgids, v: Rmvraag) {
   const volgorde = v.keuzes.map((niv, k) => ({ niv, k })).sort((a, b) => a.niv - b.niv);
   /* Alle zinnen van samen kijken in 1 keer gekozen (dezelfde functie als het fouttabel-script). */
   const samen = samenZinnen(variant, v);
-  for (const [j, { niv, k }] of volgorde.entries()) {
-    /* 15.67: het plaatje waar Bliepo over praat, licht op (en het handje wijst het aan). */
-    zet(l, { hand: e + k, licht: [e + k] });
-    log(l, "kijk-plaatje", { k, niv });
-    await zegDoor(l, samen.plaatjes[j]);
-  }
+  /* S86 (Sara, 2 dec 2026): de 3 zinnen over de plaatjes samen op 1 scherm (was: elke zin een eigen scherm). 15.67: het
+     plaatje waar Bliepo over praat, licht nog steeds op (en het handje wijst het aan). */
+  await zegSamenMetLicht(l, volgorde.map((_, j) => samen.plaatjes[j]), { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z, j) => {
+      if (z === null) return;
+      const { niv, k } = volgorde[j];
+      /* S89: "Hier zit evenveel kaas als bovenaan.": dit plaatje en het voorbeeld bovenaan. */
+      const w = wijsZin(v, z, e + k);
+      zet(l, { hand: e + k, licht: w.length ? w : [e + k] });
+      log(l, "kijk-plaatje", { k, niv });
+    } });
   zet(l, { hand: null, tikbaar: true, tikbaarOp: kaartPlekken(v), licht: [] });
   zetTestAntwoord(`tel-${goedIdx}`);
   haak(l, { soort: "kaartSamen", goed: `tel-${goedIdx}`, vraag: v.id });
@@ -359,8 +406,11 @@ async function samenKijken(l: Lesgids, v: Rmvraag) {
     }, ms);
   };
   log(l, "samen-tellen", { vraag: v.id });
+  /* S89: "Tik op deze boterham.": het goede plaatje licht op zolang Bliepo het zegt (het handje wijst het ook aan). */
+  zet(l, { licht: wijsZin(v, samen.tik, goedIdx) });
   void zegOpdracht(l, samen.tik).then(
     () => {
+      zet(l, { licht: [] });
       log(l, "vraag-klaar");
       wachtOpHand(SAMEN_HAND_MS);
     },
@@ -406,13 +456,15 @@ async function samenKijken(l: Lesgids, v: Rmvraag) {
     /* 15.40 (F20): ook na samen doen het groene scherm en het geluid (goed-na-hulp). */
     speelLesgeluid("goed");
     bliepoScherm("goed");
-    await zegDoor(l, klaar);
+    await zegMetWijs(l, v, goedIdx, [klaar]);
     return;
   }
   await l.wacht(DENK_MS);
   speelLesgeluid("goed");
   bliepoScherm("goed");
-  await zegDoor(l, klaar);
+  zet(l, { licht: [] });
+  /* S89: "Ja, daar zit meer kaas op dan bovenaan.": het goede plaatje en het voorbeeld lichten op zolang hij het zegt. */
+  await zegMetWijs(l, v, goedIdx, [klaar]);
 }
 
 /* ---------- 1 vraag: 2 pogingen (zoals de gouden les Meer-minder) ---------- */
@@ -446,7 +498,8 @@ async function plaatjeVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promi
       if (poging === 1) {
         const lof = lofZinnen(l, v, eersteVraag);
         log(l, "reactie", { soort: "goed", vraag: v.id, zin: lof.join(" ") });
-        await zegDoor(l, lof.join(" "));
+        /* S89: "Ja, daar zit …", "Deze boterham heeft …": het gekozen plaatje (en "bovenaan") licht op zolang hij het zegt. */
+        await zegMetWijs(l, v, e + goedK, [lof.join(" ")]);
         zet(l, { vinkje: null });
         return noteer(l, v.id, "goed");
       }
@@ -470,19 +523,24 @@ async function plaatjeVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promi
       /* 1e fout: de vraag verdwijnt; de eerste zin (vanzelf door), dan mag het kind opnieuw kiezen, met de hint (een vraag: geen pijl).
          Na de hint komt de vraag terug, zodat het kind weet wat het moet doen (F16, BOUWREGELS 15.37). */
       /* 15.61: "Daar zit juist …" gaat over het plaatje dat het kind koos: dat licht op. */
-      zet(l, { vinkje: null, licht: [e + k] });
-      await zegDoor(l, fz[0]);
-      zet(l, { licht: [] });
+      /* S89: noemt de zin ook "bovenaan" ("Daar zit meer kaas op dan bovenaan."), dan lichten allebei op. */
+      zet(l, { vinkje: null });
+      await zegMetWijs(l, v, e + k, [fz[0]], [e + k]);
       zinnen = [fz[1], opnieuwZin(variant, v, fz[1])];
       eersteX = x;
       eersteZin = fz[0];
     } else {
       /* 2e fout (15.11): uitleg, samen kijken, door. */
       /* Per zin licht op waar hij over gaat: eerst het gekozen plaatje, dan wat de uitleg noemt (15.61, 15.67). */
-      for (const [i, z] of fz.entries()) {
-        zet(l, { licht: i === 0 ? [e + k] : lichtVan(v, z) });
-        await zegDoor(l, z);
-      }
+      /* S86 (2 dec 2026): samen op 1 scherm (hooguit 3 zinnen), het licht nog per zin. */
+      /* S89: per zin wat hij noemt (het gekozen plaatje, "bovenaan", of allebei); de 1e zin gaat altijd over het gekozen plaatje. */
+      const fzLos = [...perZin([fz[0]], (z) => wijsZin(v, z, e + k)), ...perZin(fz.slice(1), (z) => wijsZin(v, z, e + k))];
+      const eersteDeel = perZin([fz[0]], (z) => wijsZin(v, z, e + k)).length;
+      await zegSamenMetLicht(l, fzLos, { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z, i) => {
+        if (z === null) return zet(l, { licht: [] });
+        const w = wijsZin(v, z, e + k);
+        zet(l, { licht: w.length ? w : i < eersteDeel ? [e + k] : [] });
+      } });
       zet(l, { licht: [] });
       await zegDoor(l, variant("samenHelp", ZIN.samenHelp));
       await samenKijken(l, v);

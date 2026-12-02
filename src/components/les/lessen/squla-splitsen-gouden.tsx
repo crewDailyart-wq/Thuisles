@@ -39,6 +39,7 @@
  */
 
 import { WAS_NAKIJKEN } from "./squla-klok-gouden-zinnen";
+import { kiesNee } from "./nee-zinnen";
 import type { Lesdraaiboek, Lesgids } from "../soort";
 import { GoudenSplitsVlak, type GoudenSplitsProps, type Hand, type Punt } from "../vlakken/squla-splitsen-gouden-vlak";
 import { KLEUR, type Beeld, type Deel, type S1Spec, type S1Stand, type S1Zone } from "../vlakken/squla-splitsen-vlak";
@@ -91,6 +92,7 @@ import {
   type TienVraag,
 } from "./squla-splitsen-gouden-zinnen";
 import { deeltStuk, maakKiezer } from "./nooit-dubbel";
+import { losseZinnen } from "./hooguit-3-zinnen";
 import { alleenBijKeuze } from "./squla-klok-gouden-zinnen";
 
 const LES_ID = "squla-splits-splitsen1-1-gouden";
@@ -701,6 +703,13 @@ function foutZinnen(l: Lesgids, f: Fout, poging: 1 | 2, eerder: Fout | null, o: 
  * sterk oplichten van het deel zelf: de ballen, de doek, het getal).
  */
 async function zegEnWijs(l: Lesgids, fz: string[], doel: (zin: string) => string[]) {
+  /* S89 (Sara, 2 dec 2026): noemen de zinnen van 1 tekst iets anders ("Kijk naar het getal onder het paarse vak. De rest
+     gaat naar het oranje vak."), dan zin voor zin, zodat precies dat ding oplicht terwijl Bliepo het zegt (was: de hele
+     tekst met het licht van de 1e zin, of alles tegelijk). Noemen ze hetzelfde, dan blijft de tekst heel. */
+  fz = fz.flatMap((z) => {
+    const los = losseZinnen(z);
+    return new Set(los.map((x) => doel(x).join())).size > 1 ? los : [z];
+  });
   for (const z of fz) {
     zet(l, { licht: doel(z) });
     await zegInStukken(l, [z]);
@@ -715,8 +724,13 @@ const wijsHuis = (z: string): string[] => {
   const uit: string[] = [];
   if (/paarse vak/i.test(z)) uit.push("s1zone.0");
   if (/oranje vak|de zak/i.test(z)) uit.push("s1zone.1");
+  /* S89: "Zoveel pionnen horen daar." / "Daar horen dus 2 pionnen in.": "daar" is hier altijd het paarse vak. */
+  if (!uit.length && /\bdaar\b/i.test(z)) uit.push("s1zone.0");
   return uit;
 };
+
+/** S89 bij "hoeveel pionnen samen?": het paarse vak, het oranje vak, of allebei ("allebei de vakken", "alle pionnen"). */
+const wijsTotaal = (z: string): string[] => [...(/paarse|allebei|alle pionnen/i.test(z) ? ["s1zone.0"] : []), ...(/oranje|allebei|alle pionnen/i.test(z) ? ["s1zone.1"] : [])];
 
 /** Bij de doos: de doek, de ballen die je ziet, of de ballen die het kind in het vak legde. */
 const wijsTien = (z: string, zicht: number): string[] => {
@@ -797,10 +811,10 @@ function vangnetKlok(l: Lesgids) {
  * Een lange opdracht (3 of 4 zinnen): de beschrijving van het beeld eerst als eigen stuk (vanzelf door), dan de opdracht
  * zelf. Anders past het stuk niet in het vaste tekstvak en wordt Bliepo kleiner (15.30; geleerd bij Meten). Zelfde zinnen.
  */
-async function beschrijving(l: Lesgids, zinnen: string[]): Promise<string[]> {
-  if (zinnen.length < 3) return zinnen;
-  await zegDoor(l, ...zinnen.slice(0, zinnen.length - 2));
-  return zinnen.slice(-2);
+async function beschrijving(_l: Lesgids, zinnen: string[]): Promise<string[]> {
+  /* Zinnen die bij elkaar horen blijven samen op 1 scherm (Sara, 2 dec 2026): niet meer eerst een stuk apart (eierdoos,
+     huisje met zak). Bliepo zegt ze 1 voor 1; het oplichten volgt de zin die hij zegt. */
+  return zinnen;
 }
 
 /** Hoeveelste opdracht van deze soort (huisje, huisje met zak, doos): de opdrachtzin wordt daarna korter (kind-test punt 17). */
@@ -896,7 +910,12 @@ async function huisVraag(l: Lesgids, v: HuisVraag, eersteVraag: boolean, proef: 
       eerder = f;
       eersteP = p;
       eersteZin = fz[0];
-      if (proef) zinnen = [ZIN.proefOpnieuw(v)];
+      if (proef) {
+        /* S15/S16 (keurder B, 1 dec 2026): zei de hint al "In het paarse vak horen 2 pionnen.", dan niet direct nog eens. */
+        const po = ZIN.proefOpnieuw(v);
+        const kop = po.split(/(?<=\.)\s+/)[0];
+        zinnen = [fz.join(" ").includes(kop) ? po.slice(kop.length).trim() : po];
+      }
       else {
         /* Draaiboek §3 F.2: na de pijl gaan de vakken leeg en zegt de tutor de opdracht kort opnieuw. */
         spec = b.spec();
@@ -1281,9 +1300,13 @@ async function totaalVraag(l: Lesgids) {
     const p = l.kies(opties, { direct: true, weetniet: false });
     log(l, "vraag", { zin: zinnen.join(" "), opties });
     /* De vraag is 1 uiting (LESRECEPT, geleerd bij Meer-minder). */
+    /* S89: de hint ("Tel alle pionnen: die in het paarse vak en die in het oranje vak.") laat de vakken oplichten zolang
+       Bliepo hem zegt; na de zin of een tik is het licht weer uit. De vraag zelf noemt geen vak. */
+    if (poging === 2) zet(l, { licht: wijsTotaal(zinnen.join(" ")) });
     const zv = zeg(l, zinnen.join(" "));
     zv.catch(() => {});
     void zv.then(() => log(l, "vraag-klaar"), () => {});
+    if (poging === 2) void Promise.race([zv, p]).then(() => zet(l, { licht: [] }), () => zet(l, { licht: [] }));
     const x = (await p) ?? "";
     haak(null);
     log(l, "tik", { x });
@@ -1303,7 +1326,8 @@ async function totaalVraag(l: Lesgids) {
     if (poging === 1) {
       /* Draaiboek §3 B.2: de vraag en de knoppen gaan weg; de eerste zin (vanzelf door, 15.27; het draaiboek wacht hier op
          de pijl); daarna de vraag anders verwoord (de hint) en de knoppen in een andere volgorde (keuring punt 3). */
-      await zegDoor(l, fz[0]);
+      /* S89: "1 is het deel in het paarse vak.": dat vak licht op zolang Bliepo het zegt. */
+      await zegEnWijs(l, [fz[0]], wijsTotaal);
       zinnen = fz.slice(1);
       const oud = opties.join();
       for (let k = 0; k < 6 && opties.join() === oud; k++) opties = schud(TOTAAL_KEUZES).map(String);
@@ -1313,7 +1337,7 @@ async function totaalVraag(l: Lesgids) {
       continue;
     }
     /* 2e fout (draaiboek §3 B.3 en 15.11): uitleg en samen tellen; het antwoord in beeld; vanzelf door (15.27). */
-    await zegInStukken(l, fz);
+    await zegEnWijs(l, fz, wijsTotaal);
     zet(l, { licht: ["la", "lb"] });
     await zegDoor(l, ZIN.totaalSamen);
     zet(l, { licht: [] });
@@ -1472,6 +1496,7 @@ const gouden: Lesdraaiboek = {
       const pStart = l.kies(["Ja", "Nee"], { direct: true, weetniet: false });
       /* Groet en vraag in 1 alinea (19 nov 2026, keuring F16/15.37 bij Getallenlijn en Klok; hier dezelfde opbouw): nooit alleen
          de groet wit in beeld terwijl Ja en Nee al tikbaar zijn en de vraag nog gedimd staat. */
+      /* 2 dec 2026 (zoals Synthesis: hooguit 3 korte zinnen op 1 scherm): alleen "Hoi {naam}!", zonder "Fijn dat je er bent." */
       void zeg(l, `${NAAM_GROET} ${variant("begin", ZIN.begin)} ${ZIN.start}`).catch(() => {});
       start = await pStart;
       haak(null);
@@ -1510,7 +1535,7 @@ const gouden: Lesdraaiboek = {
       }
     } else if (!l.hervat && !l.zonderUitleg) {
       /* Stap 2b. Nee: geen probleem, vanzelf door naar de uitleg. */
-      await zegDoor(l, ZIN.nee);
+      await zegDoor(l, kiesNee(l.naam));
     }
     if (uitleg) await uitlegRoute(l);
 
@@ -1522,7 +1547,8 @@ const gouden: Lesdraaiboek = {
       st(l).laatste = i === VRAGEN.length - 1;
       /* Af en toe een overgangszin (BLIEPO-KARAKTER.md §12): alleen bij een nieuwe soort opdracht. */
       if (i === 9) await zegDoor(l, kies(l, OVERGANG));
-      if (v.soort === "huis") await huisVraag(l, v, i === vanaf, null);
+      /* S13 (keurder B, 1 dec 2026): "Zie je, jij begint meteen goed!" alleen bij de echte 1e vraag, niet bij vraag 3 na de proef. */
+      if (v.soort === "huis") await huisVraag(l, v, i === 0, null);
       else if (v.soort === "paren") await parenVraag(l, v);
       else await tienVraag(l, v);
     }

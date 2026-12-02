@@ -241,6 +241,9 @@ export const kaal = (z: string) => z.replace(/\{([^}:]+):[a-zA-Z]+\}/g, "$1");
 /** Zo lang mag 1 stuk tekst zijn (1 stuk = wat Bliepo in 1 keer zegt): dan past het in het tekstvak (15.30). */
 export const MAX_STUK = 125;
 export const lengte = (...zinnen: string[]) => kaal(zinnen.filter(Boolean).join(" ")).length;
+/** Hoeveel zinnen samen op 1 scherm staan (S86, Sara 2 dec 2026: hooguit 3 korte zinnen, zoals Synthesis). */
+export const zinTal = (...zinnen: string[]) => kaal(zinnen.filter(Boolean).join(" ")).split(/(?<=[.!?])\s+/).filter(Boolean).length;
+export const MAX_ZINNEN = 3;
 
 /** Welke kralen, dingen en vormen een zin noemt (met hoe vaak), om niets 2 keer achter elkaar te zeggen. */
 const NAAMWOORD = new Map<string, string>();
@@ -269,10 +272,10 @@ export const zonderDingUit = (zinnen: readonly string[], ervoor: string): string
   const over = zinnen.filter((z) => !deeltDing(ervoor, z));
   return over.length ? over : [...zinnen];
 };
-/** Harde eis: alleen varianten die passen (samen met `rest` in 1 stuk). Past er geen, dan de kortste. */
+/** Harde eis: alleen varianten die passen (samen met `rest` in 1 stuk, hooguit 3 zinnen: S86). Past er geen, dan de kortste. */
 export const passend = (zinnen: readonly string[], ...rest: string[]): string[] => {
-  const over = zinnen.filter((z) => lengte(...rest, z) <= MAX_STUK);
-  return over.length ? over : [[...zinnen].sort((a, b) => lengte(a) - lengte(b))[0]];
+  const over = zinnen.filter((z) => lengte(...rest, z) <= MAX_STUK && zinTal(...rest, z) <= MAX_ZINNEN);
+  return over.length ? over : [[...zinnen].sort((a, b) => zinTal(a) - zinTal(b) || lengte(a) - lengte(b))[0]];
 };
 /** Het begin van een zin (de eerste 2 woorden), om niet 2 keer achter elkaar "Je koos …" te zeggen. */
 export const beginVan = (z: string) => kaal(z).toLowerCase().replace(/\d+/g, "#").split(/[.!?,:]/)[0].trim().split(/\s+/).slice(0, 2).join(" ");
@@ -349,20 +352,22 @@ export const opnieuwNa = (v: Keuzevraag, hint: string) => (/kijk wat (daarna|erv
 export const ZIN = {
   /** Het begin (geen startvraag: er is geen draaiboek met een startvraag). Samen met de groet 1 stuk; in beeld de
       blauw-gele ketting van de oude les. */
-  start: ["Vandaag maken we patronen af. Kijk: blauw, geel, blauw, geel. Dat komt steeds terug.", "We gaan samen patronen afmaken. In een patroon komt steeds hetzelfde stukje terug."],
+  /* 2 dec 2026 (S86: met "Hoi …!" hooguit 3 zinnen): was "Vandaag maken we patronen af. Kijk: blauw, geel, blauw, geel. Dat komt steeds terug." */
+  start: ["Vandaag maken we patronen af. Blauw, geel, blauw, geel: dat komt steeds terug.", "We gaan samen patronen afmaken. In een patroon komt steeds hetzelfde stukje terug."],
   /** De vraag: wat er te zien is, de vraagzin van de oude les, en de eerste keer kiezen wat het kind doet (3.15). */
   vraagIntro,
   vraag: vraagZin,
   tikErop: "Tik erop.",
   opnieuwVraag,
   opnieuwKort,
-  /** De ketting langer maken: eerst wat er te zien is (1 stuk, met de pijl), dan de opdracht. */
+  /** De ketting langer maken: wat er te zien is en de opdracht samen op 1 scherm (S86, 2 dec 2026; was: eerst de intro als
+      eigen stuk met de pijl, dan de opdracht). Samen hooguit 3 zinnen. */
   kettingIntro: ["Maak de ketting langer. Kijk goed naar het patroon.", "We maken de ketting langer. Kijk eerst goed naar het patroon.", "Deze ketting is nog niet af. Kijk goed naar de kralen."],
   kettingOpdracht: ["Sleep de kralen naar de lege plekken.", "Sleep de losse kralen naar de lege plekken.", "Sleep elke kraal naar een lege plek. Let op de volgorde."],
   kettingHand: ["Sleep een kraal naar een lege plek.", "Sleep maar een kraal naar een lege plek.", "Hier is een lege plek. Sleep er een kraal heen."],
   /** Na de hint bij de ketting: wat het kind nu doet (de hint zelf is geen opdracht; 15.37, F16). */
   kettingOpnieuw: ["Sleep de kralen dan opnieuw.", "Sleep ze daarna nog een keer.", "Leg ze dan opnieuw. Sleep maar!"],
-  /** De puzzel: eerst het plaatje (1 stuk, met de pijl), dan de opdracht. */
+  /** De puzzel: intro en opdracht samen op 1 scherm (S86, 2 dec 2026; was: eerst de intro als eigen stuk, dan de opdracht). */
   puzzelIntro: ["Nu een puzzel. Kijk goed naar het patroon.", "En nu nog een puzzel. Kijk eerst goed naar het plaatje."],
   puzzelOpdracht: (eerste: boolean) => (eerste ? ["Maak de puzzel. Sleep elk stukje naar zijn plek.", "Sleep elk stukje naar zijn plek op het bord."] : ["Maak de puzzel af. Sleep de stukjes naar het bord.", "Sleep de stukjes naar het bord."]),
   puzzelHand: ["Sleep een stukje naar het bord.", "Sleep maar een stukje naar het bord.", "Hier is het bord. Sleep er een stukje heen."],
@@ -417,7 +422,7 @@ export const ZIN = {
 };
 
 /** Aanmoediging bij het hulphandje (het kind moet slepen of tikken, niet nadenken; 14.35, geleerd bij Tellen). */
-export const AANMOEDIG = ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."];
+export const AANMOEDIG = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /* ---------- reactie na de lof (BLIEPO-KARAKTER.md §4 Vormen, zin 46 en 50, plus zinnen zonder "Ja") ---------- */
 
@@ -660,6 +665,21 @@ export function kettingFout(v: Kettingvraag, gelegd: string[]): Fout {
     bewering: { soort: "ketting", plek: i, x, na: laatste },
     v: V,
   });
+  /* S51 (Sara 29 nov; keurder B 1 dec 2026): liggen er precies 2 kralen omgewisseld, dan zegt Bliepo dat ze andersom liggen
+     en wat waar hoort (zoals Splitsen: "Het is precies andersom."). */
+  const j = gelegd.findIndex((k, p) => p > i && k !== v.doel[p]);
+  const omgewisseld = j > i && gelegd[i] === v.doel[j] && gelegd[j] === v.doel[i] && gelegd.every((k, p) => p === i || p === j || k === v.doel[p]);
+  if (omgewisseld) {
+    const a = gelegd[i] as Kleur;
+    const b = gelegd[j] as Kleur;
+    return maak("verkeerde-volgorde", {
+      eerste: [`Het is net andersom: eerst ${kw(b)}, dan ${kw(a)}.`, `Die kralen liggen andersom. Eerst hoort ${kw(b)}, dan ${kw(a)}.`, `Je hebt ${kw(a)} en ${kw(b)} omgewisseld.`],
+      hint: ["Sleep ze nu in de andere volgorde.", "Leg ze nu andersom neer. Kijk goed naar het patroon."],
+      uitleg: UITLEG.volgorde,
+      weerEerste: ["Ze liggen weer andersom.", "Weer andersom, zie ik."],
+      weerUitleg: [`Na ${kw(laatste)} komt in dit patroon ${kw(b)}.`, UITLEG.volgorde[1]],
+    });
+  }
   if (x === laatste && !na.has(x)) {
     return maak("laatste-herhaald", {
       eerste: i === 0 ? [`Je sleepte eerst een ${kwb(x)} kraal. Die kleur ligt al aan het eind.`, `Eerst ${kw(x)}? Die kleur ligt al aan het eind van de ketting.`, "Je begon met dezelfde kleur als de laatste kraal."] : ["De eerste kraal klopt. Daarna sleepte je dezelfde kleur nog een keer.", "De eerste kraal is goed. Maar de tweede heeft dezelfde kleur."],

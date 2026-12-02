@@ -36,6 +36,8 @@ export type KaleSom = {
   kleuren: [string, string];
   /** Het rode rondje om het getal dat eraf gaat (Bliepo noemt het). */
   rondjeB?: boolean;
+  /** S89 (Sara, 2 dec 2026): de felle rand om het eerste getal, als Bliepo dat noemt ("daar begint de som mee"). */
+  rondjeA?: boolean;
 };
 /** Samen voordoen: n stippen, welke al weg zijn, en of het kind er nog op mag tikken. */
 export type Weg = {
@@ -106,7 +108,9 @@ export function GoudenMinVlak({ kaleSom = null, machineRondje = false, weg = nul
       <SqulaMinVlak {...rest} som={null} />
       {kaleSom && (
         <div className={`${s.som} ${s[kaleSom.plek]}`} aria-hidden data-kalesom={`${kaleSom.a}-${kaleSom.b}`}>
-          <span style={{ color: kaleSom.kleuren[0] }}>{kaleSom.a}</span>
+          <span className={kaleSom.rondjeA ? s.sterk : undefined} style={{ color: kaleSom.kleuren[0] }} data-rondje={kaleSom.rondjeA ? "" : undefined}>
+            {kaleSom.a}
+          </span>
           <span>−</span>
           {/* 15.61 (Sara, 30 nov 2026): geen rondje meer, alleen een felle gele rand om het getal zelf (eigen kleur blijft). */}
           <span className={kaleSom.rondjeB ? s.sterk : undefined} style={{ color: kaleSom.kleuren[1] }} data-rondje={kaleSom.rondjeB ? "" : undefined}>

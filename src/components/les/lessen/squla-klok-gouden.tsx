@@ -38,6 +38,9 @@
  */
 
 import type { Lesdraaiboek, Lesgids } from "../soort";
+import { kiesNee } from "./nee-zinnen";
+import { inStukken } from "./hooguit-3-zinnen";
+import { zegSamenMetLicht } from "./squla-zeg-samen";
 import { GoudenKlok, type GoudenKlokProps, type GoudenNaspeel, type GoudenWijzer } from "../vlakken/squla-klok-gouden-vlak";
 import { zetTestAntwoord } from "./squla-hulp";
 import { speelLesgeluid } from "@/lib/lesgeluiden";
@@ -63,7 +66,16 @@ const u = (uur: number, minuut = 0) => (uur % 12) * 60 + minuut;
 
 /* ---------- het vlak ---------- */
 
-const zet = (l: Lesgids, p: Partial<GoudenKlokProps>) => l.pasVlakAan<GoudenKlokProps>(p);
+const zet = (l: Lesgids, p: Partial<GoudenKlokProps>) => {
+  /* S89: onthoud welke wijzer licht geeft (om na een zin die een andere wijzer noemt terug te zetten). */
+  const w: Partial<GoudenKlokProps> = { ...(WIJZERSTAND.get(l) ?? {}) };
+  if ("licht" in p) w.licht = p.licht;
+  if ("uurwijzer" in p) w.uurwijzer = p.uurwijzer;
+  if ("minuutwijzer" in p) w.minuutwijzer = p.minuutwijzer;
+  WIJZERSTAND.set(l, w);
+  return l.pasVlakAan<GoudenKlokProps>(p);
+};
+const WIJZERSTAND = new WeakMap<Lesgids, Partial<GoudenKlokProps>>();
 
 type Staat = { vorige: Map<Rijtje, number>; zinNr: number; robotNr: number; snelVraag: number; naamVraag: number; naamKeer: number; opRij: number; momenten: Set<string>; pijlUitgelegd: boolean; goed: number; rondje: number; speel: number; haak: number; vraag: number; denkfouten: Map<string, number>; foutVragen: Set<string>; laatste: boolean; eerste: Map<string, Uitkomst>; namen: number; snelGehad: Set<number>; log: unknown[]; vraagFouten: Map<string, string[]>; alleDenkfouten: string[]; klokVorige: number; kiezer: Kiezer; proef: [string, HervatUitkomst, string[]][] | null; metUitleg: boolean; proefTel: number; sleutelVragen: Set<string> };
 const STAAT = new WeakMap<Lesgids, Staat>();
@@ -310,6 +322,8 @@ const SNEL_MS = 2000;
 const DENK_MS = 200;
 /** Bij een opdracht (tikken, zetten): na zoveel stilte komt vanzelf het hulphandje met 1 korte zin (6.10b, 5.10). */
 const AANWIJZING_MS = 5500;
+/** S54: na zoveel stilte bij samen doen (de kleine stap) maakt Bliepo het zelf af (zoals de andere gouden lessen). */
+const VANGNET_MS = 20000;
 /** Bij een opdracht komt de aanmoediging SAMEN met het hulphandje (ronde 15); bij een keuzevraag zegt Bliepo niets. */
 /* Ronde 51 punt 11 (19 nov 2026): bij zetten/tikken ook geen "Denk maar even na." (BLIEPO-KARAKTER.md §2). */
 const handZinnen = (l: Lesgids, hint: string) => [kies(l, AANMOEDIG, [AANMOEDIG_KIEST, AANMOEDIG_DENK]), hint];
@@ -340,6 +354,13 @@ const DOOR_NA_MS = 400;
 /** Bliepo zegt een stuk tekst; de les gaat ±0,7 s na de stem vanzelf door. De pijl staat erbij; een tik = meteen door. */
 async function zegDoor(l: Lesgids, ...zinnen: string[]) {
   if (!zinnen.some(Boolean)) return;
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis en Splitsen): hooguit 3 zinnen op 1 scherm. Is het stuk langer, dan eerst de
+     eerste zin en daarna de rest, steeds hooguit 3 zinnen. De zinnen zelf blijven hetzelfde. */
+  const stukken = inStukken(zinnen);
+  if (stukken.length > 1) {
+    for (const s of stukken) await zegDoor(l, ...s);
+    return;
+  }
   log(l, "pijl-door", { zin: zinnen.join(" ") });
   const p = l.verder();
   const z = zeg(l, ...zinnen);
@@ -377,6 +398,58 @@ async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[]): 
   const nu = performance.now();
   log(l, "tik", { x, naVraag: vraagKlaar ? Math.round(nu - vraagKlaar) : -1 });
   return { x, snel: vraagKlaar === null || nu - vraagKlaar < SNEL_MS };
+}
+
+/**
+ * S89 (Sara, 2 dec 2026): welke wijzer een zin noemt ("Je keek naar de grote wijzer." = de grote). Noemt hij er geen of
+ * allebei: null.
+ */
+function wijzerVan(zin: string): "uur" | "minuut" | null {
+  const k = /\b(kleine|korte)( \w+)? wijzer/i.test(zin);
+  const g = /\b(grote|lange)( \w+)? wijzer/i.test(zin);
+  return k && !g ? "uur" : g && !k ? "minuut" : null;
+}
+const wijzerLicht = (w: "uur" | "minuut"): Partial<GoudenKlokProps> => (w === "uur" ? { licht: "uur", minuutwijzer: "flets", uurwijzer: "fel" } : { licht: "minuut", uurwijzer: "flets", minuutwijzer: "fel" });
+
+/**
+ * S89 (Sara, 2 dec 2026): de reactie op een fout met het licht per stuk. De eerste zin (wat het kind deed) laat oplichten
+ * wat hij noemt ("Je keek naar de grote wijzer." = de grote wijzer); pas bij de hint komt het hintbeeld (de kleine wijzer
+ * licht op, de driehoek, de pijl). Was: het hintbeeld al tijdens de eerste zin, dus de kleine wijzer lichtte op terwijl
+ * Bliepo "de grote wijzer" zei. Lange reacties blijven 2 stukken (zegDoorKort, 15.30).
+ */
+async function zegFoutMetHint(l: Lesgids, zinnen: string[], scherm: Scherm) {
+  const eerst = zinnen.length >= 2 ? wijzerVan(zinnen[0]) : null;
+  if (!eerst) {
+    toonScherm(l, scherm);
+    await zegDoorKort(l, zinnen);
+    return;
+  }
+  const was = { ...(WIJZERSTAND.get(l) ?? {}) };
+  const naEerste = () => {
+    zet(l, was);
+    toonScherm(l, scherm);
+  };
+  if (zinnen.join(" ").length > 95) {
+    zet(l, wijzerLicht(eerst));
+    await zegDoor(l, zinnen[0]);
+    naEerste();
+    await zegDoor(l, ...zinnen.slice(1));
+    return;
+  }
+  await zegSamenMetLicht(l, zinnen, {
+    zeg,
+    zegDoor: async (l2, ...z) => {
+      await zegDoor(l2, ...z);
+      return false;
+    },
+    log,
+    doorNaMs: DOOR_NA_MS,
+    licht: (z, i) => {
+      if (z === null) return;
+      if (i === 0) zet(l, wijzerLicht(eerst));
+      else if (i === 1) naEerste();
+    },
+  });
 }
 
 /** De hint in beeld zetten (wat er op het scherm gebeurt volgens de fouttabel). */
@@ -447,6 +520,7 @@ async function keuze(l: Lesgids, o: Keuzevraag): Promise<Uitkomst> {
   /* Wat Bliepo bij deze vraag al zei na een fout: die zinnen komen bij deze vraag niet nog eens. */
   const al: string[] = [];
   let uitlegZinnen: string[] = [];
+  let uitlegScherm: Scherm = "geen";
   for (let poging = 1; poging <= 2; poging++) {
     zetTestAntwoord(v.goed);
     haak(l, { soort: "kies", opties, goed: v.goed, poging, vraag: v.id }, poging === 1);
@@ -493,25 +567,28 @@ async function keuze(l: Lesgids, o: Keuzevraag): Promise<Uitkomst> {
       log(l, "reactie", { soort: "proef-stop", vraag: v.id, x, denkfout: f.code });
       return noteer(l, v.id, "gestopt");
     }
-    toonScherm(l, f.scherm);
     const zinnen = foutZinnen(l, f, poging as 1 | 2, eerder, al).filter(Boolean);
+    /* S89: het hintbeeld pas bij de hint (zegFoutMetHint); bij de 2e fout pas bij de uitleg hieronder. */
+    const scherm = f.scherm;
     al.push(...zinnen);
     st(l).denkfouten.set(f.soort, (st(l).denkfouten.get(f.soort) ?? 0) + 1);
     log(l, "reactie", { soort: `fout${poging}`, vraag: v.id, x, denkfout: f.code, zin: zinnen.join(" ") });
     if (poging === 1) {
       /* 1e fout: Bliepo reageert op de denkfout met een hint; het kind mag nog 1 keer. */
-      await zegDoorKort(l, zinnen);
+      await zegFoutMetHint(l, zinnen, scherm);
       if (o.naFout1) await o.naFout1();
       o.opruimen?.();
       eerder = f;
     } else {
       /* 2e fout: Bliepo legt het uit en doet het samen voor (hieronder). */
       uitlegZinnen = zinnen;
+      uitlegScherm = scherm;
     }
   }
   /* Na de 2e fout: uitleg, samen voordoen, de kleine stap, en door (BOUWREGELS 5.1, 5.4, 15.11). */
   /* De uitleg na de 2e fout gaat vanzelf door, zoals Synthesis (pijl alleen tijdens het praten). */
-  if (uitlegZinnen.length) await zegDoorKort(l, uitlegZinnen);
+  if (uitlegZinnen.length) await zegFoutMetHint(l, uitlegZinnen, uitlegScherm);
+  else toonScherm(l, uitlegScherm);
   const eigen = o.voordoen();
   const samen = eigen.length ? eigen : (v.samen ?? []);
   log(l, "reactie", { soort: "fout2-samen", vraag: v.id, zin: samen.join(" ") });
@@ -528,7 +605,13 @@ async function keuze(l: Lesgids, o: Keuzevraag): Promise<Uitkomst> {
   const z = zeg(l, kleineStapZin(K(l), samen.at(-1) ?? ""));
   z.catch(() => {});
   await Promise.race([z, p]);
-  await p;
+  /* S54 (keurder A, 1 dec 2026; zoals Tijd tikGetalSamen): doet het kind ±20 s niets bij de kleine stap, dan maakt Bliepo het
+     af. De knop gaat weg door een lege rij knoppen; die belofte blijft open en wordt bij de volgende vraag vervangen. */
+  const zelf = await Promise.race([p.then(() => false), l.wacht(VANGNET_MS).then(() => true)]);
+  if (zelf) {
+    log(l, "vangnet", { kleineStap: v.id });
+    void l.knoppen([]).catch(() => {});
+  }
   haak(l, null);
   await l.wacht(DENK_MS);
   speelLesgeluid("goed");
@@ -537,9 +620,12 @@ async function keuze(l: Lesgids, o: Keuzevraag): Promise<Uitkomst> {
   o.bijGoed?.();
   o.opruimen?.();
   /* Keuring 20 november 2026 (15.39 punt 2, 15.49): na samen voordoen zegt Bliepo altijd een zin, direct na het groen
-     (was: alleen groen + geluid en 700 ms wachten). Een zin uit het rijtje BEVESTIG; het antwoord klonk net al. */
-  await zegDoor(l, bevestig(l));
-  await l.wacht(Math.max(0, 700 - DOOR_NA_MS));
+     (was: alleen groen + geluid en 700 ms wachten). Een zin uit het rijtje BEVESTIG; het antwoord klonk net al.
+     Na het vangnet tikte het kind niet zelf: dan zegt Bliepo dat hij het aantikt (S13). */
+  await zegDoor(l, zelf ? `Kijk, ik tik het aan: ${v.goed}.` : bevestig(l));
+  /* S39 (keurder A, 1 dec 2026): zei Bliepo "ik tik het aan: 3 uur", dan blijft de klok nog even zo staan; anders draaide
+     de volgende vraag de klok al weg terwijl die zin nog in beeld stond. */
+  await l.wacht(zelf ? 2600 : Math.max(0, 700 - DOOR_NA_MS));
   log(l, "voorgedaan-klaar");
   return noteer(l, v.id, "voorgedaan");
 }
@@ -549,7 +635,7 @@ async function keuze(l: Lesgids, o: Keuzevraag): Promise<Uitkomst> {
  * (14.32); de oranje ring om het doel mag (7.8e). Na 5,5 s stilte vanzelf het hulphandje met 1 korte zin (6.10b).
  * Fout getal: reactie op de denkfout uit de fouttabel + het handje; 2e fout: uitleg en samen doen, alleen het doel werkt.
  */
-async function zetUur(l: Lesgids, doel: number, vrij = false): Promise<Uitkomst> {
+async function zetUur(l: Lesgids, doel: number, vrij = false, hulpStap = false): Promise<Uitkomst> {
   /* `vrij` (29 nov 2026): de wijzer op het zelf gekozen getal; telt niet mee en wordt niet bewaard. */
   const vraagId = vrij ? "uitleg-eigen-getal" : `stap14-zet-${doel}`;
   /* 15.63 (Sara, 29/30 nov 2026): de opdracht staat rechtsboven bij Bliepo, niet los bovenaan in het vlak. De kop
@@ -566,7 +652,7 @@ async function zetUur(l: Lesgids, doel: number, vrij = false): Promise<Uitkomst>
     let gedaan = false;
     let aanwijzing: ReturnType<typeof setTimeout> | undefined;
     if (poging === 1) {
-      const opdracht = vrij ? ZIN.zetJouwOpdracht(doel) : ZIN.zetOpdracht(doel);
+      const opdracht = vrij ? [ZIN.zetJouw, ZIN.zetJouwOpdracht(doel)] : ZIN.zetOpdracht(doel);
       log(l, "vraag", { zin: opdracht });
       /* De pijl alleen tijdens de opdrachtzin (PIJL-KLOK.md); daarna wacht de les op de opdracht. */
       await zegOpdracht(l, opdracht, melding);
@@ -579,7 +665,16 @@ async function zetUur(l: Lesgids, doel: number, vrij = false): Promise<Uitkomst>
         void zeg(l, ...handZinnen(l, vrij ? ZIN.zetJouwHand(doel) : K(l).kies("zetHand", VAR.zetHand(doel)))).catch(() => {});
       }, AANWIJZING_MS);
     }
-    const g = await melding;
+    /* S54 (keurder A, 1 dec 2026): bij samen doen (de kleine stap) maakt Bliepo het af als het kind ±20 s niets doet. */
+    let g = kleineStap ? await Promise.race([melding, l.wacht(VANGNET_MS).then(() => null)]) : await melding;
+    let zelfGezet = false;
+    if (!g) {
+      log(l, "vangnet", { zet: doel });
+      zet(l, { stand: { tijd: u(doel), draai: true } });
+      await l.wacht(800);
+      g = { soort: "gezet", tijd: u(doel) || 720 };
+      zelfGezet = true;
+    }
     gedaan = true;
     clearTimeout(aanwijzing);
     const getal = Math.round(g.tijd / 60) % 12 || 12;
@@ -588,13 +683,18 @@ async function zetUur(l: Lesgids, doel: number, vrij = false): Promise<Uitkomst>
     haak(l, null);
     await l.wacht(DENK_MS);
     if (getal === doel) {
-      speelLesgeluid("goed");
-      bliepoScherm("goed");
+      /* S42/S48 (keurder A, 1 dec 2026): als hint-stap (stap 15, "zet hem nog een keer") is dit geen antwoord op de vraag:
+         geen groen scherm en geen goed-geluid, anders klinkt bij het echte antwoord daarna het geluid van "goed in 1 keer"
+         in plaats van "goed na hulp". */
+      if (!hulpStap) {
+        speelLesgeluid("goed");
+        bliepoScherm("goed");
+      }
       zet(l, { goed: ++st(l).goed, ring: null, getalKleur: { n: doel, wijzer: "uur" }, rondje: ++st(l).rondje, doel: null, alleenGetal: null });
       log(l, "reactie", { soort: poging === 1 ? "goed" : kleineStap ? "voorgedaan" : "goed-na-fout" });
       /* Lof gaat vanzelf door (pijl alleen tijdens het praten); samen even lang als vroeger (zeg + 1,1 s). */
       /* Ook na de kleine stap (samen doen) een zin (keuring 20 november 2026, 15.39 punt 2, 15.49; was: alleen 1,1 s wachten). */
-      await zegDoor(l, poging > 1 ? bevestig(l) : lofZinnen(l, {})[0]);
+      await zegDoor(l, zelfGezet ? `Kijk, ik zet hem op de {${doel}:oranje}.` : hulpStap ? `Kijk, de kleine wijzer staat nu op de {${doel}:oranje}.` : poging > 1 ? bevestig(l) : lofZinnen(l, {})[0]);
       await l.wacht(1100 - DOOR_NA_MS);
       if (vrij) return "goed";
       return noteer(l, vraagId, poging === 1 ? "goed" : kleineStap ? "voorgedaan" : "naFout");
@@ -613,7 +713,18 @@ async function zetUur(l: Lesgids, doel: number, vrij = false): Promise<Uitkomst>
     log(l, "reactie", { soort: `fout${poging}`, vraag: vraagId, x: getal, denkfout: f.code, zin: zinnen.join(" ") });
     /* Bij een opdracht is de hint zelf de opdracht voor de volgende poging ("Draai de punt naar de 2"): de pijl staat er
        alleen tijdens de zin, daarna wacht de les op de opdracht (15.27; bij Synthesis niet gezien, KEUZES Ronde 23). */
-    await zegOpdracht(l, zinnen, new Promise(() => {}));
+    /* S89 (2 dec 2026): noemt de eerste zin de grote wijzer ("Bij de 12 hoort de grote wijzer."), dan licht die op zolang
+       Bliepo het zegt; bij de hint ("Zet de kleine wijzer …") weer de kleine (was: de kleine tijdens de hele reactie). */
+    const eerst = zinnen.length >= 2 ? wijzerVan(zinnen[0]) : null;
+    if (eerst && l.zegBijOpdracht) {
+      const was = { ...(WIJZERSTAND.get(l) ?? {}) };
+      log(l, "opdrachtzin", { zin: zinnen.join(" ") });
+      l.verderWeg?.();
+      zet(l, wijzerLicht(eerst));
+      await zeg(l, zinnen[0]).catch(() => {});
+      zet(l, was);
+      await l.zegBijOpdracht([zinnen[0]], ...zinnen.slice(1)).catch(() => {});
+    } else await zegOpdracht(l, zinnen, new Promise(() => {}));
     eerder = f;
   }
   if (vrij) return "voorgedaan";
@@ -739,7 +850,7 @@ const gouden: Lesdraaiboek = {
     /* Groet en vraag in 1 alinea (19 nov 2026, keuring F16/15.37): als 2 alinea's stond de groet soms 3 s alleen wit in beeld,
        met Ja en Nee al tikbaar en de vraag nog gedimd. Nu komen ze samen in beeld en worden ze samen uitgesproken. */
     /* Opnieuw doen (15.59): eerst zeggen dat het kind de les al deed. */
-    void zeg(l, `${l.openingsZin ? `${l.openingsZin} ` : ""}${NAAM_GROET} ${K(l).kies("start", VAR.start)}`).catch(() => {});
+    void (l.openingsZin ? zegDoor(l, l.openingsZin, `${NAAM_GROET} ${K(l).kies("start", VAR.start)}`) : zeg(l, `${NAAM_GROET} ${K(l).kies("start", VAR.start)}`)).catch(() => {});
     st(l).naamKeer = 1;
     const start = await pStart;
     haak(l, null);
@@ -784,7 +895,7 @@ const gouden: Lesdraaiboek = {
       }
     } else {
       /* Stap 2. Samen beginnen. Gaat vanzelf door. */
-      await zegDoor(l, K(l).kies("samenBeginnen", VAR.samenBeginnen));
+      await zegDoor(l, kiesNee(l.naam));
     }
 
     if (uitleg) await uitlegRoute(l, start === "Ja");
@@ -930,7 +1041,8 @@ async function uitlegRoute(l: Lesgids, nietGelukt = false) {
     zet(l, { ring: null, getalKleur: null, stand: { tijd: u(((eigen + 5) % 12) + 1) }, wijzers: true, licht: "uur", minuutwijzer: "flets" });
     speelLesgeluid("plop");
     await l.wacht(500);
-    await zegDoor(l, ZIN.zetJouw);
+    /* S86 (Sara, 2 dec 2026, zoals Synthesis): "Dit is de oranje wijzer. …" en de opdracht samen op 1 scherm (3 zinnen; in
+       zetUur). Was: eerst die 2 zinnen als eigen stuk met de pijl, daarna de opdracht. */
     await zetUur(l, eigen, true);
     zet(l, { ring: null, getalKleur: null, doel: null, licht: null, actief: false, beweegbaar: false });
   } else zet(l, { vorm: "klok" });
@@ -1075,7 +1187,7 @@ async function uitlegRoute(l: Lesgids, nietGelukt = false) {
       naFout1: async () => {
         /* Zoals het draaiboek: een extra keer verzetten, en dan goed op de grote wijzer letten. */
         zet(l, { licht: null, uurwijzer: "fel", minuutwijzer: "fel" });
-        await zetUur(l, 7);
+        await zetUur(l, 7, false, true);
         zet(l, { doel: null, getalKleur: null });
       },
       voordoen: () => {

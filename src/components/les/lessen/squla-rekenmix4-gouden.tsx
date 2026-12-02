@@ -35,6 +35,7 @@ import { EIND_TIK_KAART, eindzin } from "../eindzinnen";
 import { BEVESTIG, LOF, LOF_KIJK_INDEX, MOMENT, NAAM_GROET, NAAM_LOF, ONDUIDELIJK, ONDUIDELIJK_NOG_1_KEER, OVERGANG, RM4, TELREACTIE_4, TELREACTIE_JA, TELREACTIE_ROBOT, VRAGEN, WISSEL_4, foutReactie4, fouten4, gk, hard4, herhaling4, metNaam, opnieuw4, past4, plekken, type Fout, type Fout4, type Rijtje, type Vraag4 as Rmvraag } from "./squla-rekenmix4-gouden-zinnen";
 import { maakKiezer } from "./nooit-dubbel";
 import { alleenBijKeuze } from "./squla-klok-gouden-zinnen";
+import { zegSamenMetLicht } from "./squla-zeg-samen";
 
 const LES_ID = "squla-rekenmix-mix4-1-gouden";
 
@@ -263,16 +264,33 @@ function zegOpdracht(l: Lesgids, zin: string): Promise<void> {
 }
 
 /** De keuzeknoppen tegelijk met de zinnen (de vraag, of bij de 2e poging de hint). Een tik tijdens de zin telt. */
-async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[], licht: number[] = []): Promise<string> {
+async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[], lichtVanZin: (zin: string) => number[] = () => []): Promise<string> {
   const p = l.kies(opties, { direct: true, weetniet: false });
   log(l, "vraag", { zin: zinnen.join(" "), opties });
   /* De vraag is 1 uiting: tikt het kind al tijdens de 1e zin, dan begint Bliepo niet alsnog aan de 2e. */
+  /* S89 (Sara, 2 dec 2026): per zin licht op wat die zin noemt, alleen zolang Bliepo die zin zegt. Was: wat de hele vraag
+     noemde, ook tijdens "Tik dan op het goede getal." en de vraag na de hint. */
+  const lichten = zinnen.map((x) => lichtVanZin(x).join());
+  const wisselt = zinnen.length > 1 && new Set(lichten).size > 1 && !!l.zegBijOpdracht;
+  const licht = wisselt ? [] : lichtVanZin(zinnen.join(" "));
   zet(l, { licht });
-  const z = zeg(l, zinnen.join(" "));
+  let tikt = false;
+  const z: Promise<void> = wisselt
+    ? (async () => {
+        const eerder: string[] = [];
+        for (const zin of zinnen) {
+          if (tikt) return;
+          zet(l, { licht: lichtVanZin(zin) });
+          await (eerder.length ? l.zegBijOpdracht!(eerder, zin) : zeg(l, zin));
+          eerder.push(zin);
+        }
+      })()
+    : zeg(l, zinnen.join(" "));
   z.catch(() => {});
   /* 15.61: het licht staat zolang Bliepo praat; daarna (of na een tik) weer uit. */
-  if (licht.length) void Promise.race([z, p]).finally(() => zet(l, { licht: [] })).catch(() => {});
+  if (licht.length || wisselt) void Promise.race([z, p]).finally(() => zet(l, { licht: [] })).catch(() => {});
   const eerst = await Promise.race([z.then(() => "gezegd" as const), p.then(() => "getikt" as const)]);
+  tikt = eerst === "getikt";
   const klaar = eerst === "gezegd" ? performance.now() : null;
   if (klaar) log(l, "vraag-klaar");
   const x = (await p) ?? "";
@@ -322,6 +340,9 @@ function lichtVan(v: Rmvraag, zin: string, x?: string): number[] {
     if (/maar een deel/i.test(zin) && geteld >= 0) return rijen[geteld] ?? [];
     if (/andere rij/i.test(zin) && geteld >= 0) return rijen[1 - geteld] ?? [];
     if (/allebei|bovenste.*onderste/i.test(zin)) return doelVan(v);
+    /* S89: "Zoveel zie je alleen bovenaan/onderaan" = die rij. */
+    if (/alleen bovenaan/i.test(zin)) return rijen[0] ?? [];
+    if (/alleen onderaan/i.test(zin)) return rijen.at(-1) ?? [];
     if (/bovenste/i.test(zin)) return rijen[0] ?? [];
     if (/onderste/i.test(zin)) return rijen.at(-1) ?? [];
     return [];
@@ -331,10 +352,8 @@ function lichtVan(v: Rmvraag, zin: string, x?: string): number[] {
 }
 /** Zinnen na elkaar; bij elke zin licht op wat hij noemt (het licht verhuist mee). */
 async function zegMetLicht(l: Lesgids, v: Rmvraag, zinnen: string[], x?: string) {
-  for (const z of zinnen.filter(Boolean)) {
-    zet(l, { licht: lichtVan(v, z, x) });
-    await zegDoor(l, z);
-  }
+  /* S86 (Sara, 2 dec 2026): de zinnen samen op 1 scherm (hooguit 3), het licht nog per zin (was: elke zin een eigen scherm). */
+  await zegSamenMetLicht(l, zinnen, { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z) => zet(l, { licht: z === null ? [] : lichtVan(v, z, x) }) });
   zet(l, { licht: [] });
 }
 
@@ -479,7 +498,8 @@ async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<U
     zetTestAntwoord(goed);
     haak(l, { soort: "kies", opties, goed, poging, vraag: v.id, fout: v.keuzes.filter((k) => k !== v.n).map(String) });
     /* De vraag of de hint noemt iets ("Tel alleen de raketjes", "de bovenste rij"): dat licht op zolang Bliepo praat (15.61). */
-    const x = await vraagMetKnoppen(l, opties, zinnen, lichtVan(v, zinnen.join(" "), poging === 2 ? eersteX : undefined));
+    const xEerder = poging === 2 ? eersteX : undefined;
+    const x = await vraagMetKnoppen(l, opties, zinnen, (zin) => lichtVan(v, zin, xEerder));
     haak(l, null);
     await l.wacht(DENK_MS);
     if (x === goed) {

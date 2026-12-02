@@ -82,15 +82,19 @@ export type Vraag2 = { nr: number; id: string; soort: Soort; wat: Wat; keuzes: n
 const V = (nr: number, soort: Soort, keuzes: number[], wat: Wat, beleg?: Beleg): Vraag2 => ({ nr, id: `vraag${nr}-${soort}${beleg ? "-" + beleg : ""}-${wat}`, soort, wat, keuzes, beleg });
 
 /* Squla level 1 van Rekenmix 2 (oude les: squla-rekenmix.tsx mix2_1): meer, meeste, minder, minste, evenveel. */
+/* S36 (Sara, 1 dec 2026, "doe wat je denkt dat het beste is"): bij vraag 3 t/m 8 stond het goede plaatje 6 keer achter elkaar in het
+   midden. Alleen bij vraag 4, 6 en 8 staan de 3 plaatjes nu in een andere volgorde dan bij Squla (zie AFWIJKING_VOLGORDE);
+   vragen en plaatjes zijn gelijk. */
+export const AFWIJKING_VOLGORDE = [4, 6, 8];
 export const VRAGEN: Vraag2[] = [
   V(1, "boterham", [2, 1, 0], "meer"),
   V(2, "spies", [2, 0, 1], "meest"),
   V(3, "boterham", [1, 0, 2], "minder", "banaan"),
-  V(4, "spies", [2, 0, 1], "minst"),
+  V(4, "spies", [1, 2, 0], "minst"),
   V(5, "boterham", [2, 1, 0], "evenveel", "komkommer"),
-  V(6, "boterham", [0, 2, 1], "meer", "tomaat"),
+  V(6, "boterham", [2, 0, 1], "meer", "tomaat"),
   V(7, "boterham", [1, 2, 0], "meest", "ei"),
-  V(8, "boterham", [2, 0, 1], "minder"),
+  V(8, "boterham", [0, 2, 1], "minder"),
   V(9, "spies", [1, 2, 0], "minst"),
   V(10, "boterham", [0, 1, 2], "evenveel", "banaan"),
   V(11, "boterham", [1, 0, 2], "meer", "komkommer"),
@@ -138,11 +142,13 @@ export const kaal = (z: string) => z.replace(/\{([^}:]+):[a-zA-Z]+\}/g, "$1");
 /** Zo lang mag 1 stuk tekst zijn (1 stuk = wat Bliepo in 1 keer zegt): dan past het in het tekstvak (15.30). */
 export const MAX_STUK = 110;
 export const lengte = (...delen: string[]) => kaal(delen.filter(Boolean).join(" ")).length;
-export const past = (...delen: string[]) => lengte(...delen) <= MAX_STUK;
-/** Harde eis: alleen varianten die passen (samen met `ervoor` in 1 stuk). Past er geen, dan de kortste. */
+/** Hoeveel zinnen samen op 1 scherm staan (S86, Sara 2 dec 2026: hooguit 3 korte zinnen, zoals Synthesis). */
+export const zinTal = (...delen: string[]) => kaal(delen.filter(Boolean).join(" ")).split(/(?<=[.!?])\s+/).filter(Boolean).length;
+export const past = (...delen: string[]) => lengte(...delen) <= MAX_STUK && zinTal(...delen) <= 3;
+/** Harde eis: alleen varianten die passen (samen met `ervoor` in 1 stuk, hooguit 3 zinnen). Past er geen, dan de kortste. */
 export const passend = (zinnen: readonly string[], ...ervoor: string[]): string[] => {
   const over = zinnen.filter((z) => past(...ervoor, z));
-  return over.length ? over : [[...zinnen].sort((a, b) => lengte(a) - lengte(b))[0]];
+  return over.length ? over : [[...zinnen].sort((a, b) => zinTal(a) - zinTal(b) || lengte(a) - lengte(b))[0]];
 };
 /** De wisselwoorden van de kiezer: "Daar zit minder kaas op." en "Daar zit meer fruit op." tellen als dezelfde zin. */
 export const WISSEL = ["kaas", "fruit", "banaan", "komkommer", "tomaat", "ei", "boterham", "spiesje", "boterhammen", "spiesjes", "die", "dat", "deze", "dit", "de", "het", "hem", "welke", "welk", "andere", "ander", "meer", "minder", "evenveel", "meeste", "minste", "voller", "leger", "volst", "leegst", "meest", "minst"];
@@ -240,7 +246,8 @@ export const ZIN = {
 };
 
 /** Aanmoediging bij het hulphandje (zelfde als Tellen). */
-export const AANMOEDIG = AANMOEDIG_TIKKEN as readonly string[];
+/* S13 (keurder B, 1 dec 2026): bij het handje geen "Je bent goed bezig." als het kind nog niets deed (was AANMOEDIG_TIKKEN uit Tellen v1). */
+export const AANMOEDIG: readonly string[] = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /**
  * De reactie bij goed (na de lofzin), in varianten. Zegt wat er goed was; de les kiest er 1 die niet hetzelfde woord
@@ -359,7 +366,7 @@ export function vergelijkFout(c: number, v: Vraag2): Fout {
   const meest = v.wat === "meest";
   const tegen = meest ? c === 0 : c === 2;
   const m = `${h.lw} ${meestWoord(v)} ${h.wat}`;
-  const hint = [`Kijk hoeveel ${h.wat} er op ${h.elk} ${h.ding} zit.`, `Kijk naar ${h.elk} ${h.ding} en kies dan.`, `Kijk nog eens goed naar alle ${w(3)} ${meervoud}.`, `Bekijk alle ${meervoud} goed voor je kiest.`];
+  const hint = [`Kijk hoeveel ${h.wat} er op ${h.elk} ${h.ding} zit.`, `Kijk naar ${h.elk} ${h.ding} en kies dan.`, `Kijk nog eens goed naar alle {3:bruin} ${meervoud}.`, `Bekijk alle ${meervoud} goed voor je kiest.`];
   const uitleg = meest
     ? [`Je zoekt ${h.het} ${h.ding} met ${m}.`, `We zoeken ${h.het} ${h.ding} met meer ${h.wat} dan alle andere.`, `We zoeken ${h.het} ${h.ding} waar het meest op zit.`]
     : [`Je zoekt ${h.het} ${h.ding} met ${m}.`, `We zoeken ${h.het} ${h.ding} met minder ${h.wat} dan alle andere.`, `We zoeken ${h.het} ${h.ding} waar het minst op zit.`];

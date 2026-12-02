@@ -118,7 +118,7 @@ De les kiest uit elk rijtje steeds 1 zin met de gedeelde kiezer: nooit dezelfde 
 - hulphandje bij de kleine stap: "Tik op die met de gele rand." / "Tik maar op die met de gele rand." / "Hier is het. Tik erop."
 - slot: "Nu ken je veel nieuwe woorden." / "Jij kent nu veel nieuwe woorden." / "Nu weet jij wat al die woorden betekenen."
 - kaart: "Tik op de kaart." / "Tik maar op de kaart." / "Kijk, een kaart voor jou! Tik erop."
-- aanmoediging (hulphandje): "Je bent goed bezig." / "Jij kunt dit." / "Het gaat goed zo." / "Probeer het maar." / "Toe maar, je doet het goed."
+- aanmoediging (hulphandje): "Toe maar." / "Jij kunt dit." / "Neem rustig de tijd." / "Probeer het maar." / "Geen haast, hoor."
 
 ### 1. Welke pannenkoek is groter? Tik erop. (keuzes de kleine pannenkoek / de grote pannenkoek)
 

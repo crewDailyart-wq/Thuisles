@@ -48,6 +48,8 @@ import { EIND_TIK_KAART, eindzin } from "../eindzinnen";
 import { BEVESTIG, LOF, LOF_KIJK_INDEX, MOMENT, NAAM_GROET, NAAM_LOF, ONDUIDELIJK, ONDUIDELIJK_NOG_1_KEER, OVERGANG, TEL, TELREACTIE_JA, TELREACTIE_ROBOT, TELREACTIE_WARM, VRAGEN, foutenVan, gk, metNaam, tweedeEerste, type Fout, type Rijtje, type Telvraag } from "./squla-tellen-gouden-zinnen";
 import { deeltStuk, maakKiezer } from "./nooit-dubbel";
 import { alleenBijKeuze } from "./squla-klok-gouden-zinnen";
+import { zegSamenMetLicht } from "./squla-zeg-samen";
+import { losseZinnen } from "./hooguit-3-zinnen";
 
 const LES_ID = "squla-tellen-fruit-1-gouden";
 
@@ -273,13 +275,29 @@ function zegOpdracht(l: Lesgids, zin: string): Promise<void> {
 }
 
 /** De keuzeknoppen tegelijk met de zinnen (de vraag, of bij de 2e poging de hint). Een tik tijdens de zin telt. */
-async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[]): Promise<string> {
+async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[], lichtUit?: () => void, licht?: (zin: string) => number[]): Promise<string> {
   const p = l.kies(opties, { direct: true, weetniet: false });
   log(l, "vraag", { zin: zinnen.join(" "), opties });
   /* De vraag is 1 uiting (LESRECEPT, geleerd bij Meer-minder): tikt het kind al tijdens de 1e zin, dan begint Bliepo niet alsnog aan de 2e. */
-  const z = zeg(l, zinnen.join(" "));
+  /* S89 (Sara, 2 dec 2026, zoals Plus bakkerij): noemt de hint in de ene zin een rij en in de andere niet, dan zin voor
+     zin, met het licht alleen bij de zin die hem noemt; de vorige zin blijft erboven staan. */
+  const los = licht ? zinnen.flatMap((x) => losseZinnen(x)) : [];
+  let tikt = false;
+  void p.then(() => (tikt = true), () => {});
+  const z: Promise<void> =
+    licht && new Set(los.map((x) => licht(x).join())).size > 1 && l.zegBijOpdracht
+      ? (async () => {
+          for (const [i, zin] of los.entries()) {
+            if (tikt) break;
+            zet(l, { licht: licht(zin) });
+            await (i ? l.zegBijOpdracht!(los.slice(0, i), zin) : zeg(l, zin));
+          }
+        })()
+      : (licht && zet(l, { licht: licht(zinnen.join(" ")) }), zeg(l, zinnen.join(" ")));
   z.catch(() => {});
   const eerst = await Promise.race([z.then(() => "gezegd" as const), p.then(() => "getikt" as const)]);
+  /* S44 (keurder B, 1 dec 2026): wat de hint noemt licht alleen op terwijl Bliepo praat; daarna (of na een tik) is het weer uit. */
+  lichtUit?.();
   const klaar = eerst === "gezegd" ? performance.now() : null;
   if (klaar) log(l, "vraag-klaar");
   const x = (await p) ?? "";
@@ -327,15 +345,41 @@ function lichtVoor(v: Telvraag, zin: string): number[] {
   if (/laatste rij|rij die niet vol|korter/i.test(zin)) return rijVan(v, rijen - 1);
   if (/volle rijen/i.test(zin)) return Array.from({ length: Math.floor(v.n / 5) * 5 }, (_, i) => i);
   if (/bovenaan|rijen van/i.test(zin)) return rijVan(v, 0);
+  /* S89 (Sara, 2 dec 2026): "Tel elke appel mee, ook de laatste." noemt het laatste stuk fruit. */
+  if (/ook de laatste\b/i.test(zin)) return [v.n - 1];
   return [];
 }
+/** S89: een tekst waarvan de zinnen iets anders noemen, in losse zinnen (zodat het licht per zin klopt); anders heel. */
+const perZin = (v: Telvraag, zinnen: string[]) =>
+  zinnen.flatMap((z) => {
+    const los = losseZinnen(z);
+    return new Set(los.map((x) => lichtVoor(v, x).join())).size > 1 ? los : [z];
+  });
 /** Zinnen na elkaar, en bij elke zin licht op wat hij noemt (het licht verhuist mee; 15.61). */
 async function zegMetLicht(l: Lesgids, v: Telvraag, zinnen: string[]) {
-  for (const z of zinnen.filter(Boolean)) {
-    zet(l, { licht: lichtVoor(v, z) });
-    await zegDoor(l, z);
-  }
+  /* S86 (Sara, 2 dec 2026): de zinnen samen op 1 scherm (hooguit 3), het licht nog per zin (was: elke zin een eigen scherm). */
+  /* S89: noemt 1 zin van een tekst een rij en de andere niet ("Je koos 10. Zoveel liggen er in de volle rijen."), dan licht
+     de rij alleen bij die zin op (was: bij de hele tekst). */
+  await zegSamenMetLicht(l, perZin(v, zinnen), { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z) => zet(l, { licht: z === null ? [] : lichtVoor(v, z) }) });
   zet(l, { licht: [] });
+}
+
+/**
+ * S86 (Sara, 2 dec 2026): wat bij elkaar hoort samen op 1 scherm, hooguit 3 zinnen. Bliepo zegt eerst `eerst`; die zinnen
+ * blijven staan en `erbij` komt eronder, met het licht alleen tijdens die zin (15.61, S61). De pijl staat erbij als
+ * snelkoppeling, zoals bij zegDoor. Past het niet in 3 zinnen, dan zoals vroeger: 2 stukken na elkaar.
+ */
+async function zegDoorErbij(l: Lesgids, eerst: string[], erbij: string, licht: number[]): Promise<boolean> {
+  const s = st(l);
+  const vast = eerst
+    .filter(Boolean)
+    .map((z) => {
+      if (!z.includes("{naam}")) return z;
+      s.namen++;
+      return metNaam(z, s.namen <= 2 ? l.naam : "");
+    })
+    .join(" ");
+  return zegSamenMetLicht(l, [vast, erbij], { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z, i) => zet(l, { licht: z !== null && i === 1 ? licht : [] }) });
 }
 
 const opgaveVan = (v: Telvraag): Telopgave => ({ id: `${LES_ID}-${v.nr}`, vorm: "rijen5", n: v.n, plaatjes: [{ soort: v.fruit.soort, kleur: v.fruit.kleur }] });
@@ -483,9 +527,9 @@ async function telVraag(l: Lesgids, v: Telvraag, eersteVraag: boolean): Promise<
   for (let poging = 1 as 1 | 2; poging <= 2; poging++) {
     zetTestAntwoord(goed);
     haak(l, { soort: "kies", opties, goed, poging, vraag: v.id, fout: v.keuzes.filter((k) => k !== v.n).map(String) });
-    /* De hint noemt een rij: die rij licht op zolang de vraag er staat (15.61). */
-    zet(l, { licht: poging === 2 ? zinnen.flatMap((z) => lichtVoor(v, z)) : [] });
-    const x = await vraagMetKnoppen(l, opties, zinnen);
+    /* De hint noemt een rij: die rij licht op terwijl Bliepo de hint zegt (15.61; S44: daarna uit, keurder B 1 dec 2026). */
+    zet(l, { licht: [] });
+    const x = await vraagMetKnoppen(l, opties, zinnen, () => zet(l, { licht: [] }), poging === 2 ? (z) => lichtVoor(v, z) : undefined);
     zet(l, { licht: [] });
     haak(l, null);
     await l.wacht(DENK_MS);
@@ -580,8 +624,11 @@ const gouden: Lesdraaiboek = {
     else if (l.zonderUitleg) await zegDoor(l, ...[NAAM_GROET, l.openingsZin ?? ""].filter(Boolean));
     else {
       /* 15.61: bij "de appels liggen in rijen van 5" licht de bovenste rij op (alleen tijdens die zin). */
-      await zegDoor(l, ...(l.openingsZin ? [l.openingsZin] : []), NAAM_GROET);
-      await zegMetLicht(l, VRAGEN[0], [`${variant("begin", TEL.begin)} ${TEL.beginKijk}`]);
+      /* S61 (keurder B, 1 dec 2026): de groet en de beginzin in 1 stuk (geen aparte groet); "de appels liggen in rijen van 5"
+         daarna met het licht op de bovenste rij (15.61), alleen tijdens die zin. */
+      /* S86 (Sara, 2 dec 2026): groet, beginzin en "de appels liggen in rijen van 5" samen op 1 scherm (3 korte zinnen); het
+         licht op de bovenste rij nog steeds alleen tijdens die laatste zin. Was: 2 losse schermen. */
+      await zegDoorErbij(l, [...(l.openingsZin ? [l.openingsZin] : []), NAAM_GROET, variant("begin", TEL.begin)], TEL.beginKijk, lichtVoor(VRAGEN[0], TEL.beginKijk));
     }
 
     /* Stap 3 en 4. De 15 vragen van squla-tellen-fruit-1. Al gemaakt (verdergaan): overslaan, met de overgangszin. */

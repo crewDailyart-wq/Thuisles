@@ -16,7 +16,7 @@
  * Alle plaatjes worden 1 keer getekend (geen live filters; HARDE REGEL 7).
  */
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import type { Vlakbasis } from "../soort";
 import { holoBasis, TX, type PhaserModule } from "../holo/basis";
 import { HULPHAND_ANKER, HULPHAND_SCHAAL, laadHulphand } from "../holo/hulphand";
@@ -193,6 +193,8 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
         const sc = pl.m / RM_MAAT / TX;
         const basis = this.tex(pl.beeld);
         const im = this.plaats(basis, pl.x - cx, pl.y - cy).setScale(sc).setData("sc", sc).setData("basis", basis);
+        /* Alleen in de tafel-proef: een potlood ligt schuin op de tafel, het staat niet op zijn punt (S25). */
+        if ((o as Ind & { tafel?: boolean }).tafel && pl.beeld.includes("potlood")) im.setAngle(35);
         g.add(im);
         this.items.push(im);
       }
@@ -325,6 +327,29 @@ function maakScene(Phaser: PhaserModule, rustig: boolean) {
   return GoudenRekenmix as unknown as new () => import("phaser").Scene;
 }
 
+/*
+ * PROEF MET TAFEL (Sara, 1 december 2026): met `&tafel=1` (en nu ook zonder, behalve in Rekenmix 4) ligt er een houten tafel onder de dingen, zodat
+ * ze niet zweven. Zonder dat stukje is de les precies zoals hij was; Sara vergelijkt de 2. Het plaatje komt uit de
+ * beeldbibliotheek (rt-tafel-vlak, van Rekentaal).
+ */
+const TAFEL_RAND = 18;
+/* Besluit Sara (1 dec 2026, "doe wat je denkt dat het beste is"): de tafel staat nu standaard in Rekenmix 1, 2 en 3 (niet in
+   Rekenmix 4: dat is de ruimte). Wil je de oude versie zonder tafel zien: zet `&tafel=0` in het adres. */
+const leesTafel = () => {
+  const t = new URLSearchParams(window.location.search).get("tafel");
+  return t === "1" || (t !== "0" && !window.location.pathname.includes("mix4"));
+};
+const geenAbonnement = () => () => {};
+
+/* `boven`: hoger dan dit komt de tafel niet (de balk bovenaan, of de rondjes van het splitsbeen). */
+function tafelMaat(ind: Ind, boven: number) {
+  const x0 = Math.max(0, Math.min(...ind.plekken.map((p) => p.x - p.m / 2)) - TAFEL_RAND * 2);
+  const x1 = Math.min(860, Math.max(...ind.plekken.map((p) => p.x + p.m / 2)) + TAFEL_RAND * 2);
+  const y0 = Math.max(boven, Math.min(...ind.plekken.map((p) => p.y - Math.max(p.boven + 22, p.m / 2))) - TAFEL_RAND);
+  const y1 = Math.min(720, Math.max(...ind.plekken.map((p) => p.y + p.m / 2)) + TAFEL_RAND * 2);
+  return { left: x0, top: y0, width: x1 - x0, height: y1 - y0 };
+}
+
 export function GoudenRekenmixVlak({ opgave, nummers = [], kleur = "wit", tikbaar = false, tikbaarOp, hand = null, licht, goed = 0, fout = 0, voorraad, verborgen, splitsbeen = null, lichtBeen = [], vinkje = null, vierkant = false, meld, schaal }: GoudenRekenmixProps & Vlakbasis) {
   const { plek, scene } = useHoloMotor<Scene>(schaal, maakScene);
   const opgaveSleutel = opgave ? JSON.stringify(opgave) : "";
@@ -336,7 +361,7 @@ export function GoudenRekenmixVlak({ opgave, nummers = [], kleur = "wit", tikbaa
   }, [scene, voorraadSleutel]);
 
   useEffect(() => {
-    scene?.zetIndeling(ind);
+    scene?.zetIndeling(ind && leesTafel() ? ({ ...ind, tafel: true } as Ind) : ind);
   }, [scene, ind]);
 
   /* Een ding dat net een nummer kreeg, wipt even op. */
@@ -380,8 +405,10 @@ export function GoudenRekenmixVlak({ opgave, nummers = [], kleur = "wit", tikbaa
   }, [scene, fout]);
 
   const kleurHex = LABELKLEUR[kleur] ?? "#ffffff";
+  const tafel = useSyncExternalStore(geenAbonnement, leesTafel, () => false);
   return (
-    <div className={s.vlak} data-rekenmix-gouden="">
+    <div className={s.vlak} data-rekenmix-gouden="" data-tafel={tafel ? "" : undefined}>
+      {tafel && ind && <div className={s.tafel} style={tafelMaat(ind, splitsbeen ? 284 : 54)} aria-hidden data-tafelblad="" />}
       <div ref={plek} style={HOLO_CANVAS} aria-hidden />
       {splitsbeen && (
         <svg style={{ position: "absolute", left: 0, top: 0, width: 980, height: 720, pointerEvents: "none" }} viewBox="0 0 980 720" aria-hidden data-splitsbeen="">
@@ -418,7 +445,7 @@ export function GoudenRekenmixVlak({ opgave, nummers = [], kleur = "wit", tikbaa
       {vinkje != null && ind?.plekken[vinkje] && (
         <div
           key={`${ind.id}-v${vinkje}`}
-          style={{ position: "absolute", left: ind.plekken[vinkje].x + ind.plekken[vinkje].m * (ind.plekken[vinkje].beeld.startsWith("spies") ? 0.08 : 0.3), top: ind.plekken[vinkje].y - ind.plekken[vinkje].m * 0.5 - 8, width: 64, height: 64, borderRadius: "50%", background: "#2fbf71", border: "4px solid #ffffff", display: "grid", placeItems: "center", pointerEvents: "none", boxShadow: "0 3px 10px rgba(0,0,0,0.35)" }}
+          style={{ position: "absolute", left: ind.plekken[vinkje].x + ind.plekken[vinkje].m * (ind.plekken[vinkje].beeld.startsWith("spies") ? 0.08 : 0.3), top: ind.plekken[vinkje].y - ind.plekken[vinkje].m * 0.5 - 8, width: 64, height: 64, borderRadius: "50%", background: "#2fbf71", display: "grid", placeItems: "center", pointerEvents: "none", boxShadow: "0 3px 10px rgba(0,0,0,0.35)" }}
           aria-hidden
           data-vinkje=""
         >

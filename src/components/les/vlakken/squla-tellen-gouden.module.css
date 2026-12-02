@@ -63,3 +63,21 @@
     animation-duration: 1ms;
   }
 }
+
+/* Rekenmix-proef met tafel (1 dec 2026, `&tafel=1`): het houten blad uit de beeldbibliotheek; de rand rekt niet mee.
+   Het zachte donkere laagje houdt de getallen en de gele rand goed zichtbaar. Stilstaand beeld, geen live filter. */
+.tafel {
+  position: absolute;
+  box-sizing: border-box;
+  pointer-events: none;
+  border-style: solid;
+  border-width: 34px;
+  border-image: url("/voorwerpen/rt-tafel-vlak.png") 90 fill stretch;
+}
+.tafel::after {
+  content: "";
+  position: absolute;
+  inset: -30px;
+  border-radius: 30px;
+  background: rgba(30, 20, 40, 0.38);
+}

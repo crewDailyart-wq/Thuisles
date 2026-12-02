@@ -42,6 +42,7 @@
  */
 
 import { WAS_NAKIJKEN } from "./squla-klok-gouden-zinnen";
+import { inStukken } from "./hooguit-3-zinnen";
 import type { Lesdraaiboek, Lesgids, Vlakgebeurtenis } from "../soort";
 import { KaartHuisnummers } from "../vlakken/squla-huisnummers-straat";
 import { HuisnummersGoudenVlak, huisMidden, losMidden, type HNProps, type Punt } from "../vlakken/squla-huisnummers-gouden-vlak";
@@ -131,6 +132,11 @@ type Staat = {
   typNr: number;
   terug: number;
   goed: number;
+  /** S89: de vraag (en het antwoord van het kind) waar Bliepo's zinnen nu over gaan, voor `lichtVan`. */
+  lichtV?: Vraag | null;
+  lichtX?: number | null;
+  /** S89: het licht van het stuk dat Bliepo nu zegt (undefined = zegDoor raakt het licht niet aan). */
+  stukLicht?: number | null;
 };
 const STAAT = new WeakMap<Lesgids, Staat>();
 const st = (l: Lesgids): Staat => {
@@ -307,15 +313,62 @@ function schud<T>(lijst: T[]): T[] {
 
 /* ---------- DE VERDER-PIJL (15.27, zoals de andere gouden lessen) ---------- */
 
+/**
+ * S89 (Sara, 2 dec 2026): welk huis licht op bij deze zin. Noemt Bliepo het buurhuis ("Kijk naar huis 39", "het huis links
+ * van het vraagteken"), dan dat huis; wijst hij de plek aan ("hoort hier niet", "deze plek", "dit huis", "hier staat huis
+ * 24"), dan het vraagteken of de lege plek; zegt hij dat het nummer van het kind er al staat, dan dat huis. Anders niets.
+ * "De nummers hier", "Dat is hier een 3" en "Daar staan de kleinere nummers" wijzen niets aan.
+ */
+function lichtVan(zin: string, v: Vraag, x: number | null | undefined): number | null {
+  const t = zin.replace(/\{([^}:]+):[a-zA-Z]+\}/g, "$1");
+  if (/huis (links|rechts) van|begin bij huis|kijk naar huis \d/i.test(t)) return buurPlek(v);
+  if (x != null && v.huizen.includes(x) && /staat (al|er al|er ook al)|is er al|er al staat/i.test(t)) return v.huizen.indexOf(x);
+  if (/\b(hoort hier|past hier|deze plek|dit huis|hierheen|hier staat|daar staat|daar hoort|hier moet|dit is huis|dat is huis|op dat huis)\b/i.test(t)) return gat(v);
+  return null;
+}
+
 /** Bliepo zegt een stuk tekst; de les gaat ±0,7 s na de stem vanzelf door. De pijl staat erbij; een tik = meteen door. */
 async function zegDoor(l: Lesgids, ...zinnen: string[]): Promise<boolean> {
   zinnen = zinnen.filter(Boolean);
   if (!zinnen.length) return false;
+  /* S89: noemt een zin een huis of de plek, dan licht precies dat huis op, alleen tijdens die zin. Zinnen met een ander
+     licht (of zonder) zijn elk een eigen stuk. Noemt geen enkele zin iets, dan blijft het licht zoals de les het zette
+     (bij het samen tellen zet de les het rondje zelf per huis). */
+  const s = st(l);
+  if (s.lichtV && s.stukLicht === undefined) {
+    const v = s.lichtV;
+    const k = zinnen.map((z) => lichtVan(z, v, s.lichtX));
+    if (k.some((n) => n !== null)) {
+      const delen: { n: number | null; z: string[] }[] = [];
+      zinnen.forEach((z, i) => (i > 0 && k[i] === k[i - 1] ? delen[delen.length - 1].z.push(z) : delen.push({ n: k[i], z: [z] })));
+      let tik = false;
+      try {
+        for (const d of delen) {
+          s.stukLicht = d.n;
+          tik = (await zegDoor(l, ...d.z)) || tik;
+        }
+      } finally {
+        s.stukLicht = undefined;
+      }
+      return tik;
+    }
+  }
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis en Splitsen): hooguit 3 zinnen op 1 scherm. Is het stuk langer, dan eerst de
+     eerste zin (wat het kind deed) en daarna de rest, steeds hooguit 3 zinnen. De zinnen zelf blijven hetzelfde. */
+  const stukken = inStukken(zinnen);
+  if (stukken.length > 1) {
+    let tik = false;
+    for (const s of stukken) tik = (await zegDoor(l, ...s)) || tik;
+    return tik;
+  }
   log(l, "pijl-door", { zin: zinnen.join(" ") });
   const p = l.verder();
+  const aan = s.stukLicht;
+  if (aan !== undefined) zet(l, { licht: aan });
   const z = zeg(l, ...zinnen);
   z.catch(() => {});
   const wie = await Promise.race([z.then(() => "gezegd" as const), p.then(() => "getikt" as const)]);
+  if (aan !== undefined) zet(l, { licht: null });
   if (wie === "getikt") {
     log(l, "pijl-getikt");
     return true;
@@ -330,8 +383,13 @@ async function zegDoor(l: Lesgids, ...zinnen: string[]): Promise<boolean> {
 async function zegOpdracht(l: Lesgids, zinnen: string[], melding: Promise<unknown>) {
   log(l, "opdrachtzin", { zin: zinnen.join(" ") });
   l.verderWeg?.();
+  /* S89: wijst de opdracht een huis aan ("Tik op dat huis"), dan licht dat huis op zolang Bliepo het zegt. */
+  const v = st(l).lichtV;
+  const n = v ? lichtVan(zinnen.join(" "), v, null) : null;
+  if (n !== null) zet(l, { licht: n });
   const z = zeg(l, zinnen.join(" "));
   z.catch(() => {});
+  if (n !== null) void z.then(() => zet(l, { licht: null }), () => zet(l, { licht: null }));
   await Promise.race([z, melding]);
 }
 
@@ -350,7 +408,14 @@ function handKlok(l: Lesgids, plek: () => { plek: Punt; naar?: Punt | null } | n
       zet(l, { hulphand: { ...p, sleutel: `hand-${Date.now()}` } });
       if (!gezegd) {
         gezegd = true;
-        void zeg(l, `${variant("aanmoedig", AANMOEDIG_TIKKEN)} ${zin()}`).catch(() => {});
+        const tekst = `${variant("aanmoedig", AANMOEDIG_TIKKEN)} ${zin()}`;
+        /* S89: "Hier moet een huis staan", "deze plek", "hierheen": de lege plek licht op zolang Bliepo het zegt. */
+        const v = st(l).lichtV;
+        const n = v ? lichtVan(tekst, v, null) : null;
+        if (n !== null) zet(l, { licht: n });
+        const z = zeg(l, tekst);
+        z.catch(() => {});
+        if (n !== null) void z.then(() => zet(l, { licht: null }), () => zet(l, { licht: null }));
       }
     }, AANWIJZING_MS);
   };
@@ -561,6 +626,9 @@ async function speelVraag(l: Lesgids, v: Vraag, i: number): Promise<Uitkomst> {
   /* Herstel 7 november (BOUWREGELS 1.23): de keuzes en de losse huizen staan elke keer op een andere plek. */
   const losse = v.losse ? schud(v.losse) : [];
   const fouten = foutenVan(v);
+  /* S89: vanaf hier gaan Bliepo's zinnen over deze straat (lichtVan). */
+  s.lichtV = v;
+  s.lichtX = null;
   /* Een nieuw blok met grotere getallen (draaiboek §2 stap 2 en 4), nog bij de oude straat. */
   if (i > 0 && blok(v) !== blok(VRAGEN[i - 1])) await zegDoor(l, ZIN.blok[blok(v)]);
   if (i > 0) {
@@ -571,12 +639,16 @@ async function speelVraag(l: Lesgids, v: Vraag, i: number): Promise<Uitkomst> {
     await l.wacht(150);
   } else zet(l, { losse });
   /* De zin van de oude les vóór de vraag: de eerste keer per soort; bij terugtellen elke keer (dan weet het kind dat we terug lopen). */
-  if (ZIN.aanloop(v).length && (v.soort === "terug" || !s.gezien.has(v.soort))) await zegDoor(l, variant("aanloop", ZIN.aanloop(v)));
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis): bij het vraagteken en de lege plek staan de aanloopzin en de vraag samen op 1
+     scherm. Was: "Kijk, op 1 bordje staat een vraagteken." als eigen stuk met de pijl, daarna de vraag. Bij terugtellen
+     blijft de aanloopzin apart: daarna loopt Bliepo eerst hardop terug langs de huizen. */
+  const aanloop = ZIN.aanloop(v).length && (v.soort === "terug" || !s.gezien.has(v.soort)) ? variant("aanloop", ZIN.aanloop(v)) : "";
+  if (aanloop && v.soort === "terug") await zegDoor(l, aanloop);
   s.gezien.add(v.soort);
   /* Terugtellen: Bliepo loopt eerst terug langs de huizen (de reeks van de oude les). */
   if (v.soort === "terug") await loopTerug(l, v);
 
-  let zinnen = ZIN.vraag(v);
+  let zinnen = aanloop && v.soort !== "terug" ? [aanloop, ...ZIN.vraag(v)] : ZIN.vraag(v);
   let eerder: Fout | null = null;
   let eersteX: number | null = null;
   for (let poging = 1 as 1 | 2; poging <= 2; poging++) {
@@ -595,6 +667,7 @@ async function speelVraag(l: Lesgids, v: Vraag, i: number): Promise<Uitkomst> {
       x = await typAntwoord(l, v, zinnen);
     }
     haak(l, null);
+    s.lichtX = x;
     await l.wacht(DENK_MS);
     if (x === v.goed) {
       zet(l, { ...LEEG, huizen: ingevuld(v), losse: [], goed: ++s.goed });
@@ -616,8 +689,8 @@ async function speelVraag(l: Lesgids, v: Vraag, i: number): Promise<Uitkomst> {
     /* Het invulvak gaat leeg weg, een gesleept huis glijdt terug (geen schudden, geen rood). */
     zet(l, { typ: null, ...(v.losse ? { losTerug: ++s.terug } : {}) });
     if (poging === 1) {
-      /* 1e fout: het rondje om het buurhuis als de hint dat huis noemt (7.8; nooit om het antwoord, 15.17). */
-      if (hintNoemtHuis(fz.at(-1) ?? "")) zet(l, { licht: buurPlek(v) });
+      /* 1e fout: het rondje om het buurhuis als de hint dat huis noemt (7.8; nooit om het antwoord, 15.17). S89 (2 dec
+         2026): alleen tijdens de hintzin zelf (zegDoor/lichtVan); was: het hele stuk, ook bij "Dat huis past hier niet". */
       await zegDoor(l, ...fz);
       zet(l, { licht: null });
       /* De vraag in andere woorden, zonder een getal dat Bliepo net al noemde. */

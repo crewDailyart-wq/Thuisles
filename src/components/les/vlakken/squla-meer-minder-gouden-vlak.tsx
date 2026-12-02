@@ -38,7 +38,9 @@ export type GoudenMMProps = MMProps & {
   kaarten?: Kaarten | null;
   tellers?: (number | string | null)[] | null;
   /** Uitleg bij de koekjes (29 nov 2026, Sara): de bovenste rij (10) of wat eronder ligt krijgt een felle rand. */
-  rijLicht?: { vak: number | "alle"; rij: "boven" | "onder" } | null;
+  /* S89 (Sara, 2 dec 2026): ook een hele kaart ("alle"), meer kaarten tegelijk (lijst), en bij de kralen de bovenste rij,
+     de laatste rij of de volle rijen; precies wat Bliepo op dat moment noemt. */
+  rijLicht?: { vak: number | number[] | "alle"; rij: "boven" | "onder" | "alle" | "laatste" | "vol" } | null;
   tellerKleur?: string;
   kraal?: { volgende: number } | null;
   /** Het hulphandje (niet `hand`: dat is in het oude vlak het lichtje bij slepen). */
@@ -110,11 +112,16 @@ export function GoudenMMVlak({ kaarten = null, rijLicht = null, tellers = null, 
           </button>
         ))}
       {rijLicht &&
-        plek.kaartDingen.map((dingen, k) => {
-          if (rijLicht.vak !== "alle" && rijLicht.vak !== k) return null;
+        (rest.opgave?.soort === "tel" ? [plek.items] : plek.kaartDingen).map((dingen, k) => {
+          if (rijLicht.vak !== "alle" && rijLicht.vak !== k && !(Array.isArray(rijLicht.vak) && rijLicht.vak.includes(k))) return null;
           const boven = Math.min(...dingen.map((d) => d.y));
+          const onderste = Math.max(...dingen.map((d) => d.y));
+          const inRij = (d: Punt) => dingen.filter((e) => Math.abs(e.y - d.y) <= 1).length;
+          const vol = Math.max(...dingen.map(inRij));
+          const past = (d: Punt) =>
+            rijLicht.rij === "boven" ? d.y <= boven + 1 : rijLicht.rij === "onder" ? d.y > boven + 1 : rijLicht.rij === "laatste" ? d.y >= onderste - 1 : rijLicht.rij === "vol" ? inRij(d) === vol : true;
           return dingen
-            .filter((d) => (rijLicht.rij === "boven" ? d.y <= boven + 1 : d.y > boven + 1))
+            .filter(past)
             .map((d, i) => <span key={`l-${k}-${i}-${rijLicht.rij}`} className={s.rand} style={{ left: d.x, top: d.y, width: d.cel * 0.86, height: d.cel * 0.86 }} aria-hidden data-rand={rijLicht.rij} />);
         })}
       {tellers?.map((n, i) =>

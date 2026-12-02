@@ -118,22 +118,24 @@ const verbind = (nr: number, sommen: [number, number][], antwoorden: number[]): 
 /** "−" zoals in de oude les (echt minteken). */
 const MIN = "−";
 
+/* S87 (Sara, 2 dec 2026): de foute keuzes wisselen per vraag (soms vlak naast het antwoord, soms verder weg, soms een
+   getal uit de som of het verschil), altijd tussen 0 en 10. Het goede antwoord is niet veranderd (WEGGEHAALD.md). */
 export const VRAGEN: Plusvraag[] = [
   verhaal(1, [hoop(1, "taart"), hoop(4, "taart")], [4, 5, 6, 1], [TAARTJE, TAARTJE], "taartjes", (ka, kb) => [`Hier ligt ${g(1, ka)} taartje.`, `Daar liggen er ${g(4, kb)}.`, "Hoeveel taartjes zijn het samen?"]),
-  verhaal(2, [hoop(5, "brood"), hoop(2, "bruin-brood")], [6, 7, 8, 3], [WIT_BROOD, BRUIN_BROOD], "broden", (ka, kb) => [`Hier liggen ${g(5, ka)} witte broden.`, `Daar liggen ${g(2, kb)} bruine broden.`, "Hoeveel broden zijn het samen?"]),
-  verhaal(3, [hoop(4, "cupcake"), hoop(5, "cupcake")], [8, 9, 10, 1], [CUPCAKE, CUPCAKE], "cupcakes", (ka, kb) => [`Er staan ${g(4, ka)} cupcakes klaar.`, `Ik bak er nog ${g(5, kb)} bij.`, "Hoeveel cupcakes zijn het samen?"]),
+  verhaal(2, [hoop(5, "brood"), hoop(2, "bruin-brood")], [3, 5, 7, 9], [WIT_BROOD, BRUIN_BROOD], "broden", (ka, kb) => [`Kijk, hier liggen ${g(5, ka)} witte broden.`, `Daar liggen ${g(2, kb)} bruine broden.`, "Hoeveel broden zijn het samen?"]),
+  verhaal(3, [hoop(4, "cupcake"), hoop(5, "cupcake")], [1, 5, 6, 9], [CUPCAKE, CUPCAKE], "cupcakes", (ka, kb) => [`Er staan ${g(4, ka)} cupcakes klaar.`, `Ik bak er nog ${g(5, kb)} bij.`, "Hoeveel cupcakes zijn het samen?"]),
   verhaal(4, [hoop(2, "krentenbol", true), hoop(6, "krentenbol", true)], [7, 8, 4, 9], [KRENTENBOL, KRENTENBOL], "krentenbollen", (ka, kb) => [`Hier liggen ${g(2, ka)} krentenbollen.`, `Daar liggen er ${g(6, kb)}.`, "Hoeveel krentenbollen zijn het samen?"]),
   somkeuze(5, [hoop(3, "koekje"), hoop(7, "koekje")], [`7 ${MIN} 3 = 4`, "3 + 7 = 10", "3 + 3 = 6", "7 + 7 = 14"], [KOEKJE, KOEKJE], "koekjes", (ka, kb) => [`Er liggen nog maar ${g(3, ka)} koekjes.`, `Ik bak er ${g(7, kb)} bij.`, "Welke som hoort erbij?"]),
-  toonbank(6, 5, 3, [9, 7, 8]),
-  toonbank(7, 6, 4, [10, 8, 9]),
+  toonbank(6, 5, 3, [3, 8, 10]),
+  toonbank(7, 6, 4, [2, 9, 10]),
   verbind(8, [[3, 4], [5, 3], [2, 7]], [9, 7, 8]),
   verhaal(9, [hoop(4, "donut"), hoop(4, "donut")], [4, 8, 7, 0], [DONUT, DONUT], "donuts", (ka, kb) => [`Hier liggen ${g(4, ka)} donuts.`, `Daar liggen er ook ${g(4, kb)}.`, "Hoeveel donuts zijn het samen?"]),
-  verhaal(10, [hoop(2, "croissant"), hoop(5, "croissant")], [6, 7, 8, 2], [CROISSANT, CROISSANT], "croissants", (ka, kb) => [`Ik heb ${g(2, ka)} croissants gebakken.`, `Daarna bak ik er nog ${g(5, kb)}.`, "Hoeveel croissants zijn het samen?"]),
+  verhaal(10, [hoop(2, "croissant"), hoop(5, "croissant")], [2, 3, 7, 10], [CROISSANT, CROISSANT], "croissants", (ka, kb) => [`Ik heb ${g(2, ka)} croissants gebakken.`, `Daarna bak ik er nog ${g(5, kb)}.`, "Hoeveel croissants zijn het samen?"]),
   verhaal(11, [hoop(3, "broodje"), hoop(6, "broodje")], [8, 9, 10, 3], [BROODJE, BROODJE], "broodjes", (ka, kb) => [`Hier liggen ${g(3, ka)} broodjes.`, `Daar liggen er ${g(6, kb)}.`, "Hoeveel broodjes zijn het samen?"]),
   somkeuze(12, [hoop(4, "taart"), hoop(5, "taart")], [`5 ${MIN} 4 = 1`, "4 + 5 = 9", "4 + 4 = 8", "5 + 5 = 10"], [TAARTJE, TAARTJE], "taartjes", (ka, kb) => [`Er staan ${g(4, ka)} taartjes.`, `Ik zet er ${g(5, kb)} bij.`, "Welke som hoort erbij?"]),
   toonbank(13, 2, 6, [7, 9, 8]),
   verbind(14, [[1, 6], [4, 2], [5, 4]], [9, 7, 6]),
-  verhaal(15, [hoop(7, "koekje"), hoop(2, "koekje")], [8, 9, 10, 5], [KOEKJE, KOEKJE], "koekjes", (ka, kb) => [`Ik heb ${g(7, ka)} koekjes.`, `Er komen er ${g(2, kb)} bij.`, "Hoeveel koekjes zijn het samen?"]),
+  verhaal(15, [hoop(7, "koekje"), hoop(2, "koekje")], [5, 7, 9, 10], [KOEKJE, KOEKJE], "koekjes", (ka, kb) => [`Ik heb ${g(7, ka)} koekjes.`, `Er komen er ${g(2, kb)} bij.`, "Hoeveel koekjes zijn het samen?"]),
   verhaal(16, [hoop(5, "krentenbol"), hoop(5, "krentenbol")], [5, 10, 9, 0], [KRENTENBOL, KRENTENBOL], "krentenbollen", (ka, kb) => [`Hier liggen ${g(5, ka)} krentenbollen.`, `Daar liggen er ook ${g(5, kb)}.`, "Hoeveel krentenbollen zijn het samen?"]),
 ];
 
@@ -188,7 +190,7 @@ export const ZIN = {
   samenHelp: ["Kom, we tellen samen.", "Weet je wat? We tellen samen.", "Geeft niks. We tellen samen.", "Ik doe even mee. We tellen samen.", "Kijk maar met mij mee. We tellen samen."],
   samenKijk: ["Kom, we kijken samen.", "Weet je wat? We kijken er samen naar.", "Geeft niks. We kijken samen.", "Ik help je even. We kijken samen."],
   samenHier: (n: number, nm: Naam, k: string) => (n === 1 ? [`Hier ligt ${aantal(1, nm, k)}.`, `Kijk, hier ligt ${aantal(1, nm, k)}.`] : [`Hier liggen ${aantal(n, nm, k)}.`, `Kijk, hier liggen ${aantal(n, nm, k)}.`]),
-  samenVerder: (a: number, ka: string, nm: Naam) => [`We tellen verder vanaf ${g(a, ka)}. Tik op ${nm.elk} ${nm.een} daar.`, `Na ${g(a, ka)} tellen we verder. Tik ${nm.elk} ${nm.een} daar aan.`, `We beginnen bij ${g(a, ka)}. Tik op ${nm.elk} ${nm.een} daar. Ik tel mee.`],
+  samenVerder: (a: number, ka: string, nm: Naam) => [`We tellen verder vanaf ${g(a, ka)}. Tik op ${nm.elk} ${nm.een} daar.`, `Na ${g(a, ka)} tellen we verder. Tik ${nm.elk} ${nm.een} daar aan.`, `We beginnen bij ${g(a, ka)}. Tik op ${nm.elk} ${nm.een} daar, ik tel mee.`],
   samenHand: (nm: Naam) => [`Tik op een ${nm.een} zonder getal.`, `Zoek een ${nm.een} zonder getal en tik erop.`, `${hoofd(welk(nm))} ${nm.een} heeft nog geen getal? Tik erop.`],
   /** Het laatste getal is het aantal. Het getal staat er 1 keer (was: "5. Samen zijn het 5 taartjes: 1 + 4 = 5."). */
   samenKlaar: (s: number, wat: string, a: number, b: number, ka: string, kb: string) => [`En ${g(s)}! Zoveel ${wat} zijn het samen.`, `Alles geteld! ${g(a, ka)} + ${g(b, kb)} = ${g(s)}.`, `We hebben ze allemaal geteld. ${g(a, ka)} + ${g(b, kb)} = ${g(s)}.`],
@@ -198,7 +200,7 @@ export const ZIN = {
     const bl = `${g(b, BLAUW)} ${b === 1 ? "blauwe stip" : "blauwe stippen"}`;
     return [`Kijk: ${o} en ${bl}.`, `Hier zie je ${o} en ${bl}.`];
   },
-  stippenVerder: (a: number) => [`We tellen verder vanaf ${g(a, ORANJE)}. Tik op elke blauwe stip.`, `Na ${g(a, ORANJE)} tellen we verder. Tik elke blauwe stip aan.`, `We beginnen bij ${g(a, ORANJE)}. Tik op elke blauwe stip. Ik tel mee.`],
+  stippenVerder: (a: number) => [`We tellen verder vanaf ${g(a, ORANJE)}. Tik op elke blauwe stip.`, `Na ${g(a, ORANJE)} tellen we verder. Tik elke blauwe stip aan.`, `We beginnen bij ${g(a, ORANJE)}. Tik op elke blauwe stip, ik tel mee.`] /* S86 (2 dec 2026): was "… stip. Ik tel mee." */,
   stippenHand: ["Tik op een blauwe stip zonder getal.", "Zoek een blauwe stip zonder getal en tik erop.", "Welke blauwe stip heeft nog geen getal? Tik erop."],
   stippenKlaar: (a: number, b: number) => [`En ${g(a + b)}! Zoveel stippen zijn het samen.`, `Alles geteld! ${g(a, ORANJE)} + ${g(b, BLAUW)} = ${g(a + b)}.`, `We hebben alle stippen geteld. ${g(a, ORANJE)} + ${g(b, BLAUW)} = ${g(a + b)}.`],
   /**
@@ -227,7 +229,7 @@ export const ZIN = {
   slot: [`Je hebt plussommen gemaakt tot ${g(10)}!`, `Wat heb jij goed opgeteld: tot wel ${g(10)}!`, `Knap, hoor! Je kunt al goed optellen tot ${g(10)}.`],
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
   /** Aanmoediging bij het hulphandje (het kind moet tikken, niet nadenken; 14.35, geleerd bij Tellen). */
-  aanmoedigTikken: ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."],
+  aanmoedigTikken: ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."],
 };
 
 /** Bewaard voor wie hem nog laadt: de 2 eerste aanmoedigingen (nu 5 in ZIN.aanmoedigTikken). */
@@ -433,7 +435,7 @@ export function totaalFout(v: Verhaal | Toonbank, x: number): Fout {
         : [`Begin bij ${A} en tel ${B} verder, niet meer.`, `Tel verder vanaf ${A}: nog ${B} erbij, niet meer.`, `Begin bij ${A}. Tel er precies ${B} bij.`, "Probeer het nog eens. Tel er niet te veel bij."],
       uitleg: een
         ? [`Je telde er ${g(1)} te veel.`, isVerhaal ? `Het is er ${g(1)} minder.` : `Het is ${g(1)} minder.`, `${X} is net iets te veel.`]
-        : ["Je telde er een paar te veel.", isVerhaal ? "Het zijn er een paar minder." : "Het goede getal is een paar kleiner.", `${X} is te veel.`],
+        : ["Je telde er een paar te veel.", /* S87 (2 dec 2026): was "Het zijn er een paar minder." (herhaalde "zijn er" uit "Dat zijn er te veel."). */ isVerhaal ? `Het zijn een paar ${wat} minder.` : "Het goede getal is een paar kleiner.", `${X} is te veel.`],
       weerEerste: ["Je koos weer te veel.", "Het is weer te veel.", "Weer te veel, zie ik."],
       weerUitleg: isVerhaal ? [`${hoofd(nm![1].elk)} ${nm![1].een} telt maar ${g(1)} keer.`, `We tellen ${nm![1].elk} ${nm![1].een} precies ${g(1)} keer.`] : [`Er komen er ${B} bij, niet meer.`, `Na ${A} tel je er ${B} bij. Dan stop je.`],
     });

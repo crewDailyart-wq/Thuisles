@@ -46,6 +46,8 @@
  */
 
 import { WAS_NAKIJKEN } from "./squla-klok-gouden-zinnen";
+import { inStukken } from "./hooguit-3-zinnen";
+import { zegPerLicht } from "./licht-per-zin";
 import type { Lesdraaiboek, Lesgids } from "../soort";
 import { machineDuur } from "../vlakken/squla-minsommen-vlak";
 import { GoudenMinVlak, wegPlek, PLUS_PLEK, type GoudenMinProps } from "../vlakken/squla-minsommen-gouden-vlak";
@@ -93,6 +95,8 @@ const LES_ID = "squla-min-machine-1-gouden";
 const DENK_MS = 250;
 /** Bij een opdracht: na zoveel stilte vanzelf het hulphandje (15.19: ± 6 s). */
 const AANWIJZING_MS = 6000;
+/** S54 (keurder A, 1 dec 2026): bij samen doen maakt Bliepo het af als het kind zo lang niets doet. */
+const VANGNET_MS = 20000;
 /** Zo lang na het einde van de stem komt het volgende stuk (zeg() wacht zelf al 0,3 s; samen ±0,7 s; 15.27). */
 const DOOR_NA_MS = 400;
 /** De keuzes groot in het midden (zoals de oude les: onder de bak van de machine 620, anders 600). Sinds 20 nov 2026 niet meer gebruikt: de keuzes staan rechts onder Bliepo's zin (15.32). */
@@ -350,6 +354,14 @@ function schud<T>(lijst: T[]): T[] {
 async function zegDoor(l: Lesgids, ...zinnen: string[]): Promise<boolean> {
   zinnen = zinnen.filter(Boolean);
   if (!zinnen.length) return false;
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis en Splitsen): hooguit 3 zinnen op 1 scherm. Is het stuk langer, dan eerst de
+     eerste zin (wat het kind deed) en daarna de rest, steeds hooguit 3 zinnen. De zinnen zelf blijven hetzelfde. */
+  const stukken = inStukken(zinnen);
+  if (stukken.length > 1) {
+    let tik = false;
+    for (const s of stukken) tik = (await zegDoor(l, ...s)) || tik;
+    return tik;
+  }
   log(l, "pijl-door", { zin: zinnen.join(" ") });
   const p = l.verder();
   const z = zeg(l, ...zinnen);
@@ -439,10 +451,30 @@ function kaleSom(v: Minvraag, uitkomst: number | null, rondjeB = false): GoudenM
 }
 
 /** Het rode rondje om het getal dat eraf gaat (machine: op de machine; som: de b), of weg. */
-function rondje(l: Lesgids, v: Minvraag, aan: boolean) {
+function rondje(l: Lesgids, v: Minvraag, aan: boolean, aanA = false) {
   if (v.soort === "machine") zet(l, { machineRondje: aan });
-  else zet(l, { kaleSom: kaleSom(v, null, aan) });
+  else zet(l, { kaleSom: { ...kaleSom(v, null, aan)!, rondjeA: aanA } });
 }
+
+/**
+ * S89 (Sara, 2 dec 2026): wat Bliepo noemt, licht op, en alleen zolang hij het zegt. Een zin over het getal dat eraf gaat
+ * (dat getal, "eraf", "terug", "omlaag") geeft de felle rand om dat getal; "daar begint de som mee" / "het eerste getal"
+ * om het eerste getal (alleen op het bord en in het midden). Een zin die geen van beide noemt ("Je koos 9. Dat is iets te
+ * veel."): niets. Was: de rand stond al tijdens de eerste zin, en bij de uitleg na de 2e fout stond er niets.
+ */
+function somLicht(v: Minvraag): (zin: string) => { a: boolean; b: boolean } | null {
+  const [, kb] = kleurenVan(v);
+  return (zin) => {
+    const a = v.soort !== "machine" && /daar begint|eerste getal|getal waar (je|we) mee begin/i.test(zin);
+    const b = zin.includes(g(v.b, kb)) || /\b(eraf|af|terug|omlaag)\b/i.test(zin);
+    return a || b ? { a, b } : null;
+  };
+}
+const zegMetRondje = (l: Lesgids, v: Minvraag, ...zinnen: string[]) => zegPerLicht(zinnen, somLicht(v), (x) => rondje(l, v, !!x?.b, !!x?.a), (...z) => zegDoor(l, ...z));
+
+/** S89 bij de uitleg aan het begin: de rand om het totaal of de plusknop alleen bij de zin die hem noemt. */
+const introLicht = (zin: string): "teller" | "plus" | null => (/plusknop|\bde plus\b/i.test(zin) ? "plus" : /totaal|getal boven de stippen|bovenaan/i.test(zin) ? "teller" : null);
+const zegMetRing = (l: Lesgids, ...zinnen: string[]) => zegPerLicht(zinnen, introLicht, (x) => zet(l, { ring: x }), (...z) => zegDoor(l, ...z));
 
 /* ---------- samen voordoen (2e fout; draaiboek §3 E en F) ---------- */
 
@@ -495,7 +527,8 @@ async function samenVoordoen(l: Lesgids, v: Minvraag) {
   wachtOpHand();
   try {
     while (n < v.b) {
-      const t = await l.wachtOpVlak<{ soort: string; index: number }>("wegTik");
+      /* S54: doet het kind ±20 s niets, dan haalt Bliepo de volgende stip zelf weg (en zo verder, steeds na 20 s stilte). */
+      const t = (await Promise.race([l.wachtOpVlak<{ soort: string; index: number }>("wegTik"), l.wacht(VANGNET_MS).then(() => null)])) ?? (log(l, "vangnet", { weg: volgende() }), { soort: "wegTik", index: volgende() });
       (eersteTik as (() => void) | null)?.();
       if (weg[t.index]) continue;
       weg[t.index] = true;
@@ -529,6 +562,18 @@ async function samenVoordoen(l: Lesgids, v: Minvraag) {
   stand(false);
 }
 
+/** Na de 2e fout: de machine komt terug en draait (zoals in de oude les); Bliepo zegt wat eruit komt. */
+async function machineNaspelen(l: Lesgids, v: Minvraag, u: number, ka: string, kb: string) {
+  zet(l, { ...LEEG, toneel: { soort: "machine", id: `gouden-${v.id}-nog-eens`, start: 10, eraf: v.b } });
+  speelLesgeluid("verschijn");
+  await l.wacht(400);
+  const klaar = l.wacht(machineDuur(10, v.b) + 200);
+  zet(l, { uitkomst: u });
+  /* S89: "De machine haalt er 3 af." De felle rand om de "− 3" op de machine zolang hij dat zegt. */
+  await zegMetRondje(l, v, `De machine haalt er ${g(v.b, kb)} af.`, `Dan ${u === 1 ? "komt" : "komen"} er ${g(u, ka)} ${u === 1 ? "blokje" : "blokjes"} uit.`);
+  await klaar;
+}
+
 /* ---------- de uitleg aan het begin: de stippenmachine (draaiboek Minsommen stap 1 t/m 7; ronde 34) ---------- */
 
 /** De stippen en de teller van de uitleg: `n` stippen, de plusknop tikbaar of dof. */
@@ -541,7 +586,7 @@ function toonMachine(l: Lesgids, n: number, plus: "aan" | "dof") {
  * de teller telt mee. Na ± 6 s stilte komt vanzelf het hulphandje met 1 korte zin (15.19). Meer tikken dan gevraagd kan
  * niet (de knop wordt dof). Geeft het aantal stippen terug.
  */
-async function tikPlus(l: Lesgids, begin: number, nodig: number, zinnen: string[], vraag: string, ring: boolean): Promise<number> {
+async function tikPlus(l: Lesgids, begin: number, nodig: number, zinnen: string[], vraag: string, ring: boolean, samen = false): Promise<number> {
   let n = begin;
   let gedaan = 0;
   toonMachine(l, n, "aan");
@@ -569,7 +614,11 @@ async function tikPlus(l: Lesgids, begin: number, nodig: number, zinnen: string[
   wachtOpHand();
   try {
     while (gedaan < nodig) {
-      await l.wachtOpVlak<{ soort: string }>("plusTik");
+      /* S54: alleen bij samen doen tikt Bliepo zelf op de plusknop als het kind ±20 s niets doet. */
+      if (samen) {
+        const t = await Promise.race([l.wachtOpVlak<{ soort: string }>("plusTik"), l.wacht(VANGNET_MS).then(() => null)]);
+        if (!t) log(l, "vangnet", { plus: true });
+      } else await l.wachtOpVlak<{ soort: string }>("plusTik");
       (eersteTik as (() => void) | null)?.();
       gedaan++;
       n++;
@@ -620,15 +669,14 @@ async function introVraag(l: Lesgids, q: IntroVraag, stippen: number): Promise<n
     legDenkfoutVast(l, { vraag: q.id, antwoord: x, denkfout: f.code, poging });
     log(l, "reactie", { soort: `fout${poging}`, vraag: q.id, x, denkfout: f.code });
     if (poging === 1) {
-      zet(l, { ring: f.ring });
-      await zegDoor(l, f.eerste, f.hint);
-      zet(l, { ring: null });
+      /* S89: de rand om het totaal of de plusknop alleen bij de zin die hem noemt (de hint), niet al bij "Je koos …". */
+      await zegMetRing(l, f.eerste, f.hint);
       zinnen = q.opnieuw;
       continue;
     }
     /* 2e fout: uitleg, dan samen voordoen: het kind doet de kleine stap (1 keer op de plus). */
-    await zegDoor(l, ...f.tweede, variant("samen", passend(ZIN.samen, MAX_UITLEG, ...f.tweede)));
-    const n = await tikPlus(l, stippen, 1, q.samen.opdracht, q.id, false);
+    await zegMetRing(l, ...f.tweede, variant("samen", passend(ZIN.samen, MAX_UITLEG, ...f.tweede)));
+    const n = await tikPlus(l, stippen, 1, q.samen.opdracht, q.id, false, true);
     speelLesgeluid("goed");
     bliepoScherm("goed");
     await zegDoor(l, ...q.samen.klaar);
@@ -656,13 +704,12 @@ async function leerMachineKennen(l: Lesgids) {
     n = Number(l.hervat?.extra.stippen ?? 3);
     toonMachine(l, n, "dof");
   } else {
-    await zegDoor(l, variant("introBegin", INTRO.begin));
-    n = await tikPlus(l, 0, 1, INTRO.plusEerst, "intro-plus-1", true);
+    /* S86 (Sara, 2 dec 2026, zoals Synthesis): wat er in beeld is en de eerste opdracht samen op 1 scherm (3 zinnen). Was:
+       eerst "Kijk, hier zijn stippen en een plusknop. …" als eigen stuk met de pijl, daarna de opdracht. */
+    n = await tikPlus(l, 0, 1, [variant("introBegin", INTRO.begin), ...INTRO.plusEerst], "intro-plus-1", true);
     st(l).plusTel++;
     balk(l);
-    zet(l, { ring: "teller" });
-    await zegDoor(l, INTRO.eersteStip);
-    zet(l, { ring: null });
+    await zegMetRing(l, INTRO.eersteStip);
     n = await tikPlus(l, n, 2, INTRO.meer, "intro-plus-3", false);
     st(l).plusTel++;
     balk(l);
@@ -692,10 +739,12 @@ async function minVraag(l: Lesgids, v: Minvraag, i: number): Promise<Uitkomst> {
     /* De vraag komt met het nieuwe beeld (zoals Synthesis), ±0,7 s na het einde van de vorige zin (15.27). */
     await l.wacht(150);
     /* De eerste keer het schoolbord: wat het kind ziet verandert, dus een korte overgang (BLIEPO-KARAKTER.md §12). */
-    if (v.soort === "bord" && !VRAGEN.slice(0, i).some((x) => x.soort === "bord")) await zegDoor(l, variant("bordEerst", ZIN.bordEerst));
   }
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis): de overgang naar het schoolbord en de vraag samen op 1 scherm. Was: "Kijk, nu
+     staan de minsommen op het schoolbord." als eigen stuk met de pijl, daarna de vraag. */
+  const bordEerst = !eersteVraag && v.soort === "bord" && !VRAGEN.slice(0, i).some((x) => x.soort === "bord") ? [variant("bordEerst", ZIN.bordEerst)] : [];
   const vraagZinnen = v.soort === "machine" ? ZIN.machineVraag(v, v.nr > 1) : ZIN.somVraag(v);
-  let zinnen = vraagZinnen;
+  let zinnen = [...bordEerst, ...vraagZinnen];
   let eerder: Fout | null = null;
   let eersteX = "";
   let eersteZin = "";
@@ -716,8 +765,8 @@ async function minVraag(l: Lesgids, v: Minvraag, i: number): Promise<Uitkomst> {
       const zz = poging === 1 ? lofZinnen(l, v, eersteVraag) : [bevestig(l), `${g(v.a, ka)} − ${g(v.b, kb)} = ${g(u, ka)}.`];
       log(l, "reactie", { soort: poging === 1 ? "goed" : "goed-na-fout", vraag: v.id, zin: zz.join(" ") });
       const getikt = await zegDoor(l, ...zz);
-      /* Even kijken naar de machine tot de blokjes eruit zijn (zoals de oude les); een tik op de pijl = meteen door. */
-      if (machineKlaar && !getikt) await Promise.race([machineKlaar, l.verder()]);
+      /* Even kijken naar de machine tot de blokjes eruit zijn, zoals de oude les (Sara, 2 dec 2026): ook na een tik op de pijl blijft de machine draaien tot hij klaar is. */
+      if (machineKlaar) await machineKlaar;
       return noteer(l, v.id, poging === 1 ? "goed" : "naFout");
     }
     /* Geen fout-geluidje en geen rood op de keuze; alleen Bliepo's scherm kleurt rood (BOUWREGELS 5.3). */
@@ -730,9 +779,9 @@ async function minVraag(l: Lesgids, v: Minvraag, i: number): Promise<Uitkomst> {
     log(l, "reactie", { soort: `fout${poging}`, vraag: v.id, x, denkfout: f.code, zin: fz.join(" ") });
     if (poging === 1) {
       /* 1e fout: de eerste zin en de hint, met het rode rondje om het getal dat eraf gaat; vanzelf door (15.27). */
-      if (f.rondje) rondje(l, v, true);
-      await zegDoor(l, ...fz);
-      rondje(l, v, false);
+      /* S89: de rand alleen bij de zin die het getal noemt (was: al bij "Je koos …"). */
+      if (f.rondje) await zegMetRondje(l, v, ...fz);
+      else await zegDoor(l, ...fz);
       zinnen = [variant("opnieuw", ZIN.opnieuw(v))];
       eerder = f;
       eersteX = x;
@@ -740,8 +789,11 @@ async function minVraag(l: Lesgids, v: Minvraag, i: number): Promise<Uitkomst> {
       continue;
     }
     /* 2e fout (15.11): uitleg, dan samen voordoen; het kind haalt zelf weg. */
-    await zegDoor(l, ...fz, variant("samen", passend(ZIN.samen, MAX_UITLEG, ...fz), (z) => !fz.some((y) => deeltStuk(y, z))));
+    /* S89: noemt de uitleg het getal dat eraf gaat of waar de som mee begint, dan licht dat getal op zolang hij het zegt. */
+    await zegMetRondje(l, v, ...fz, variant("samen", passend(ZIN.samen, MAX_UITLEG, ...fz), (z) => !fz.some((y) => deeltStuk(y, z))));
     await samenVoordoen(l, v);
+    /* Sara, 2 dec 2026: "precies zoals de oude les". Na de 2e fout draait de machine ook (geluid, blokjes, stoom) en laat hij de uitkomst zien. */
+    if (v.soort === "machine") await machineNaspelen(l, v, u, ka, kb);
     return noteer(l, v.id, "samen");
   }
   return noteer(l, v.id, "samen");

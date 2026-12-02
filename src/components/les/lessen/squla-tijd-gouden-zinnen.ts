@@ -111,7 +111,8 @@ export const VRAGEN: Vraag[] = [
   naV(7, 2, [1, 6, 3]),
   naV(8, 5, [4, 6, 0]),
   naV(9, 6, [0, 5, 1]),
-  getal(10, "hoeveelWeek", [6, 7, 8], 7),
+  /* S87 (Sara, 2 dec 2026): was 6, 7, 8 (3 getallen op een rij); nu 5 (de schooldagen), 7 en 8. Goed antwoord gelijk. */
+  getal(10, "hoeveelWeek", [5, 7, 8], 7),
   naV(11, 1, [2, 0, 4]),
   naV(12, 4, [3, 5, 6]),
 ];
@@ -164,7 +165,10 @@ export const vorm = maakVorm(WISSEL);
  * lang is gaat vooraf uit de lijst, niet als wens aan de kiezer.
  */
 export const MAX_STUK = 110;
-export const past = (...delen: string[]) => kaal(delen.filter(Boolean).join(" ")).length <= MAX_STUK;
+/** Hoeveel zinnen samen op 1 scherm staan (S86, Sara 2 dec 2026: hooguit 3 korte zinnen, zoals Synthesis). */
+export const zinTal = (...delen: string[]) => kaal(delen.filter(Boolean).join(" ")).split(/(?<=[.!?])\s+/).filter(Boolean).length;
+export const MAX_ZINNEN = 3;
+export const past = (...delen: string[]) => kaal(delen.filter(Boolean).join(" ")).length <= MAX_STUK && zinTal(...delen) <= MAX_ZINNEN;
 /** Eindigt een stuk met een vraag of een opdracht die zegt wat het kind doet (15.37)? */
 export const eindigtMetOpdracht = (z: string) => {
   const laatste = kaal(z).trim().split(/(?<=[.!?])\s+/).at(-1) ?? "";
@@ -179,7 +183,8 @@ export const ZIN = {
   start: [
     "In deze les leer je alles over de week. Elke dag is een wagon van de weektrein.",
     "Vandaag leren we hoe de week loopt. Elke dag is een wagon van de weektrein.",
-    "Kijk, de weektrein! Elke wagon is een dag. Samen zijn ze een week.",
+    /* 2 dec 2026 (S86: met "Hoi …!" hooguit 3 zinnen): was "Kijk, de weektrein! Elke wagon is een dag. Samen zijn ze een week." */
+    "Kijk, de weektrein! Elke wagon is een dag van de week.",
   ],
   /** De vraag (de vraagzinnen van de oude les). De eerste kaartvraag zegt wat het kind doet (3.15). Dezelfde soort vraag
       houdt dezelfde woorden (3.11): hier geen varianten. */
@@ -198,7 +203,9 @@ export const ZIN = {
     if (v.soort === "eerste") return ["Wat is de eerste dag van de week, denk je?", "Kies nog een keer. Wat is de eerste dag van de week?", "Welke dag komt als eerste in de week?"];
     if (v.soort === "laatste") return ["Wat is de laatste dag van de week, denk je?", "Kies nog een keer. Wat is de laatste dag van de week?", "Welke dag komt als laatste in de week?"];
     if (v.soort === "weekendHoeveel") return ["Hoeveel dagen heeft het weekend, denk je?", "Kies nog een keer. Hoeveel dagen heeft het weekend?", "Hoeveel vrije dagen heeft het weekend?"];
-    if (v.soort === "weekendWelke") return ["Op welke dagen is het weekend, denk je?", "Kies nog een keer. Op welke dagen is het weekend?", "Welke kaart heeft alleen vrije dagen?"];
+    /* Korter (keurder B, 1 dec 2026): "Kies nog een keer. Op welke dagen is het weekend?" werd na de hint 5 regels, en dan komt het
+       vinkje te dicht op de weekendkaarten rechts onder Bliepo (2 boven, 1 eronder). */
+    if (v.soort === "weekendWelke") return ["Op welke dagen is het weekend, denk je?", "Wanneer is het weekend?", "Welke kaart heeft alleen vrije dagen?"];
     if (v.soort === "na") {
       const d = naam(v.dag);
       return [`Welke dag komt meteen na ${d}, denk je?`, `Kies nog een keer. Welke dag komt meteen na ${d}?`, `Welke dag hoort meteen achter ${d}?`];
@@ -262,7 +269,7 @@ export const ZIN = {
 };
 
 /** Aanmoediging bij het hulphandje (het kind moet tikken, niet nadenken; 14.35, geleerd bij Tellen; dezelfde 5 als daar). */
-export const AANMOEDIG_DOEN = ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."];
+export const AANMOEDIG_DOEN = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /* ---------- reactie na de lof (BLIEPO-KARAKTER.md §4 Dagen en tijd, plus zinnen zonder "Ja") ---------- */
 
@@ -435,7 +442,7 @@ export function tijdFout(v: Vraag, x: string): Fout {
     return maak({ eerste: [`Je koos ${n}. Die komt niet meteen na ${D}.`, `${N}? Die hangt niet direct achter ${D}.`, `Je tikte op ${n}. Die dag ligt verder weg.`], hint, uitleg: UITLEG.ander(d) }, alleen);
   }
 
-  /* Hoeveel dagen heeft een week? (6, 7, 8). Niet "Met 6 mis je nog 1 dag": dan is het antwoord gezegd (15.17). */
+  /* Hoeveel dagen heeft een week? (5, 7, 8; tot 2 dec 2026: 6, 7, 8). Niet "Met 6 mis je nog 1 dag": dan is het antwoord gezegd (15.17). */
   if (code === "een-te-weinig") return maak({ eerste: [`Je koos ${n}. Dat zijn te weinig dagen.`, `Je tikte op ${n}. Een week heeft meer dagen.`, `Met ${n} ben je er nog niet.`], hint: HINT.hoeveelWeek, uitleg: UITLEG.weinigWeek }, { soort: "groter-dan", n: c });
   return maak({ eerste: [`Je koos ${n}. Dat zijn te veel dagen.`, `Je tikte op ${n}. Zoveel dagen heeft een week niet.`, `Met ${n} tel je te ver door.`], hint: HINT.hoeveelWeek, uitleg: UITLEG.veelWeek }, { soort: "kleiner-dan", n: c });
 }

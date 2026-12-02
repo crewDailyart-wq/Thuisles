@@ -137,23 +137,25 @@ export type Rmvraag = { nr: number; id: string; ding: Ding; n: number; keuzes: n
 const V = (nr: number, d: Ding, n: number, keuzes: number[], vorm: Vorm, extra: { rijen?: number[]; zaad?: number } = {}): Rmvraag => ({ nr, id: `vraag${nr}-${n}-${d.naam.replace(/'/g, "")}`, ding: d, n, keuzes, vorm, ...extra });
 
 /* Squla 12517 level 1 (SQULA-ANALYSE/rekenmix-12517-reuzenkrokodil-volledig.md): tellen, kies uit 3 getallen,
-   5 t/m 12, afleiders 1 meer en 1 minder (soms 3 verder). De oude les: squla-rekenmix.tsx mix1_1 (niet veranderd). */
+   5 t/m 12, afleiders 1 meer en 1 minder (soms 3 verder). De oude les: squla-rekenmix.tsx mix1_1 (niet veranderd).
+   S87 (Sara, 2 dec 2026): de foute keuzes zijn afwisselender gemaakt (soms 1 ernaast, soms 2 tot 4 verder, soms alleen de
+   volle rijen of de paren), altijd tussen 3 en 13. Het goede antwoord en de volgorde zijn gelijk; oud -> nieuw in WEGGEHAALD.md. */
 export const VRAGEN: Rmvraag[] = [
-  V(1, APPEL, 7, [8, 6, 7], "los", { zaad: 11 }),
-  V(2, BAL, 10, [10, 11, 9], "rijen", { rijen: [4, 4, 2] }),
-  V(3, POTLOOD, 6, [5, 6, 7], "paren"),
-  V(4, AUTO, 9, [9, 8, 10], "rijen", { rijen: [3, 3, 3] }),
-  V(5, BLOEM, 12, [11, 12, 13], "rijen", { rijen: [5, 5, 2] }),
-  V(6, KNIKKER, 5, [5, 4, 6], "los", { zaad: 23 }),
+  V(1, APPEL, 7, [7, 4, 8], "los", { zaad: 11 }),
+  V(2, BAL, 10, [10, 8, 11], "rijen", { rijen: [4, 4, 2] }),
+  V(3, POTLOOD, 6, [6, 8, 5], "paren"),
+  V(4, AUTO, 9, [9, 6, 10], "rijen", { rijen: [3, 3, 3] }),
+  V(5, BLOEM, 12, [12, 11, 9], "rijen", { rijen: [5, 5, 2] }),
+  V(6, KNIKKER, 5, [5, 7, 3], "los", { zaad: 23 }),
   V(7, BAL, 10, [10, 11, 7], "paren"),
-  V(8, APPEL, 11, [12, 11, 10], "rijen", { rijen: [4, 4, 3] }),
-  V(9, AUTO, 8, [7, 8, 9], "los", { zaad: 37 }),
+  V(8, APPEL, 11, [11, 13, 10], "rijen", { rijen: [4, 4, 3] }),
+  V(9, AUTO, 8, [8, 6, 11], "los", { zaad: 37 }),
   V(10, POTLOOD, 8, [8, 9, 5], "rijen", { rijen: [4, 4] }),
-  V(11, BLOEM, 12, [12, 11, 13], "paren"),
-  V(12, STER, 11, [11, 10, 12], "rijen", { rijen: [3, 3, 3, 2] }),
-  V(13, APPEL, 9, [9, 8, 10], "los", { zaad: 51 }),
+  V(11, BLOEM, 12, [12, 8, 11], "paren"),
+  V(12, STER, 11, [11, 9, 12], "rijen", { rijen: [3, 3, 3, 2] }),
+  V(13, APPEL, 9, [9, 12, 8], "los", { zaad: 51 }),
   V(14, BAL, 10, [10, 9, 7], "rijen", { rijen: [5, 5] }),
-  V(15, AUTO, 8, [8, 7, 9], "paren"),
+  V(15, AUTO, 8, [8, 4, 10], "paren"),
 ];
 
 /* ---------- vaste zinnen van het verloop: die van de gouden les Tellen ---------- */
@@ -239,8 +241,8 @@ const HINT = {
  * dan een versie zonder "dichtbij"; waarheidscontrole in het script).
  */
 const DICHTBIJ = [(X: string) => `${X} is dichtbij.`, (X: string) => `Je koos ${X}. Je zit er dichtbij.`, (X: string) => `Je koos ${X}. Dat scheelt niet veel.`];
-const WEINIG = [(X: string) => `${X} is dichtbij, maar je hebt ze nog niet allemaal geteld.`, (X: string) => `Je koos ${X}. Je hebt ze nog niet allemaal geteld.`, (X: string) => `${X} is te weinig.`];
-const VEEL = [(X: string) => `${X} is dichtbij, maar dat is te veel.`, (X: string) => `Je koos ${X}. Dat is te veel.`, (X: string) => `${X} is te veel.`];
+const WEINIG = [(X: string) => `Bijna! Na ${X} komen er nog meer.`, (X: string) => `Je koos ${X}. Er zijn er meer.`, (X: string) => `${X} is te weinig.`];
+const VEEL = [(X: string) => `${X} scheelt weinig, maar het is te veel.`, (X: string) => `Je koos ${X}. Dat is te veel.`, (X: string) => `${X} is te veel.`];
 /** Versie van de eerste zin: per vraag een andere; met "dichtbij" alleen als het gekozen getal hooguit 2 verschilt. */
 const versie = (nr: number, verschil: number) => (verschil > 2 && nr % 3 === 0 ? 1 : nr % 3);
 
@@ -327,7 +329,7 @@ export const WISSEL_RM = [...new Set([APPEL, BAL, POTLOOD, AUTO, BLOEM, KNIKKER,
 
 /** Zonder kleurcode: {7:rood} wordt 7. */
 export const kaalRm = (z: string) => z.replace(/\{([^}:]+):[a-zA-Z]+\}/g, "$1");
-const getallenIn = (z: string) => kaalRm(z).match(/\d+/g) ?? [];
+const getallenIn = (z: string) => kaalRm(z).match(/\d+/g) ?? ([] as string[]);
 /** Noemen 2 zinnen hetzelfde getal? (Een getal klinkt nooit 2 keer vlak achter elkaar.) */
 export const deeltGetalRm = (a: string, b: string) => getallenIn(a).some((n) => getallenIn(b).includes(n));
 /**
@@ -356,9 +358,9 @@ export const RM = {
   /** Draaiboek Tellen §3 A.1 (b): bij de eerste vraag telt Bliepo hardop na (zelfde zinnen als de gouden les Tellen). */
   natellen: ["Ik tel ze hardop voor je. Tel maar mee!", "Kom, ik tel ze hardop. Tel maar mee!", "Luister maar, ik tel ze hardop."],
   /** Na het hardop tellen. Het laatste getal zegt Bliepo hier (niet ook nog los ervoor): zo klinkt het maar 1 keer. */
-  natellenKlaar: (n: number, d: Ding) => [`En ${gk(n, d)}! Je had het precies goed.`, `En ${d.elk === "elk" ? "het" : "de"} laatste is ${gk(n, d)}. Jij had het goed geteld.`, `En ${gk(n, d)}! Zie je? Je zat precies goed.`],
+  natellenKlaar: (n: number, d: Ding) => [`En ${gk(n, d)}! Dat had jij ook gekozen.`, `En ${d.elk === "elk" ? "het" : "de"} laatste is ${gk(n, d)}. Jij had het goed geteld.`, `En ${gk(n, d)}! Zie je? Jouw getal klopt.`],
   /** Als het kind op de pijl tikte (alle nummers staan er meteen): Bliepo noemde nog geen getal. */
-  natellenKlaarSnel: (n: number, d: Ding) => [`Zie je? Het zijn er ${gk(n, d)}. Je had het precies goed.`, `Zie je wel? Het zijn er ${gk(n, d)}. Jij had het goed geteld.`, `Het zijn er echt ${gk(n, d)}. Dat koos jij ook.`],
+  natellenKlaarSnel: (n: number, d: Ding) => [`Zie je? Het zijn er ${gk(n, d)}. Dat had jij ook gekozen.`, `Zie je wel? Het zijn er ${gk(n, d)}. Jij had het goed geteld.`, `Het zijn er echt ${gk(n, d)}. Dat koos jij ook.`],
   /** Na de 2e keer: samen tellen. */
   samenHelp: ["Kom, we tellen ze samen.", "Weet je wat? We tellen ze samen.", "Geeft niks. We tellen ze samen.", "Ik help je even. We tellen ze samen.", "Ik doe mee. We tellen ze samen."],
   samenTik: (d: Ding) => [`Tik op ${d.elk} ${d.een}. Ik tel mee.`, `Tik ${d.elk} ${d.een} aan. Ik zeg het getal.`, `Tik op alle ${d.naam}. Ik tel hardop mee.`],
@@ -368,12 +370,12 @@ export const RM = {
   /** Vangnet: 20 s geen tik, dan telt Bliepo de rest zelf (geen "Ja", geen "samen"; begint met "Kijk,"). */
   samenZelf: (n: number, d: Ding) => [`Kijk, ik tel de rest. Het zijn er ${gk(n, d)}.`, `Kijk, ik tel even verder. Het zijn er ${gk(n, d)}.`],
   /** Stap 10: einde (12 is het grootste aantal in deze les; een getal zonder ding: wit). */
-  slot: [`Je hebt allerlei dingen geteld, tot wel ${w(12)}!`, `Wat heb jij veel dingen geteld: tot wel ${w(12)}!`, `Knap, hoor! Je hebt helemaal tot ${w(12)} geteld.`],
+  slot: [`Je hebt allerlei dingen geteld, tot wel ${w(12)}!`, `Wat heb jij veel dingen geteld: tot wel ${w(12)}!`, `Knap, hoor! Tellen tot ${w(12)} lukt jou nu.`],
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
   /** Hetzelfde getal 2 keer gekozen: niet 2 keer dezelfde eerste zin. */
   weerGekozen: (x: number, d: Ding) => [`Je koos weer ${gk(x, d)}.`, `Je tikte weer op ${gk(x, d)}.`, `Weer ${gk(x, d)}, zie ik.`],
   /** Aanmoediging bij het hulphandje tijdens samen tellen (het kind moet tikken, niet nadenken; 14.35). */
-  aanmoedigTikken: ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."],
+  aanmoedigTikken: ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."],
 };
 
 /**
@@ -416,8 +418,8 @@ const HINT_NEUTRAAL_RM: Record<Vorm, Z[]> = {
 /* De eerste zin (1e keer): Bliepo zegt wat het kind koos, vriendelijk, nooit "fout". "Dichtbij", "bijna", "scheelt" en
    "iets" alleen als het gekozen getal hooguit 2 naast het goede ligt (in deze les liggen sommige keuzes 3 verder). */
 const DICHTBIJ_RM: ZX[] = [(X) => `Je koos ${X}. Je zit er dichtbij.`, (X) => `Je koos ${X}. Dat scheelt niet veel.`, (X) => `Bijna! ${X} is het net niet.`, (X) => `${X}? Dat is heel dichtbij.`, (X) => `Je tikte op ${X}. Het scheelt maar een klein beetje.`];
-const WEINIG_RM: ZX[] = [(X) => `Je koos ${X}. Er liggen er nog meer.`, (X) => `Je koos ${X}. Je hebt ze nog niet allemaal geteld.`, (X) => `Bijna! ${X} is nog iets te weinig.`, (X) => `${X}? Ik zie er nog meer.`, (X) => `Je zit er dichtbij met ${X}. Je hebt ze nog niet allemaal geteld.`, (X, d) => `${X} ${d.naam}? Er liggen er nog meer, kijk maar.`];
-const VEEL_RM: ZX[] = [(X) => `Je koos ${X}. Dat zijn er iets te veel.`, (X) => `${X}? Dat zijn er iets te veel.`, (X) => `Bijna! ${X} is iets te veel.`, (X) => `Je zit er dichtbij, maar ${X} is te veel.`, (X) => `Je tikte op ${X}. Zo veel liggen er niet.`, (X, d) => `Zoveel ${d.naam}? ${X} is te veel.`];
+const WEINIG_RM: ZX[] = [(X) => `Je koos ${X}. Er liggen er nog meer.`, (X) => `Je koos ${X}. Er zijn er meer.`, (X) => `Bijna! ${X} is nog iets te weinig.`, (X) => `${X}? Ik zie er nog meer.`, (X) => `Je zit er dichtbij met ${X}. Er zijn er nog meer.`, (X, d) => `${X} ${d.naam}? Er liggen er nog meer, kijk maar.`];
+const VEEL_RM: ZX[] = [(X) => `Je koos ${X}. Dat zijn er iets te veel.`, (X) => `${X}? Dat zijn er iets te veel.`, (X) => `Bijna! ${X} is iets te veel.`, (X) => `Je zit er dichtbij, maar ${X} is te veel.`, (X) => `Je tikte op ${X}. Zo veel liggen er niet.`, (X, d) => `Zoveel ${d.naam}? ${X} is te veel.`, /* S87, 2 dec 2026: ook een zin zonder "bijna" voor keuzes die verder weg liggen */ (X) => `Je koos ${X}. Dat zijn er te veel.`];
 /** Woorden die zeggen dat het bijna goed was: alleen als het hooguit 2 scheelt. */
 export const BIJNA_RM = /dichtbij|bijna|scheelt|net niet|\biets\b|klein beetje/i;
 
@@ -425,7 +427,7 @@ export const BIJNA_RM = /dichtbij|bijna|scheelt|net niet|\biets\b|klein beetje/i
 const UITLEG_WEINIG_1_RM: Z[] = [(d) => `Er ligt nog ${gk(1, d)} ${d.een} meer.`, (d) => `Je hebt ${gk(1, d)} ${d.een} overgeslagen.`, (d) => `Je hebt ${gk(1, d)} ${d.een} niet geteld.`, (d) => `Er ontbreekt nog ${gk(1, d)} ${d.een}.`];
 const UITLEG_WEINIG_PAAR_RM: Z[] = [(d) => `Er liggen nog een paar ${d.naam} meer.`, (d) => `Je hebt een paar ${d.naam} overgeslagen.`, (d) => `Je hebt een paar ${d.naam} niet geteld.`, (d) => `Er ontbreken nog een paar ${d.naam}.`];
 const UITLEG_VEEL_1_RM: Z[] = [(d) => `Je hebt ${gk(1, d)} ${d.een} ${w(2)} keer geteld.`, (d) => `Er is ${gk(1, d)} ${d.een} ${w(2)} keer geteld.`, (d) => `Je telde ${gk(1, d)} ${d.een} te veel.`];
-const UITLEG_VEEL_PAAR_RM: Z[] = [(d) => `Je hebt een paar ${d.naam} ${w(2)} keer geteld.`, (d) => `Er zijn een paar ${d.naam} ${w(2)} keer geteld.`, (d) => `Je telde een paar ${d.naam} te veel.`];
+const UITLEG_VEEL_PAAR_RM: Z[] = [(d) => `Je hebt een paar ${d.naam} ${w(2)} keer geteld.`, (d) => `Er zijn een paar ${d.naam} ${w(2)} keer geteld.`, (d) => `Je telde een paar ${d.naam} te veel.`, /* S87, 2 dec 2026 */ () => `Een paar heb je ${w(2)} keer geteld.`, () => `Je hebt er een paar ${w(2)} keer geteld.`];
 
 /* 2 keer dezelfde denkfout (en Bliepo noemde de 1e keer de richting): "weer", en anders uitgelegd. */
 const WEER_WEINIG_RM = ["Je telde er weer te weinig.", "Het zijn er weer iets te weinig.", "Weer iets te weinig, zie ik.", "Je hebt er weer te weinig geteld."];

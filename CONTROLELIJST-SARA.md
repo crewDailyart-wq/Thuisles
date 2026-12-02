@@ -6,7 +6,7 @@ Gemaakt op 1 december 2026, op verzoek van Sara; bijgewerkt dezelfde dag. Elke o
 - Alleen opmerkingen van Sara **vanaf 27 oktober 2026** (over de nieuwe en de gouden lessen) tellen mee.
 - Spreken opmerkingen elkaar tegen, dan geldt altijd haar **nieuwste** besluit. Is niet zeker wat geldt, dan staat het onderaan bij **Vragen voor Sara**; niet gokken.
 - Bij elke bouw en elke controle loop je **alle** regels na, in **alle** gouden lessen (later alle lessen). Zoek op wat Sara **bedoelt**, niet alleen op dezelfde woorden.
-- **De S-nummers blijven altijd bij dezelfde regel.** Daarom staan ze per onderwerp niet op volgorde. Een nieuwe regel krijgt het volgende vrije nummer (nu S86). Een vervallen nummer wordt nooit opnieuw gebruikt.
+- **De S-nummers blijven altijd bij dezelfde regel.** Daarom staan ze per onderwerp niet op volgorde. Een nieuwe regel krijgt het volgende vrije nummer (nu S90). Een vervallen nummer wordt nooit opnieuw gebruikt.
 - **per les** = je kunt het in een les zien of horen. **werkwijze** = gaat over hoe Claude en de helpers werken.
 - Bron: datum van Sara's opmerking en/of het regelnummer in BOUWREGELS.md (BR) of FOUTEN-VOORBEELDEN.md (F).
 - Zinnenbestanden van de gouden lessen: `src/components/les/lessen/*gouden*` en `*extra*`. Zoek alleen in zinnen die Bliepo zegt of die in beeld komen (commentaar in de code telt niet).
@@ -536,6 +536,38 @@ In BOUWREGELS.md, LESRECEPT.md en (voor zinnen) BLIEPO-KARAKTER.md, en in deze l
 - Controle: zoek het besluit op in BOUWREGELS.md; staat bij de oude regel "vervallen" of "vervangen"?
 - Bron: 8 nov; 19 nov; BR 13.5.
 
+
+**S86. Hoeveelheid tekst en lettertype zoals Synthesis.** — per les
+Zinnen die bij elkaar horen staan samen op 1 scherm en lichten per woord op terwijl Bliepo praat. Niet meer dan 3 korte zinnen tegelijk (meestal 2); een opdracht = 1 stuk. Nieuwe tekst = het oude scherm gaat leeg. Lettertype: Work Sans (gratis, SIL OFL).
+- Andere vormen: een groet + uitleg + vraag van 4 zinnen · een stuk dat eerst alleen verschijnt en daarna het vervolg apart · 5 zinnen in een opdracht.
+- Controle: tel de zinnen per scherm in de schermenlijst van de speelcontrole; kijk of het vervolg op hetzelfde scherm komt.
+- Bron: Sara 2 dec 2026 (na het spelen van Synthesis); `output/nakijken/ronde4/SYNTHESIS-TEKST-EN-LETTERTYPE.md`.
+
+**S87. De antwoordkeuzes verschillen van elkaar en blijven binnen wat het kind kan tellen.** — per les
+Bij een meerkeuzevraag zijn de foute keuzes niet steeds de getallen vlak naast het goede antwoord (5, 6, 7 of 1, 2, 3). Er is afwisseling: soms dichtbij, soms iets verder weg, soms een andere soort fout (bijvoorbeeld de getallen van de som zelf). Maar alles blijft binnen het getalbereik van de les en wat het kind kan tellen: bij een les tot 10 staat er nooit 80. Het goede antwoord blijft precies hetzelfde.
+- Andere vormen: bij elke vraag van een les dezelfde rij van 3 opeenvolgende getallen · een keuze die buiten het getalbereik van de les valt (80 bij tot 10) · een foute keuze die zo dichtbij ligt dat het kind hem niet van het goede antwoord kan onderscheiden (tijd: 3 uur, 3 uur 5, 4 uur) · bij woorden of plaatjes: drie keuzes die er bijna hetzelfde uitzien.
+- Controle: loop per les alle meerkeuzevragen na (zinnenbestand en lesbestand). Kijk of de foute keuzes verschillen van vraag tot vraag, of ze in het bereik van de les blijven, en of elke foute keuze nog een eigen hint in de fouttabel heeft.
+- Bron: Sara 2 dec 2026 ("veel antwoorden zijn 5 6 7 of 1 2 3, dat is bij elke opdracht zo; ook niet 80 bij een les tot 10").
+
+**S88. Bij verbinden: laat zien wat goed en wat fout is, en leg elke foute verbinding apart uit.** — per les met een verbind-opdracht (Plussommen, Minsommen, Geld)
+Heeft het kind meerdere verbindingen gemaakt, dan wordt na het nakijken duidelijk welke goed zijn (groene lijn, blijft staan) en welke fout zijn (duidelijk anders getekend, bijvoorbeeld oranje). Bliepo legt elke foute verbinding apart en specifiek uit (welke som, wat het antwoord echt is of hoe je het uitrekent), niet alleen de eerste. Staan er veel fouten, dan eerst de korte benoeming van alle foute sommen, daarna de uitleg stap voor stap.
+- Andere vormen: alleen de eerste foute som wordt genoemd terwijl er meer fout zijn · alle lijnen blijven even wit na het nakijken · bij 3 van 4 goed weet het kind niet welke ene fout was · in andere opdrachten waar meerdere antwoorden tegelijk worden gegeven (slepen van meerdere kaarten, meerdere tegels) wordt maar 1 fout uitgelegd.
+- Controle: speel met 1 goede en rest foute verbindingen, en met alles fout; kijk of elke verbinding de juiste kleur heeft en of elke foute som aan bod komt.
+- Bron: Sara 2 dec 2026 (schermfoto Plussommen, verbinden).
+
+**S90. Bliepo's reactie past bij wat het kind deed.** — per les
+- Sara (2 dec 2026, Getallenlijn): een kind tikt "Nee" op "Kun jij dit al?" en Bliepo zegt "Fijn, ik help je op weg." Dat is niet gepast: "Fijn" is blij en past bij "Ja", niet bij "Nee".
+- Regel: elke reactie klinkt passend bij het antwoord. Na "Nee" of "weet ik niet": rustig en geruststellend ("Geeft niks, we doen het samen."), nooit blij of lovend (Fijn, Mooi, Prima, Super, Wat goed). Na een fout antwoord geen lof; na een goed antwoord geen "Bijna". Na "Ja": blij mag.
+- Andere gezichten van dezelfde fout: "Wat goed!" na een fout; "Fijn dat je het weet" na Nee; "Goed zo" terwijl het kind niets goeds deed; een lofwoord in een variant die ook na een fout of Nee kan komen.
+- Controle: lees elke zin die na Nee/fout/hint komt, ook elke variant.
+- **Na "Nee" bij de vraag aan het begin: altijd een van de 34 zinnen van Sara (3 dec: 2 dec 2026)** in `src/components/les/lessen/nee-zinnen.ts` (`kiesNee`). Elke keer een andere; niet dezelfde in dezelfde les en zo mogelijk niet in de laatste 10 die het kind kreeg. Zinnen met "voordoen / uitleggen / laten zien" (`voor: true`) alleen als Bliepo daarna écht eerst zelf voordoet (`doetVoor: true`). Gebruikt in Getallenlijn, Klok en Splitsen; elke nieuwe les met een ja/nee-vraag gebruikt dit ook.
+
+**S89. Wat Bliepo noemt, licht op. En alleen dat.** — per les
+Zegt Bliepo "hier", "daar", "dit taartje", "deze rij" of een getal, dan licht precies dat groepje of voorwerp op, op het moment dat het woord klinkt (en niet het andere groepje). Het licht blijft niet hangen als Bliepo daarna iets anders zegt (bijvoorbeeld "Kom, we tellen samen" zonder dat er iets oplicht). Dit geldt ook in de leesstand (`&lezen=1`, 1 klik per stuk), bij de hint na een fout, bij de uitleg na de 2e fout en bij samen tellen.
+- Andere vormen: "hier" en "daar" lichten allebei tegelijk op · het licht van de vorige zin blijft staan · er licht niets op terwijl Bliepo een voorwerp noemt · het licht komt te vroeg of te laat (voor of na het woord) · bij "dit/deze" licht het verkeerde voorwerp op.
+- Controle: speel elke les met goede en foute antwoorden (ook de 2e fout, en `&lezen=1` met klikken) en kijk bij elk stuk waarin Bliepo "hier", "daar", "dit" of een voorwerp noemt of dat precies dat ding oplicht en dat het licht weg is bij het volgende stuk. Streng, ook bij het ombouwen van de andere 117 lessen.
+- Bron: Sara 2 dec 2026 (schermfoto Plus bakkerij, "taartje hier"/"taartje daar", een na laatste opdracht; ook bij het ombouwen streng controleren).
+
 ---
 
 ## Vragen voor Sara
@@ -552,7 +584,7 @@ Geen. Alle 85 regels steunen op opmerkingen of besluiten van Sara vanaf 27 oktob
 
 ## Tellingen en bronnen
 
-- **85 regels** (S1 t/m S85): 71 per les, 14 werkwijze. Allemaal met een bron vanaf 27 oktober 2026.
+- **90 regels** (S1 t/m S90): 72 per les, 14 werkwijze. Allemaal met een bron vanaf 27 oktober 2026.
 - **Opgelost met het nieuwste besluit:** het aantal vragen per les (de inhoud blijft die van Squla, er komt niets bij: S63; het verzoek van 26 nov om 10 tot 15 vragen heeft Sara zelf ingetrokken), de plek van de keuzes (S34, 30 nov), de witte rand (S24, 18 nov), de zinnen van Synthesis (S19, 19 nov), de naam van het kind (S20, 9 nov), helpers (S79, 27 nov). Telefoon en tablet blijven een latere fase; alleen "te kleine dingen groter" (S31) geldt nu.
 - **Niet als regel opgenomen** (te weinig context, geen regel uit te halen): "die je begon bij 40 en telde 7 verder" (4 nov) en "Plussommen 'Tik ze weer aan.'" (19 nov; is als losse reparatie al gedaan).
 - **Gelezen:** BOUWREGELS.md, FOUTEN-VOORBEELDEN.md (F1 t/m F36), KEUZES-VOOR-SARA.md (besluiten van Sara, Ronde 46 t/m 53), WEGGEHAALD.md, de geheugenbestanden, en Sara's eigen berichten uit 3 gesprekken: `8097bf69` (5 nov, helemaal), `b6c90e02` (5 nov, helemaal) en `898e19d0` (27 okt t/m 1 dec: 1 nov t/m 1 dec helemaal, 27 t/m 31 okt de korte berichten).

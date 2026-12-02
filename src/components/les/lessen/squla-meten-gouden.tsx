@@ -39,9 +39,12 @@
  */
 
 import { WAS_NAKIJKEN } from "./squla-klok-gouden-zinnen";
+import { inStukken } from "./hooguit-3-zinnen";
+import { zegPerLicht } from "./licht-per-zin";
 import type { Lesdraaiboek, Lesgids, Vlakgebeurtenis } from "../soort";
 import type { MetenProps, MDing } from "../vlakken/squla-meten-vlak";
 import { METEN_VOORWERPEN } from "../vlakken/squla-meten-tekeningen";
+import type { Rect } from "../vlakken/squla-meten-vlak";
 import { GoudenMetenVlak, kaartenVan, losseVan, omPunten, puntenVan, schilderijVan, vakkenVan, velVan, grootVan, type GoudenMetenProps, type Merk, type Punt } from "../vlakken/squla-meten-gouden-vlak";
 import { zegTelwoord, zetTestAntwoord } from "./squla-hulp";
 import { speelLesgeluid } from "@/lib/lesgeluiden";
@@ -345,6 +348,14 @@ function mengOrden<T extends { id: string }>(lijst: T[], juist: string[]): T[] {
 async function zegDoor(l: Lesgids, ...zinnen: string[]): Promise<boolean> {
   zinnen = zinnen.filter(Boolean);
   if (!zinnen.length) return false;
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis en Splitsen): hooguit 3 zinnen op 1 scherm. Is het stuk langer, dan eerst de
+     eerste zin (wat het kind deed) en daarna de rest, steeds hooguit 3 zinnen. De zinnen zelf blijven hetzelfde. */
+  const stukken = inStukken(zinnen);
+  if (stukken.length > 1) {
+    let tik = false;
+    for (const s of stukken) tik = (await zegDoor(l, ...s)) || tik;
+    return tik;
+  }
   log(l, "pijl-door", { zin: zinnen.join(" ") });
   const p = l.verder();
   const z = zeg(l, ...zinnen);
@@ -444,6 +455,48 @@ function rondjeVan(l: Lesgids, v: Vraag, f: Licht) {
   }
   if (f.soort === "vel") return velVan(m);
   return vakkenVan(m)[f.i] ?? null;
+}
+
+/**
+ * S89 (Sara, 2 dec 2026): het rondje (de felle rand) per zin, alleen om wat die zin noemt. Was: het rondje van de fouttabel
+ * stond al tijdens "Je koos …" en bleef bij de hint staan, ook als die over iets anders ging ("Er ligt nog een rij onder.
+ * Tel die ook mee." met het rondje om de bovenste rij). Bij de uitleg na de 2e fout stond er geen rondje.
+ *   rij: "bovenste rij" = de bovenste rij; "onder", "eronder" = de rijen eronder; "alle rijen" = alles.
+ *   mat: "Mat 1 is hoger." = die mat; "allebei de matten" / "elke mat" = allebei.
+ *   vel: een zin over het kaartje of het draaien = kaartje 2.
+ *   vak: een zin over de plek ("vooraan", "na …", "achter …", "begin", "andersom") = dat vak; "andersom" bij 2 verwisselde
+ *        plaatjes = allebei die vakken.
+ */
+function rondjeVoorZin(l: Lesgids, v: Vraag, f: Fout, x: string, zin: string): Rect | null {
+  const L = f.licht;
+  if (!L) return null;
+  const m = st(l).m;
+  const t = zin.replace(/\{([^}:]+):[a-zA-Z]+\}/g, "$1");
+  if (L.soort === "rij") {
+    const pts = puntenVan(m);
+    const k = v.k!;
+    if (/alle rijen|elke rij/i.test(t)) return omPunten(pts);
+    if (/\b(onder|eronder|onderste)\b/i.test(t)) return omPunten(pts.slice(k));
+    if (/bovenste/i.test(t)) return omPunten(pts.slice(0, k));
+    return null;
+  }
+  if (L.soort === "mat") {
+    const n = v.stukken!;
+    if (/allebei de matten|elke mat/i.test(t)) return omPunten(puntenVan(m).slice(0, 2 * n));
+    return /\bmat\b|\bhij\b|hoger|langer/i.test(t) ? rondjeVan(l, v, L) : null;
+  }
+  if (L.soort === "vel") return /kaartje|draai|kant\b|gedraaid/i.test(t) ? rondjeVan(l, v, L) : null;
+  if (f.code === "twee-andersom" && /andersom/i.test(t) && v.juist) {
+    const xs = x.split(",");
+    const mis = xs.map((_, i) => i).filter((i) => xs[i] !== v.juist![i]);
+    const [a, b] = mis.map((i) => vakkenVan(m)[i]);
+    if (a && b) {
+      const l0 = Math.min(a.x - a.b / 2, b.x - b.b / 2), r0 = Math.max(a.x + a.b / 2, b.x + b.b / 2);
+      const t0 = Math.min(a.y - a.h / 2, b.y - b.h / 2), o0 = Math.max(a.y + a.h / 2, b.y + b.h / 2);
+      return { x: (l0 + r0) / 2, y: (t0 + o0) / 2, b: r0 - l0, h: o0 - t0 };
+    }
+  }
+  return /vooraan|\bna\b|\bachter\b|erachter|begon|begin|andersom|hoort eerst|komt eerst|sloeg|overgeslagen|\bdie komt\b/i.test(t) ? rondjeVan(l, v, L) : null;
 }
 
 /** Waar het invulvak (en daarna het getal "10 blaadjes") onder de tafel staat. */
@@ -922,12 +975,12 @@ async function speelVraag(l: Lesgids, v: Vraag, o: { eerste: boolean; terug: boo
     speelLesgeluid("verschijn");
     await l.wacht(150);
   }
-  /* Eerst wat er in beeld is (1 stuk, met de pijl), dan de vraag: zo blijft elk stuk kort genoeg voor het vaste tekstvak (15.30). */
-  if (v.intro) await zegDoor(l, ...v.intro);
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis): wat er in beeld is en de vraag samen op 1 scherm, hooguit 3 zinnen. Was: de
+     intro als eigen stuk met de pijl, daarna de vraag. */
   /* Het eerste beeld staat er al sinds het welkomstscherm, nog zonder kaartjes. */
   if (o.ctx && v.soort === "twee") pasM(l, { kaarten: c.kaarten });
   const tel: Tel = { lijst: [] };
-  let zinnen = ZIN.vraag(v);
+  let zinnen = [...(v.intro ?? []), ...ZIN.vraag(v)];
   let eerder: Fout | null = null;
   let eersteX: string | null = null;
   for (let poging = 1 as 1 | 2; poging <= 2; poging++) {
@@ -975,17 +1028,15 @@ async function speelVraag(l: Lesgids, v: Vraag, o: { eerste: boolean; terug: boo
     if (poging === 1) {
       /* 1e fout: het rondje om wat de hint noemt (nooit om het antwoord, 15.17), en bij de schilderijen de tegels erachter. */
       if (f.zien && !s.m.groot?.includes("zien=1")) pasM(l, { groot: `${v.beeld}|zien=1` });
-      zet(l, { rondje: rondjeVan(l, v, f.licht) });
-      await zegDoor(l, ...fz);
-      zet(l, { rondje: null });
+      await zegPerLicht(fz, (z) => rondjeVoorZin(l, v, f, x, z), (r) => zet(l, { rondje: (r as Rect | null) ?? null }), (...z) => zegDoor(l, ...z));
       if (v.soort === "orden") pasM(l, { orden: { vakken: v.juist!.map(() => null), losse: c.losse, actief: false } });
       zinnen = [variant("opnieuw", ZIN.opnieuw(v))];
       eerder = f;
       eersteX = x;
       continue;
     }
-    /* 2e fout (15.11): uitleg, dan samen; het kind doet de laatste stap. */
-    await zegDoor(l, ...fz);
+    /* 2e fout (15.11): uitleg, dan samen; het kind doet de laatste stap. S89: ook nu het rondje om wat de uitleg noemt. */
+    await zegPerLicht(fz, (z) => rondjeVoorZin(l, v, f, x, z), (r) => zet(l, { rondje: (r as Rect | null) ?? null }), (...z) => zegDoor(l, ...z));
     await samenDoen(l, v, c);
     return noteer(l, id, "samen");
   }

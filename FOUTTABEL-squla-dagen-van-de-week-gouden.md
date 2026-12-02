@@ -216,7 +216,7 @@ Er staan bijna geen getallen in deze les; "2 dagen", "1 dag", "6" en "7 dagen" z
 | Er mist een dag: wat er is | 3 | Er ontbreekt een dag in de trein. / Oei, er ontbreekt een dag in de trein! / Kijk, er is een lege plek in de trein. |
 | Er mist een dag: het hulphandje | 2 | Sleep een wagon naar de lege plek. / Sleep maar een wagon naar de lege plek. |
 | Er mist een dag: lang niets nagekeken | 2 | Deze doen we samen. / Ik help je even. |
-| Hulphandje: aanmoediging (komt voor de opdracht) | 5 | Je bent goed bezig. / Jij kunt dit. / Het gaat goed zo. / Probeer het maar. / Toe maar, je doet het goed. |
+| Hulphandje: aanmoediging (komt voor de opdracht) | 5 | Toe maar. / Jij kunt dit. / Neem rustig de tijd. / Probeer het maar. / Geen haast, hoor. |
 | 2e keer mis: samen | 5 | Kom, we kijken samen. / We zoeken het samen. / Kom, samen lukt het. / Geeft niks. We kijken samen. / Weet je wat? We zoeken het samen. |
 | Samen, tik op de wagon: begin | 3 | We lopen samen langs de wagons. / We lezen samen de bordjes, van voor naar achter. / Kom, we gaan de trein langs. Ik begin vooraan. |
 | Samen: nu het kind (wagon) | 2 | Tik jij op de wagon met de witte rand? / Nu jij! Tik op de wagon met de witte rand. |

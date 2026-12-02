@@ -211,7 +211,7 @@ export const ZIN = {
     if (v.soort === "weekend2") return ["Tik op de andere dag van het weekend.", "Op welke andere dag is er geen school?", "Zoek de andere dag zonder school. Tik erop."];
     return ["Sleep de goede dag naar de lege plek."];
   },
-  /** Bij "Er mist een dag": eerst wat er is (1 stuk, met de pijl), dan de opdracht (zoals de ketting bij Vormen). */
+  /** Bij "Er mist een dag": eerst wat er is, dan de opdracht, samen op 1 scherm (S86, 2 dec 2026). */
   mistIntro: ["Er ontbreekt een dag in de trein.", "Oei, er ontbreekt een dag in de trein!", "Kijk, er is een lege plek in de trein."],
   mistHand: ["Sleep een wagon naar de lege plek.", "Sleep maar een wagon naar de lege plek."],
   /** 2e keer mis: Bliepo doet het samen voor (eigen invulling, niet van Synthesis). "Geeft niks" zegt Synthesis hier ook. */
@@ -289,7 +289,7 @@ export const ZIN = {
 };
 
 /** Aanmoediging bij het hulphandje (het kind moet tikken of slepen, niet nadenken; 14.35, geleerd bij Tellen; dezelfde 5 als daar). */
-export const AANMOEDIG_DOEN = ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."];
+export const AANMOEDIG_DOEN = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /* ---------- reactie na de lof (BLIEPO-KARAKTER.md §4 Dagen en tijd, zin 51, 52, 55, plus zinnen zonder "Ja") ---------- */
 

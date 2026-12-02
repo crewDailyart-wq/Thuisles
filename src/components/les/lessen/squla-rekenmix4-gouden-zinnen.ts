@@ -97,24 +97,27 @@ const V = (nr: number, soort: Soort, d: Ding, n: number, keuzes: number[], extra
   ...extra,
 });
 
-/* Squla level 1 van Rekenmix 4: tellen, ook in een druk plaatje, en 2 groepjes samen (oude les: squla-rekenmix.tsx mix4_1). */
+/* Squla level 1 van Rekenmix 4: tellen, ook in een druk plaatje, en 2 groepjes samen (oude les: squla-rekenmix.tsx mix4_1).
+   S87 (Sara, 2 dec 2026): de foute keuzes zijn afwisselender gemaakt (soms 1 ernaast, soms 2 tot 4 verder, soms maar 1 rij,
+   soms ook de andere dingen meegeteld), altijd tussen 2 en 12. Het goede antwoord en de volgorde zijn gelijk; oud -> nieuw
+   in WEGGEHAALD.md. */
 export const VRAGEN: Vraag4[] = [
-  V(1, "druk", RAKET, 8, [10, 8, 9], { zaad: 61, extra: [{ ding: STER, n: 4 }, { ding: PLANEET, n: 2 }] }),
-  V(2, "tel", KNOOP, 6, [5, 7, 6], { zaad: 63 }),
-  V(3, "tel", PLANEET, 11, [11, 10, 12], { rijen: [5, 5, 1] }),
-  V(4, "samen", BAL, 4, [3, 4, 5], { delen: [3, 1] }),
-  V(5, "samen", APPEL, 6, [6, 7, 5], { delen: [3, 3] }),
-  V(6, "druk", UFO, 5, [4, 5, 6], { zaad: 67, extra: [{ ding: RAKET, n: 3 }, { ding: STER, n: 4 }] }),
-  V(7, "tel", AARDBEI, 5, [5, 6, 4], { zaad: 69 }),
-  V(8, "tel", RAKET, 12, [12, 11, 10], { rijen: [5, 5, 2] }),
-  V(9, "samen", KNIKKER, 4, [4, 5, 3], { delen: [2, 2] }),
-  V(10, "samen", BAL, 7, [7, 6, 8], { delen: [4, 3] }),
+  V(1, "druk", RAKET, 8, [8, 12, 6], { zaad: 61, extra: [{ ding: STER, n: 4 }, { ding: PLANEET, n: 2 }] }),
+  V(2, "tel", KNOOP, 6, [6, 9, 5], { zaad: 63 }),
+  V(3, "tel", PLANEET, 11, [11, 10, 8], { rijen: [5, 5, 1] }),
+  V(4, "samen", BAL, 4, [4, 3, 6], { delen: [3, 1] }),
+  V(5, "samen", APPEL, 6, [6, 3, 7], { delen: [3, 3] }),
+  V(6, "druk", UFO, 5, [5, 8, 4], { zaad: 67, extra: [{ ding: RAKET, n: 3 }, { ding: STER, n: 4 }] }),
+  V(7, "tel", AARDBEI, 5, [5, 7, 3], { zaad: 69 }),
+  V(8, "tel", RAKET, 12, [12, 10, 9], { rijen: [5, 5, 2] }),
+  V(9, "samen", KNIKKER, 4, [4, 2, 5], { delen: [2, 2] }),
+  V(10, "samen", BAL, 7, [7, 3, 9], { delen: [4, 3] }),
   /* Het id blijft "satellieten" (voortgang en controles kennen de vraag onder die naam); alleen het woord is veranderd. */
-  V(11, "druk", SATELLIET, 6, [6, 7, 8], { zaad: 71, extra: [{ ding: PLANEET, n: 3 }, { ding: STER, n: 3 }], id: "vraag11-6-satellieten" }),
-  V(12, "tel", KRAAL, 4, [3, 5, 4], { zaad: 73 }),
-  V(13, "tel", STER, 9, [9, 8, 10], { rijen: [5, 4] }),
-  V(14, "samen", APPEL, 8, [9, 8, 7], { delen: [4, 4] }),
-  V(15, "samen", KNIKKER, 9, [9, 10, 8], { delen: [5, 4] }),
+  V(11, "druk", SATELLIET, 6, [6, 9, 4], { zaad: 71, extra: [{ ding: PLANEET, n: 3 }, { ding: STER, n: 3 }], id: "vraag11-6-satellieten" }),
+  V(12, "tel", KRAAL, 4, [4, 7, 3], { zaad: 73 }),
+  V(13, "tel", STER, 9, [9, 5, 10], { rijen: [5, 4] }),
+  V(14, "samen", APPEL, 8, [8, 4, 7], { delen: [4, 4] }),
+  V(15, "samen", KNIKKER, 9, [9, 5, 11], { delen: [5, 4] }),
 ];
 
 /* ---------- de plek van de dingen ---------- */
@@ -249,8 +252,8 @@ const HINT: Record<"weinig" | "veel" | "neutraal", Record<Vorm4, H>> = {
 };
 
 const DICHTBIJ = [(X: string) => `${X} is dichtbij.`, (X: string) => `Je koos ${X}. Je zit er dichtbij.`, (X: string) => `Je koos ${X}. Dat scheelt niet veel.`];
-const WEINIG = [(X: string) => `${X} is dichtbij, maar je hebt ze nog niet allemaal geteld.`, (X: string) => `Je koos ${X}. Je hebt ze nog niet allemaal geteld.`, (X: string) => `${X} is te weinig.`];
-const VEEL = [(X: string) => `${X} is dichtbij, maar dat is te veel.`, (X: string) => `Je koos ${X}. Dat is te veel.`, (X: string) => `${X} is te veel.`];
+const WEINIG = [(X: string) => `Bijna! Na ${X} komen er nog meer.`, (X: string) => `Je koos ${X}. Er zijn er meer.`, (X: string) => `${X} is te weinig.`];
+const VEEL = [(X: string) => `${X} scheelt weinig, maar het is te veel.`, (X: string) => `Je koos ${X}. Dat is te veel.`, (X: string) => `${X} is te veel.`];
 const versie = (nr: number, verschil: number) => (verschil > 2 && nr % 3 === 0 ? 1 : nr % 3);
 
 /**
@@ -442,9 +445,9 @@ export const RM4 = {
   /** Draaiboek Tellen §3 A.1 (b): bij de eerste vraag telt Bliepo hardop na (vraag 1: een druk plaatje, dus "de raketjes"). */
   natellen: (d: Ding) => [`Ik tel de ${d.naam} hardop. Tel maar mee!`, `Kom, we tellen de ${d.naam} samen nog een keer.`, `Laten we de ${d.naam} samen nog eens tellen.`],
   /** Na het hardop tellen. Het laatste getal zegt Bliepo hier (niet ook nog los ervoor): zo klinkt het maar 1 keer. */
-  natellenKlaar: (n: number, d: Ding) => [`En ${gk(n, d)}! Je had het precies goed.`, `En ${d.elk === "elk" ? "het" : "de"} laatste is ${gk(n, d)}. Jij had het goed geteld.`, `En ${gk(n, d)}! Zie je? Je zat precies goed.`],
+  natellenKlaar: (n: number, d: Ding) => [`En ${gk(n, d)}! Dat had jij ook gekozen.`, `En ${d.elk === "elk" ? "het" : "de"} laatste is ${gk(n, d)}. Jij had het goed geteld.`, `En ${gk(n, d)}! Zie je? Jouw getal klopt.`],
   /** Als het kind op de pijl tikte (alle nummers staan er meteen): Bliepo noemde nog geen getal. */
-  natellenKlaarSnel: (n: number, d: Ding) => [`Zie je? Het zijn er ${gk(n, d)}. Je had het precies goed.`, `Zie je wel? Het zijn er ${gk(n, d)}. Jij had het goed geteld.`, `Het zijn er echt ${gk(n, d)}. Dat koos jij ook.`],
+  natellenKlaarSnel: (n: number, d: Ding) => [`Zie je? Het zijn er ${gk(n, d)}. Dat had jij ook gekozen.`, `Zie je wel? Het zijn er ${gk(n, d)}. Jij had het goed geteld.`, `Het zijn er echt ${gk(n, d)}. Dat koos jij ook.`],
   /** Na de 2e keer: samen tellen. */
   samenHelp: ["Kom, we tellen ze samen.", "Weet je wat? We tellen ze samen.", "Geeft niks. We tellen ze samen.", "Ik help je even. We tellen ze samen.", "Ik doe mee. We tellen ze samen."],
   samenTik: (d: Ding) => [`Tik op ${d.elk} ${d.een}. Ik tel mee.`, `Tik ${d.elk} ${d.een} aan. Ik zeg het getal.`, `Tik op alle ${d.naam}. Ik tel hardop mee.`],
@@ -454,12 +457,12 @@ export const RM4 = {
   /** Vangnet: 20 s geen tik, dan telt Bliepo de rest zelf (geen "Ja", geen "samen"; begint met "Kijk,"). */
   samenZelf: (n: number, d: Ding) => [`Kijk, ik tel de rest. Het zijn er ${gk(n, d)}.`, `Kijk, ik tel even verder. Het zijn er ${gk(n, d)}.`],
   /** Stap 10: einde (12 is het grootste aantal; een getal zonder ding: wit). De eerste versie is de oude zin. */
-  slot: [`Je telde allerlei dingen, tot wel ${w(12)}.`, `Wat heb jij veel geteld: tot wel ${w(12)}!`, `Knap, hoor! Je hebt helemaal tot ${w(12)} geteld.`],
+  slot: [`Je telde allerlei dingen, tot wel ${w(12)}.`, `Wat heb jij veel geteld: tot wel ${w(12)}!`, `Knap, hoor! Tellen tot ${w(12)} lukt jou nu.`],
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
   /** Hetzelfde getal 2 keer gekozen: niet 2 keer dezelfde eerste zin. */
   weerGekozen: (x: number, d: Ding) => [`Je koos weer ${gk(x, d)}.`, `Je tikte weer op ${gk(x, d)}.`, `Weer ${gk(x, d)}, zie ik.`],
   /** Aanmoediging bij het hulphandje tijdens samen tellen (het kind moet tikken, niet nadenken; 14.35). */
-  aanmoedigTikken: ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."],
+  aanmoedigTikken: ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."],
 };
 
 /**
@@ -480,8 +483,8 @@ type ZX = (X: string, d: Ding) => string;
 
 /* De eerste zin (1e keer): wat het kind koos, 1 keer genoemd, vriendelijk, nooit "fout". De oude zinnen zijn er 1 van. */
 const DICHTBIJ_4: ZX[] = [(X) => `${X} is dichtbij.`, (X) => `Je koos ${X}. Je zit er dichtbij.`, (X) => `Je koos ${X}. Dat scheelt niet veel.`, (X) => `Bijna! ${X} is het net niet.`, (X) => `${X}? Dat is heel dichtbij.`, (X) => `Je tikte op ${X}. Het scheelt maar een klein beetje.`];
-const WEINIG_4: ZX[] = [(X) => `${X} is dichtbij, maar je hebt ze nog niet allemaal geteld.`, (X) => `Je koos ${X}. Je hebt ze nog niet allemaal geteld.`, (X) => `${X} is te weinig.`, (X) => `${X}? Ik zie er nog meer.`, (X) => `Bijna! ${X} is nog iets te weinig.`, (X, d) => `${X} ${d.naam}? Kijk maar, ik zie er nog meer.`];
-const VEEL_4: ZX[] = [(X) => `${X} is dichtbij, maar dat is te veel.`, (X) => `Je koos ${X}. Dat is te veel.`, (X) => `${X} is te veel.`, (X) => `${X}? Dat zijn er iets te veel.`, (X) => `Bijna! ${X} is iets te veel.`, (X, d) => `Zoveel ${d.naam}? ${X} is te veel.`, (X) => `Je tikte op ${X}. Zo veel zijn er niet.`];
+const WEINIG_4: ZX[] = [(X) => `Bijna! Na ${X} komen er nog meer.`, (X) => `Je koos ${X}. Er horen er nog meer bij.`, (X) => `${X} is te weinig.`, (X) => `${X}? Ik zie er nog meer.`, (X) => `Bijna! ${X} is nog iets te weinig.`, (X, d) => `${X} ${d.naam}? Kijk maar, ik zie er nog meer.`];
+const VEEL_4: ZX[] = [(X) => `${X} scheelt weinig, maar het is te veel.`, (X) => `Je koos ${X}. Dat is te veel.`, (X) => `${X} is te veel.`, (X) => `${X}? Dat zijn er iets te veel.`, (X) => `Bijna! ${X} is iets te veel.`, (X, d) => `Zoveel ${d.naam}? ${X} is te veel.`, (X) => `Je tikte op ${X}. Zo veel zijn er niet.`];
 /** Alleen bij 2 rijen samen, als het gekozen getal precies 1 rij is (`rij` = "bovenste" of "onderste"). */
 const DEEL_4 = (X: string, rij: string) => [`${X} is maar een deel.`, `${X}? Dat zijn ze nog niet allemaal.`, `Je koos ${X}. Zoveel zie je alleen ${rij === "bovenste" ? "bovenaan" : "onderaan"}.`];
 
@@ -514,7 +517,7 @@ const HINT_DEEL = (d: Ding, ander: string) => [HINT.weinig.samen[0](d).replace(/
 const UITLEG_WEINIG_1: Z[] = [(d) => `Er ontbreekt nog ${gk(1, d)} ${d.een}.`, (d) => `Je hebt ${gk(1, d)} ${d.een} overgeslagen.`, (d) => `Je hebt ${gk(1, d)} ${d.een} niet geteld.`, (d) => `Er hoort nog ${gk(1, d)} ${d.een} bij.`];
 const UITLEG_WEINIG_PAAR: Z[] = [(d) => `Er ontbreken nog een paar ${d.naam}.`, (d) => `Je hebt een paar ${d.naam} overgeslagen.`, (d) => `Je hebt een paar ${d.naam} niet geteld.`, (d) => `Er horen nog een paar ${d.naam} bij.`];
 const UITLEG_VEEL_1: Z[] = [(d) => `Er is ${gk(1, d)} ${d.een} ${w(2)} keer geteld.`, (d) => `Je hebt ${gk(1, d)} ${d.een} ${w(2)} keer geteld.`, (d) => `Dan krijgt ${gk(1, d)} ${d.een} ${w(2)} nummers.`, (d) => `Dan telt ${gk(1, d)} ${d.een} ${w(2)} keer mee.`];
-const UITLEG_VEEL_PAAR: Z[] = [(d) => `Er zijn een paar ${d.naam} ${w(2)} keer geteld.`, (d) => `Je hebt een paar ${d.naam} ${w(2)} keer geteld.`, (d) => `Dan krijgen een paar ${d.naam} ${w(2)} nummers.`, (d) => `Dan tellen een paar ${d.naam} ${w(2)} keer mee.`];
+const UITLEG_VEEL_PAAR: Z[] = [(d) => `Er zijn een paar ${d.naam} ${w(2)} keer geteld.`, (d) => `Je hebt een paar ${d.naam} ${w(2)} keer geteld.`, (d) => `Dan krijgen een paar ${d.naam} ${w(2)} nummers.`, (d) => `Dan tellen een paar ${d.naam} ${w(2)} keer mee.`, /* S87, 2 dec 2026: ook na "Zoveel ballen? 6 is te veel." */ () => `Een paar heb je ${w(2)} keer geteld.`, () => `Je hebt er een paar ${w(2)} keer geteld.`];
 /** In een druk plaatje kan te veel ook komen doordat het kind andere dingen meetelde: dat zegt Bliepo als uitleg, niet als reden. */
 const UITLEG_DRUK_VEEL: Z[] = [(d) => `Alleen de ${d.naam} tellen mee.`, () => "De andere dingen tellen niet mee."];
 const UITLEG_DEEL: string[] = ["De andere rij hoort er ook bij.", "Allebei de rijen tellen mee.", "De bovenste en de onderste rij horen erbij."];

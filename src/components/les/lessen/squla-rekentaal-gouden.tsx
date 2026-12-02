@@ -74,6 +74,7 @@ import {
 } from "./squla-rekentaal-gouden-zinnen";
 import { deeltStuk, maakKiezer } from "./nooit-dubbel";
 import { alleenBijKeuze } from "./squla-klok-gouden-zinnen";
+import { zegSamenMetLicht } from "./squla-zeg-samen";
 
 const LES_ID = "squla-rekentaal-gouden";
 
@@ -548,6 +549,17 @@ async function zegDoorVraag(l: Lesgids, ...zinnen: string[]) {
   st(l).gezegd.push(...zinnen.filter(Boolean));
   return zegDoor(l, ...zinnen);
 }
+/**
+ * S89 (Sara, 2 dec 2026): wijst een zin het voorwerp aan ("Ja, deze pannenkoek is groter.", "Kijk, dit glas is vol."), dan
+ * licht dat voorwerp op zolang Bliepo die zin zegt; een zin zonder "deze", "dit", "die" of "hier": niets.
+ */
+async function zegMetWijs(l: Lesgids, zinnen: string[], id: string | null) {
+  zinnen = zinnen.filter(Boolean);
+  st(l).gezegd.push(...zinnen);
+  const wijst = (z: string) => !!id && /\b(deze|dit|die|hier)\b/i.test(z);
+  await zegSamenMetLicht(l, zinnen, { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z) => zet(l, { licht: z !== null && wijst(z) ? [id as string] : [] }) });
+  zet(l, { licht: [] });
+}
 /** Wens: niet opnieuw een stuk van 3 woorden dat Bliepo bij deze vraag al zei, en niet hetzelfde begin als de zin ervoor. */
 const nieuwBijVraag = (l: Lesgids) => (z: string) => {
   const g = st(l).gezegd;
@@ -562,21 +574,30 @@ async function samenDoen(l: Lesgids, v: Vraag, ids: string[], metSamenZin = true
   zet(l, { kies: null, licht: [] });
   const volg = v.soort === "volgorde";
   if (volg) zet(l, { geplaatst: [null, null, null] });
-  if (metSamenZin) await zegDoorVraag(l, variant("samen", ZIN.samen));
+  /* S86 (Sara, 2 dec 2026): de samen-zin en de stappen samen op 1 scherm als het hooguit 3 zinnen zijn; het rondje en het
+     neerzetten nog per zin (was: elke zin een eigen scherm). Past het niet, dan zoals vroeger 1 voor 1. */
+  const stukken: { zin: string; doe: () => void }[] = [];
+  const neem = (zin: string, doe: () => void = () => {}) => {
+    st(l).gezegd.push(zin);
+    stukken.push({ zin, doe });
+  };
+  if (metSamenZin) neem(variant("samen", ZIN.samen));
   /* "Ze beginnen bij dezelfde streep." niet als de hint het bij deze vraag al zei (keuring Rekentaal: niet 2 keer). */
-  if (v.samen.intro && !st(l).gezegd.some((z) => /streep|dezelfde plek/.test(z))) await zegDoorVraag(l, variant("samenIntro", v.samen.intro, nieuwBijVraag(l)));
+  if (v.samen.intro && !st(l).gezegd.some((z) => /streep|dezelfde plek/.test(z))) neem(variant("samenIntro", v.samen.intro, nieuwBijVraag(l)));
   const goed = v.goed.split(",");
   const gezet: (string | null)[] = [null, null, null];
   for (const [i, [id, zinnen]] of v.samen.stappen.entries()) {
-    zet(l, { licht: [id] });
-    /* Bij op volgorde zet Bliepo de kleinste en de middelste op hun plek. */
-    if (volg) {
-      gezet[i] = id;
-      zet(l, { geplaatst: [...gezet] });
-      speelLesgeluid("tik");
-    }
-    await zegDoorVraag(l, variant(`samenStap${i}`, zinnen, nieuwBijVraag(l)));
+    neem(variant(`samenStap${i}`, zinnen, nieuwBijVraag(l)), () => {
+      zet(l, { licht: [id] });
+      /* Bij op volgorde zet Bliepo de kleinste en de middelste op hun plek. */
+      if (volg) {
+        gezet[i] = id;
+        zet(l, { geplaatst: [...gezet] });
+        speelLesgeluid("tik");
+      }
+    });
   }
+  await zegSamenMetLicht(l, stukken.map((x) => x.zin), { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z, i) => { if (z !== null) stukken[i].doe(); } });
   /* Een rondje om het goede voorwerp (bij op volgorde: het laatste); het kind tikt het aan. */
   const laatst = volg ? goed[goed.length - 1] : v.goed;
   zet(l, { licht: [laatst] });
@@ -589,7 +610,8 @@ async function samenDoen(l: Lesgids, v: Vraag, ids: string[], metSamenZin = true
   await l.wacht(DENK_MS);
   speelLesgeluid("goed");
   bliepoScherm("goed");
-  await zegDoorVraag(l, zelf ? variant("samenZelf", ZIN.samenZelf(v), nieuwBijVraag(l)) : variant("samenKlaar", ZIN.samenKlaar(v), nieuwBijVraag(l)));
+  /* S89: "Ja, deze pannenkoek is groter." licht die pannenkoek op zolang Bliepo het zegt (was: niets). */
+  await zegMetWijs(l, [zelf ? variant("samenZelf", ZIN.samenZelf(v), nieuwBijVraag(l)) : variant("samenKlaar", ZIN.samenKlaar(v), nieuwBijVraag(l))], volg ? null : laatst);
 }
 
 /* ---------- een vraag ---------- */
@@ -643,7 +665,8 @@ async function speelVraag(l: Lesgids, v: Vraag, eersteVraag: boolean): Promise<U
       bliepoScherm("goed");
       const zz = poging === 1 ? lofZinnen(l, v, eersteVraag) : [bevestig(l)];
       log(l, "reactie", { soort: poging === 1 ? "goed" : "goed-na-fout", vraag: id, zin: zz.join(" ") });
-      await zegDoor(l, ...zz);
+      /* S89: "Ja, deze pannenkoek is groter." licht die pannenkoek op zolang Bliepo het zegt. */
+      await zegMetWijs(l, zz, volg ? null : x);
       return noteer(l, id, poging === 1 ? "goed" : "naFout");
     }
     /* Geen fout-geluidje en geen rood op de keuze; alleen Bliepo's scherm kleurt rood (BOUWREGELS 5.3). Het vinkje gaat weg. */
@@ -655,6 +678,15 @@ async function speelVraag(l: Lesgids, v: Vraag, eersteVraag: boolean): Promise<U
     /* 2e keer: "weer" bij dezelfde denkfout, "Je koos weer …" bij hetzelfde antwoord, anders "Nu koos je …" (foutReactie). */
     const fz = foutZinnen(l, v, f, poging, eerder, poging === 2 && x === eersteX, eersteZin).filter(Boolean);
     log(l, "reactie", { soort: `fout${poging}`, vraag: id, x, denkfout: f.code, zin: fz.join(" ") });
+    /* S86 (2 dec 2026): 2e keer zonder rondje: de eerste zin en de uitleg horen bij elkaar, samen op 1 scherm (hooguit 3 zinnen). */
+    if (poging === 2) {
+      if (f.rondje) log(l, "rondje", { ids: [f.rondje], wanneer: "fout", goed: volg ? null : v.goed });
+      st(l).gezegd.push(...fz);
+      /* Het rondje om wat het kind koos alleen tijdens de eerste zin (7.8). */
+      await zegSamenMetLicht(l, fz, { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z, i) => zet(l, { licht: z !== null && i === 0 && f.rondje ? [f.rondje] : [] }) });
+      await samenDoen(l, v, ids);
+      return noteer(l, id, "samen");
+    }
     /* Het rondje om wat het kind koos zolang Bliepo het noemt (7.8; nooit om het antwoord, 15.17). */
     if (f.rondje) {
       zet(l, { licht: [f.rondje] });

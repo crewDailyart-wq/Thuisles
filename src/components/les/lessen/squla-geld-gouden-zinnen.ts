@@ -32,6 +32,7 @@ import type { GeldSoort } from "../vlakken/squla-geld-soorten";
 import { isBriefje } from "../vlakken/squla-geld-soorten";
 import type { Rijtje } from "./squla-klok-gouden-zinnen";
 import { deeltStuk } from "./nooit-dubbel";
+import { zinTal } from "./hooguit-3-zinnen";
 
 export {
   BEVESTIG,
@@ -101,7 +102,7 @@ export const VRAGEN: Vraag[] = [
   wat(6, "m1", ["m1", "knoop", "m2"], ["Kijk goed.", `Wat is dit? ${isHet(["m1", "knoop", "m2"])}`]),
   wat(7, "b5", ["b5", "b50", "c50"], ["Kijk nu naar dit geld.", `Wat is het? ${isHet(["b5", "b50", "c50"])}`]),
   { nr: 8, id: "vraag8-bellen-m1", soort: "bellen", zoek: "m1", bellen: ["m1", "m2", "m1", "c50", "knoop", "m1"] },
-  waar(9, "b10", ["b20", "b100", "b10"], "Hier liggen weer {3:wit} briefjes."),
+  waar(9, "b10", ["b20", "b100", "b10"], "Hier liggen {3:wit} briefjes."),
   wat(10, "b20", ["b20", "b10", "b50"], ["Kijk, nog een briefje.", `Wat is het? ${isHet(["b20", "b10", "b50"])}`]),
   wat(11, "m2", ["m1", "m2", "c50"], ["Kijk, nog een munt.", `Wat is het? ${isHet(["m1", "m2", "c50"])}`]),
   waar(12, "b5", ["b10", "b5", "b20"], "Hier liggen nog {3:wit} briefjes."),
@@ -135,7 +136,8 @@ export const WISSEL = ["munt", "briefje", "munten", "briefjes", "euro", "cent", 
  * tekstvak (BOUWREGELS 15.30). Een harde eis: wat te lang is gaat vooraf uit de lijst, niet als wens aan de kiezer.
  */
 export const MAX_STUK = 123;
-const past = (...delen: string[]) => kaal(delen.filter(Boolean).join(" ")).length <= MAX_STUK;
+/* S86 (Sara, 2 dec 2026, zoals Synthesis): ook hooguit 3 zinnen op 1 scherm. */
+const past = (...delen: string[]) => kaal(delen.filter(Boolean).join(" ")).length <= MAX_STUK && zinTal(...delen) <= 3;
 
 const ditVorm = (x: GeldSoort) => (isBriefje(x) ? "dit briefje" : "deze munt");
 const deVorm = (x: GeldSoort) => (isBriefje(x) ? "het briefje" : "de munt");
@@ -177,7 +179,7 @@ export const ZIN = {
   opnieuwWaar: (v: Waarvraag) => [`Waar zie je ${een(v.doel, "wit")}?`, `Waar ligt ${de(v.doel, "wit")}? Tik erop.`, `Zoek nog eens ${de(v.doel, "wit")}. Tik erop.`],
   /** Vraag 4 vraagt "Hoeveel euro is dit?"; de andere vragen "Wat is het?". Dezelfde vraag houdt dezelfde woorden (3.11). */
   opnieuwWat: (v: Watvraag) => (v.vraag.some((z) => /^Wat is/.test(z)) ? ["Wat is het?", "Wat is het, denk je?", "Kies nog een keer. Wat is het?"] : ["Hoeveel euro is dit?", "Hoeveel euro is dit, denk je?", "Kies nog een keer. Hoeveel euro is dit?"]),
-  /** De zwevende munten: eerst wat er in beeld is (1 stuk), dan de opdracht. */
+  /** De munten: eerst wat er in beeld is, dan de opdracht, samen op 1 scherm (S86, 2 dec 2026; hooguit 3 zinnen). */
   /* Het aantal (3) verwijst naar de munten: in hun kleur (14.20, keuring Geld); het gezochte bedrag (1) blijft wit.
      Keuring 20 november 2026 (15.36): in de gouden les liggen de munten stil in 6 vakjes; er zweeft niets. Dus geen
      "zweeft" meer: de zin zegt wat het kind ziet. */
@@ -241,7 +243,7 @@ export const ZIN = {
 };
 
 /** Aanmoediging bij het hulphandje (het kind moet tikken, niet nadenken; 14.35, geleerd bij Tellen; dezelfde 5 als daar). */
-export const AANMOEDIG_TIKKEN = ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."];
+export const AANMOEDIG_TIKKEN = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /* ---------- reactie na de lof (BLIEPO-KARAKTER.md §4 Geld, zin 36, 38, 40, plus zinnen zonder "Ja") ---------- */
 

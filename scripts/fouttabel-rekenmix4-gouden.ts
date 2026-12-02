@@ -2,8 +2,8 @@
  * Maakt FOUTTABEL-squla-rekenmix-mix4-1-gouden.md uit de code (squla-rekenmix4-gouden-zinnen.ts), zodat de tabel altijd
  * klopt met de les, en keurt de fouttabel (12 november 2026; 18 november 2026: ALLE varianten, zoals bij Tellen, Klok,
  * Vormen en Rekentaal). Controles:
- *   1. inhoud: dezelfde 15 vragen (ding, soort, aantal, keuzes, rijen, andere dingen, delen) als de oude les
- *      squla-rekenmix-mix4-1 (gelezen uit de bron);
+ *   1. inhoud: dezelfde 15 vragen (ding, soort, aantal, goed antwoord, rijen, andere dingen, delen) als de oude les
+ *      squla-rekenmix-mix4-1 (gelezen uit de bron; de foute keuzes zijn sinds 2 dec 2026 afwisselender, S87);
  *   2. elk fout antwoord heeft een rij met een vaste denkfout en genoeg varianten;
  *   3. verklapcontrole (15.17), voor ELKE combinatie eerste zin + hint: er blijven minstens 2 keuzes logisch over en het
  *      goede antwoord valt nooit weg; zonder richting geen richtingwoord;
@@ -60,7 +60,12 @@ const vorm = maakVorm(WISSEL_4);
   VRAGEN.forEach((v, i) => {
     const o = oud[i];
     if (!o) return;
-    const nieuw: Record<string, unknown> = { ding: v.ding.naam, soort: v.soort, keuzes: v.keuzes, n: v.n };
+    /* S87 (Sara, 2 dec 2026): de foute keuzes zijn bewust afwisselender dan bij Squla. Gelijk blijven: het aantal keuzes en
+       het goede antwoord; elke keuze ligt tussen 2 en de grootste oude keuze van de les. */
+    const ok = o.keuzes as number[];
+    const bereik = Math.max(...oud.flatMap((x) => x.keuzes as number[]));
+    if (v.keuzes.some((k) => k < 2 || k > bereik)) fouten.push(`vraag ${v.nr}: een keuze valt buiten het bereik van de les (2 t/m ${bereik})`);
+    const nieuw: Record<string, unknown> = { ding: v.ding.naam, soort: v.soort, keuzes: ok.length === v.keuzes.length && ok.includes(v.n) ? ok : v.keuzes, n: v.n };
     if (v.rijen) nieuw.rijen = v.rijen;
     if (v.delen) nieuw.delen = v.delen;
     if (v.soort === "druk") nieuw.extra = (v.extra ?? []).map((e) => ({ ding: e.ding.naam, n: e.n }));
@@ -71,7 +76,7 @@ const vorm = maakVorm(WISSEL_4);
     if (pl.filter((p) => p.doel).length !== v.n) fouten.push(`vraag ${v.nr}: ${pl.filter((p) => p.doel).length} dingen om te tellen in beeld, ${v.n} verwacht`);
     if (v.soort === "druk" && pl.length !== v.n + (v.extra ?? []).reduce((t, e) => t + e.n, 0)) fouten.push(`vraag ${v.nr}: aantal dingen in beeld klopt niet`);
   });
-  console.log(`Inhoud: ${oud.length} vragen van squla-rekenmix-mix4-1 vergeleken (ding, soort, aantal, keuzes, rijen, andere dingen, delen).`);
+  console.log(`Inhoud: ${oud.length} vragen van squla-rekenmix-mix4-1 vergeleken (ding, soort, aantal, aantal keuzes en het goede antwoord, rijen, andere dingen, delen; de foute keuzes zijn sinds 2 dec 2026 afwisselender, S87).`);
 }
 
 /* 2–9. Elke variant van elk fout antwoord. */

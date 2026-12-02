@@ -46,7 +46,8 @@ export const g = (n: number) => `{${n}:tegelx}`;
 export const ZIN = {
   /** Stap 1: openen (het draaiboek heeft geen startvraag). Eerst wat we gaan doen (1 van de varianten), dan de tegels. */
   begin: ["Vandaag rekenen we met tegels.", "We gaan samen rekenen met tegels."],
-  beginTegels: "Elke tegel heeft vakjes. Tel de vakjes, dan weet je welk getal het is.",
+  /* S86 (2 dec 2026): met de groet en de beginzin hooguit 3 zinnen. Was: "Elke tegel heeft vakjes. Tel de vakjes, dan weet je welk getal het is." */
+  beginTegels: "Tel de vakjes op een tegel, dan weet je welk getal het is.",
   kies1: "Welke tegel wil jij? Zet die op het veld.",
   kiesAnder: ["Kies een andere tegel.", "Zet er nog {1:wit} op het veld.", "Nu een andere tegel. Kies maar."],
   /** Hulphandje bij een tegel kiezen en zetten (15.19). */
@@ -63,13 +64,13 @@ export const ZIN = {
   totaalTel: (a: number, b: number, t: number) => [`${g(a)} en ${g(b)} zijn samen ${g(t)}.`, `Kijk: ${g(a)} en ${g(b)} zijn samen ${g(t)}.`],
   /** Stap 7 en 10: maak samen N. */
   zetEen: "Zet een nieuwe tegel op het veld.",
-  maakSamen: (gekozen: number, doel: number) => [`Je koos een ${g(gekozen)}.`, `Maak er samen ${g(doel)} van. Welke tegel moet erbij?`],
+  maakSamen: (gekozen: number, doel: number) => [`Je koos een ${g(gekozen)}.`, `Maak er samen ${g(doel)} van. Welke tegel heb je nog nodig?`],
   /** Alleen als het kind tot nu toe (bijna) alles zelf goed had: anders klopt de lof niet (keuring 20 nov, 15.5, 15.48). */
   moeilijkerLof: "{naam}, je snapt het al goed.",
   moeilijker: ["Nu maken we het een beetje moeilijker.", "Pak een nieuwe tegel."],
-  maakSamen10: (gekozen: number) => [`Je koos een ${g(gekozen)}.`, `Zet er een tegel bij, zodat het samen ${g(10)} is.`],
+  maakSamen10: (gekozen: number) => [`Je koos een ${g(gekozen)}.`, `Samen moet het ${g(10)} worden. Welke tegel past erbij?`],
   samenGoed: (a: number, b: number, t: number) => [`${som(a, b, t)}.`, `Kijk: ${som(a, b, t)}.`, `Zo past het: ${som(a, b, t)}.`],
-  samenZet: ["Kijk, zo'n tegel past erbij. Zet hem op het veld.", "Zie je de schaduw? Zo'n tegel hoort erbij. Zet hem op het veld.", "Deze tegel past erbij. Zet hem op het veld."],
+  samenZet: ["Kijk, zo'n tegel past erbij. Zet hem op het veld.", "Zie je de schaduw? Zo'n tegel hoort erbij. Zet hem op het veld.", "Kijk naar de gele rand. Daar past een tegel van die vorm. Zet hem op het veld."],
   samenZelf: (a: number, b: number, t: number) => [`Kijk, ik zet hem erbij. ${som(a, b, t)}.`, `Kijk, ik leg de tegel erbij. ${som(a, b, t)}.`],
   /** Stap 9: de som. De som zelf is net gezegd ("3 + 7 = 10"), dus hier niet nog een keer de getallen. */
   vraagSom: ["Van deze {2:wit} tegels kun je een som maken.", "Welke som hoort erbij?"],
@@ -78,16 +79,16 @@ export const ZIN = {
   somSamen: (a: number, b: number) => [`Kijk, zo schrijf je het: ${som(a, b, 10)}.`, `Kijk, dit is de som: ${som(a, b, 10)}.`],
   /** Stap 11: omwisselen. */
   omdraaien: ["Ik draai de tegels om. Wat zou er gebeuren?", "Kijk goed mee."],
-  nuBovenop: (p: number) => [`Nu ligt de ${g(p)} bovenop.`, "Hoeveel is het nu samen?"],
+  nuBovenop: (p: number) => [`De ${g(p)} ligt nu op de andere tegel.`, "Hoeveel is het nu samen?"],
   omGoed: (a: number, b: number) => [`${som(a, b, 10)} en ${som(b, a, 10)}. Andersom komt er hetzelfde uit.`, `${som(a, b, 10)} en ${som(b, a, 10)}. Omdraaien mag: het blijft evenveel.`],
   omTel: [`Kijk, het zijn dezelfde tegels. Samen hebben ze ${g(10)} vakjes.`, `Het zijn dezelfde vakjes. Samen blijft het ${g(10)}. Andersom mag ook.`],
   /** Stap 12: nog een manier. */
-  nogManier: [`Laten we nog een manier vinden om ${g(10)} te maken.`, "Kies een andere tegel."],
+  nogManier: [`Er is nog een manier om ${g(10)} te maken.`, "Kies een andere tegel."],
   /** Stap 13: einde. */
   slot: [`Je hebt sommen gemaakt tot wel ${g(10)}!`, `Wat heb jij goed opgeteld met de tegels: tot wel ${g(10)}!`, `Knap, hoor! Je kunt al optellen tot ${g(10)}.`],
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
   /** Aanmoediging bij het hulphandje (het kind moet tikken, niet nadenken; 14.35). */
-  aanmoedigTikken: ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."],
+  aanmoedigTikken: ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."],
   /** Hetzelfde antwoord 2 keer: niet 2 keer dezelfde eerste zin. */
   weerGekozen: (x: string) => [`Je koos weer ${x}.`, `Je tikte weer op ${x}.`, `Weer ${x}, zie ik.`],
 };
@@ -124,14 +125,39 @@ const metV = (basis: Omit<Fout, "eerste" | "hint" | "uitleg" | "weer">, nr: numb
   return { ...basis, eerste: vast(v.eerste), hint: vast(v.hint), uitleg: vast(v.uitleg), weer: v.weerEerste.length ? [vast(v.weerEerste), vast(v.weerUitleg)].filter(Boolean) : [], v };
 };
 
-/** Getallen om uit te kiezen: het goede en 2 getallen dichtbij, allemaal van 1 tot en met `max`. */
+/**
+ * Getallen om uit te kiezen: het goede, 1 getal vlak ernaast en 1 getal iets verder weg (2 tot 4 ervandaan), allemaal van
+ * 1 tot en met `max`. S87 (Sara, 2 dec 2026): niet steeds 3 getallen op een rij (was: het goede en de 2 buren, zoals 4, 5,
+ * 6). Welke kant en hoe ver wisselt met het getal zelf, zodat het per vraag anders is.
+ */
 export function dichtbij(n: number, max: number): number[] {
-  const kand = [n - 1, n + 1, n - 2, n + 2].filter((x) => x >= 1 && x <= max);
-  return [n, ...kand.slice(0, 2)].sort((a, b) => a - b);
+  const mag = (x: number) => x >= 1 && x <= max && x !== n;
+  const naast = (n % 2 ? [n + 1, n - 1] : [n - 1, n + 1]).find(mag) ?? n + 1;
+  const stappen = [3, -2, 4, -3, 2, -4];
+  const begin = n % stappen.length;
+  const verder = [...stappen.slice(begin), ...stappen.slice(0, begin)].map((d) => n + d).find((x) => mag(x) && Math.abs(x - naast) >= 2) ?? n + 2;
+  return [n, naast, verder].sort((a, b) => a - b);
 }
+/**
+ * "Bijna", "iets" en "net" alleen als het klopt en niets verklapt (S87, 2 dec 2026): het gekozen getal ligt hooguit 2 van
+ * het antwoord, en in die richting liggen nog minstens 2 keuzes vlakbij (anders blijft alleen het antwoord over, 15.17).
+ * Anders vallen die woorden weg: "Bijna! 6 is iets te veel." wordt "6 is te veel.".
+ */
+const nietBijna = (x: number, goed: number, opties: number[], l: string[]) => {
+  const dichtbijKant = opties.filter((k) => k !== x && (x < goed ? k > x : k < x) && Math.abs(k - x) <= 2).length;
+  if (Math.abs(goed - x) <= 2 && dichtbijKant >= 2) return l;
+  return l.map((z) => z.replace(/^Bijna! /, "").replace(/\b(iets|net) /g, ""));
+};
 
 /** De eerste zin als Bliepo de richting niet noemt (zou het antwoord verklappen, 15.17): alle keuzes liggen dichtbij. */
 const DICHTBIJ = (X: string) => [`Je koos ${X}. Je zit er dichtbij.`, `Je koos ${X}. Dat scheelt niet veel.`, `Bijna! ${X} is het net niet.`, `${X}? Dat is heel dichtbij.`, `Je tikte op ${X}. Het scheelt maar een klein beetje.`];
+/**
+ * S87 (2 dec 2026): "dichtbij" verklapt niets als er naast het gekozen getal nog minstens 2 keuzes vlakbij liggen (het goede
+ * antwoord is er 1 van). Ligt de andere keuze verder weg, dan zegt Bliepo alleen dat hij op een ander getal uitkomt.
+ */
+const ZONDER_RICHTING = (X: string) => [`Je koos ${X}. Ik kom op een ander getal.`, `${X}? Ik tel iets anders.`, `Je tikte op ${X}. We tellen nog een keer.`];
+const zonderRichting = (x: number, opties: number[], X: string) =>
+  opties.filter((k) => k !== x && Math.abs(k - x) <= 2).length >= 2 ? DICHTBIJ(X) : ZONDER_RICHTING(X);
 
 /**
  * Stap 2: welk getal? Draaiboek §3 A: de tutor noemt de richting ("ik tel er een paar meer"). Zou de richting maar 1 keuze
@@ -147,17 +173,17 @@ export function getalFout(x: number, goed: number, opties: number[], nr = 0): Fo
   const hint = ["Tel de vakjes van de tegel. Wijs ze stuk voor stuk aan.", "Kijk goed naar de tegel en tel de vakjes rustig.", "Tel de vakjes nog eens. Je mag ze met je vinger aanwijzen.", "Tel de vakjes. Tik dan op dat getal."];
   if (x < goed)
     return metV({ code: "te-weinig-hokjes", soort: "te-weinig-hokjes", denkfout: "telde er te weinig vakjes (sloeg er een over)", scherm: SCHERM, ...(verklapt ? { noot: NOOT } : {}) }, nr, {
-      eerste: verklapt ? DICHTBIJ(X) : [`Je koos ${X}. De tegel heeft meer vakjes.`, `Bijna! ${X} is nog iets te weinig.`, `${X}? Er zijn nog meer vakjes.`, `Je tikte op ${X}. Ik zie nog meer vakjes.`],
+      eerste: verklapt ? zonderRichting(x, opties, X) : nietBijna(x, goed, opties, [`Je koos ${X}. De tegel heeft meer vakjes.`, `Bijna! ${X} is nog iets te weinig.`, `${X}? Er zijn nog meer vakjes.`, `Je tikte op ${X}. Ik zie nog meer vakjes.`]),
       hint,
       uitleg: [`Je hebt ${paar} overgeslagen. We tellen ze allemaal.`, `Je hebt ${paar} niet meegeteld. We tellen ze samen.`, `De tegel heeft ${paar} meer. We tellen ze samen.`],
-      weerEerste: verklapt ? [] : ["Je telde er weer te weinig.", "Het zijn er weer iets te weinig.", "Weer iets te weinig, zie ik."],
+      weerEerste: verklapt ? [] : nietBijna(x, goed, opties, ["Je telde er weer te weinig.", "Het zijn er weer iets te weinig.", "Weer iets te weinig, zie ik."]),
       weerUitleg: verklapt ? [] : ["We tellen ze rustig, stuk voor stuk.", "Elk vakje telt mee. We tellen ze samen."],
     });
   return metV({ code: "te-veel-hokjes", soort: "te-veel-hokjes", denkfout: "telde er te veel vakjes (telde een vakje 2 keer)", scherm: SCHERM, ...(verklapt ? { noot: NOOT } : {}) }, nr, {
-    eerste: verklapt ? DICHTBIJ(X) : [`Je koos ${X}. Zo veel vakjes heeft de tegel niet.`, `Bijna! ${X} is iets te veel.`, `${X}? Er zijn minder vakjes.`, `Je tikte op ${X}. Dat zijn er iets te veel.`],
+    eerste: verklapt ? zonderRichting(x, opties, X) : nietBijna(x, goed, opties, [`Je koos ${X}. Zo veel vakjes heeft de tegel niet.`, `Bijna! ${X} is iets te veel.`, `${X}? Er zijn minder vakjes.`, `Je tikte op ${X}. Dat zijn er iets te veel.`]),
     hint,
     uitleg: [`Je hebt ${paar} {2:wit} keer geteld. We tellen ze stuk voor stuk.`, `De tegel heeft ${paar} minder. We tellen ze samen.`, `Je telde ${paar} te veel. We tellen ze samen.`],
-    weerEerste: verklapt ? [] : ["Je telde er weer te veel.", "Het zijn er weer iets te veel.", "Weer iets te veel, zie ik."],
+    weerEerste: verklapt ? [] : nietBijna(x, goed, opties, ["Je telde er weer te veel.", "Het zijn er weer iets te veel.", "Weer iets te veel, zie ik."]),
     weerUitleg: verklapt ? [] : ["We tellen ze rustig, stuk voor stuk.", "Elk vakje tel je maar {1:wit} keer. We tellen ze samen."],
   });
 }
@@ -172,14 +198,14 @@ export function totaalFout(x: number, a: number, b: number, opties: number[], nr
   const hint = zonderDubbel([`Tel de vakjes van de ${g(a)} en de ${g(b)} samen.`, "Tel de vakjes van allebei de tegels.", "Tel de vakjes. Tik dan op dat getal.", `Begin bij de ${g(a)} en tel de vakjes van de ${g(b)} erbij.`]);
   if (x < t)
     return metV({ code: "samen-te-weinig", soort: "samen-te-weinig", denkfout: "telde er te weinig bij elkaar", scherm: SCHERM, ...(verklapt ? { noot: NOOT } : {}) }, nr, {
-      eerste: verklapt ? DICHTBIJ(X) : zonderDubbel([`Je koos ${X}. Samen zijn het er meer.`, `Bijna! ${X} is nog iets te weinig.`, `${X} is net te weinig voor ${g(a)} en ${g(b)} samen.`, `${X}? Er horen nog meer vakjes bij.`]),
+      eerste: verklapt ? zonderRichting(x, opties, X) : zonderDubbel(nietBijna(x, t, opties, [`Je koos ${X}. Samen zijn het er meer.`, `Bijna! ${X} is nog iets te weinig.`, `${X} is net te weinig voor ${g(a)} en ${g(b)} samen.`, `${X}? Er horen nog meer vakjes bij.`])),
       hint,
       uitleg: ["Alle vakjes van allebei de tegels tellen mee.", "Je hebt nog niet alle vakjes geteld.", "Samen hebben de tegels meer vakjes."],
       weerEerste: verklapt ? [] : ["Je telde weer te weinig.", "Het is weer te weinig.", "Weer te weinig, zie ik."],
       weerUitleg: verklapt ? [] : ["Alle vakjes van allebei de tegels tellen mee.", "We tellen de vakjes van de {2:wit} tegels samen."],
     });
   return metV({ code: "samen-te-veel", soort: "samen-te-veel", denkfout: "telde er te veel bij elkaar", scherm: SCHERM, ...(verklapt ? { noot: NOOT } : {}) }, nr, {
-    eerste: verklapt ? DICHTBIJ(X) : zonderDubbel([`Je koos ${X}. Samen zijn het er minder.`, `Bijna! ${X} is iets te veel.`, `${X} is net te veel voor ${g(a)} en ${g(b)} samen.`, `${X}? Dat zijn te veel vakjes.`]),
+    eerste: verklapt ? zonderRichting(x, opties, X) : zonderDubbel(nietBijna(x, t, opties, [`Je koos ${X}. Samen zijn het er minder.`, `Bijna! ${X} is iets te veel.`, `${X} is net te veel voor ${g(a)} en ${g(b)} samen.`, `${X}? Dat zijn te veel vakjes.`])),
     hint,
     uitleg: ["Elk vakje telt maar {1:wit} keer.", "Je hebt vakjes {2:wit} keer geteld.", "Samen hebben de tegels minder vakjes."],
     weerEerste: verklapt ? [] : ["Je telde weer te veel.", "Het is weer te veel.", "Weer te veel, zie ik."],
@@ -222,7 +248,7 @@ export function somFout(x: string, p: number, q: number): FoutV {
     return metV({ code: "cijfers-naast-elkaar", soort: "cijfers-naast-elkaar", denkfout: "zette de getallen naast elkaar (3 en 7 werd 37)", scherm: SCHERM }, 0, {
       /* 19 nov 2026 (Sara: losse cijfers nooit als 1 groter getal lezen; KEUZES Ronde 52): het aan elkaar gezette getal
          wit (verwijst nergens naar, 2.1), de 2 losse getallen in de kleur van hun tegel. Was: "Je zette de getallen naast elkaar." */
-      eerste: [`Je zette de getallen naast elkaar. Dan lees je {${p}${q}:wit}.`, `Je plakte de ${g(p)} en de ${g(q)} aan elkaar vast.`, "In deze som staan de getallen naast elkaar."],
+      eerste: [`Hier tel je de getallen niet op. Er staat {${p}${q}:wit}.`, `Je plakte de ${g(p)} en de ${g(q)} aan elkaar vast.`, "In deze som staan de getallen naast elkaar."],
       hint: ["Je telt de tegels bij elkaar op. Hoeveel is dat samen?", "Achter het is-teken staat hoeveel het samen is. Welke som hoort erbij?", "Tel de vakjes van de tegels. Dat getal komt achter het is-teken."],
       uitleg: ["Achter het is-teken staat hoeveel de tegels samen zijn.", "Naast elkaar is een ander getal. We tellen de tegels juist bij elkaar op."],
       weerEerste: ["Je zette de getallen weer naast elkaar.", "Dat zijn weer de getallen naast elkaar.", "Weer naast elkaar, zie ik."],

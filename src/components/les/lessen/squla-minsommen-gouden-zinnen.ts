@@ -58,22 +58,24 @@ const bord = (nr: number, a: number, b: number, keuzes: number[]): Minvraag => (
 /** In de oude les heet dit type anders: een kale som groot in het midden, kiezen uit 3. */
 const midden = (nr: number, a: number, b: number, keuzes: number[]): Minvraag => ({ nr, id: `vraag${nr}-som-${a}-${b}`, soort: "midden", a, b, keuzes });
 
+/* S87 (Sara, 2 dec 2026): de foute keuzes wisselen per vraag (soms vlak naast het antwoord, soms verder weg, soms een getal
+   uit de som zelf), altijd tussen 0 en 10. Het goede antwoord is niet veranderd. Oud naast nieuw: WEGGEHAALD.md. */
 export const VRAGEN: Minvraag[] = [
-  machine(1, 3, [6, 7, 8]),
-  machine(2, 5, [4, 5, 6]),
+  machine(1, 3, [4, 7, 8]),
+  machine(2, 5, [3, 5, 10]),
   machine(3, 1, [8, 9, 10]),
-  machine(4, 4, [5, 6, 7]),
-  machine(5, 2, [7, 8, 9]),
-  bord(6, 8, 5, [2, 3, 4]),
-  midden(7, 9, 3, [6, 7, 8]),
+  machine(4, 4, [4, 6, 7]),
+  machine(5, 2, [6, 8, 10]),
+  bord(6, 8, 5, [1, 3, 5]),
+  midden(7, 9, 3, [4, 6, 9]),
   bord(8, 7, 3, [3, 4, 5]),
-  bord(9, 10, 6, [4, 5, 6]),
-  midden(10, 6, 4, [1, 2, 3]),
-  bord(11, 9, 6, [2, 3, 4]),
-  midden(12, 8, 4, [3, 4, 5]),
-  bord(13, 6, 5, [1, 2, 3]),
-  bord(14, 10, 5, [4, 5, 6]),
-  midden(15, 7, 5, [2, 3, 4]),
+  bord(9, 10, 6, [4, 6, 8]),
+  midden(10, 6, 4, [2, 4, 6]),
+  bord(11, 9, 6, [2, 3, 7]),
+  midden(12, 8, 4, [1, 4, 8]),
+  bord(13, 6, 5, [1, 2, 6]),
+  bord(14, 10, 5, [4, 5, 7]),
+  midden(15, 7, 5, [2, 4, 5]),
 ];
 
 /**
@@ -223,7 +225,7 @@ export const INTRO_VRAGEN: IntroVraag[] = [
         code: "totaal-kleiner",
         denkfout: "koos dat het totaal kleiner wordt (de reden is niet zeker; misschien aan aftrekken gedacht of niet naar de teller gekeken)",
         eerste: "Je koos dat het kleiner wordt.",
-        hint: "Kijk naar het totaal bovenaan. Wat stond daar eerst, en wat staat er nu?",
+        hint: "Kijk naar het getal boven de stippen. Wat stond er eerst, en wat staat er nu?",
         ring: "teller",
         tweede: ["Er komen alleen stippen bij.", "Dan kan het totaal niet kleiner worden: het wordt groter."],
       },
@@ -266,7 +268,7 @@ export const INTRO_VRAGEN: IntroVraag[] = [
 ];
 
 /** Aanmoediging bij het hulphandje (het kind moet tikken, niet nadenken; 14.35, geleerd bij Tellen). */
-export const AANMOEDIG_TIKKEN = ["Je bent goed bezig.", "Jij kunt dit.", "Het gaat goed zo.", "Probeer het maar.", "Toe maar, je doet het goed."];
+export const AANMOEDIG_TIKKEN = ["Toe maar.", "Jij kunt dit.", "Neem rustig de tijd.", "Probeer het maar.", "Geen haast, hoor."];
 
 /**
  * Reactie na de lof (BLIEPO-KARAKTER.md §4 Aftrekken, zin 17 t/m 20, plus zinnen zonder "Ja" voor na een lofzin met
@@ -370,14 +372,17 @@ export function minFout(v: Minvraag, x: number): Fout {
   const vast = <T,>(l: T[]): T => l[nr % l.length];
   /* Hints zonder richting (mogen altijd): alleen hoe je het uitrekent; het rondje staat om het getal dat eraf gaat. */
   const hint = machine
-    ? [`Begin bij ${A} en tel ${B} terug.`, `Tel ${B} terug vanaf ${A}.`, `Denk aan ${A} blokjes. Haal er in je hoofd ${B} weg.`, `Probeer het nog eens. Tel ${B} terug vanaf ${A}.`]
-    : [`Begin bij ${A} en tel ${B} terug.`, `Tel ${B} terug vanaf ${A}.`, `Steek ${A} vingers op. Doe er ${B} omlaag.`, "Probeer het nog eens. Je mag je vingers gebruiken."];
+    ? [`Begin bij ${A} en tel ${B} terug.`, `Start bij ${A}. Tel dan ${B} terug.`, `Denk aan ${A} blokjes. Haal er in je hoofd ${B} weg.`, `Probeer het nog eens. Start bij ${A}. Tel dan ${B} terug.`]
+    : [`Begin bij ${A} en tel ${B} terug.`, `Start bij ${A}. Tel dan ${B} terug.`, `Steek ${A} vingers op. Doe er ${B} omlaag.`, "Probeer het nog eens. Je mag je vingers gebruiken."];
   /* ZONDER richting (als de richting maar 1 keuze zou overlaten, 15.17). Waar voor elk fout antwoord van deze les: alle
-     foute keuzes liggen 1 of 2 naast het goede antwoord. */
+     foute keuzes die geen getal uit de som zijn, liggen 1 of 2 naast het goede antwoord (geldt alleen dan). */
   const dichtbij = [`Je koos ${X}. Je zit er dichtbij.`, `Je koos ${X}. Dat scheelt niet veel.`, `Bijna! ${X} is het net niet.`, `${X}? Dat is heel dichtbij.`, `Je tikte op ${X}. Het scheelt maar een klein beetje.`];
+  /* S87 (2 dec 2026): ligt de keuze 3 of meer van het antwoord, dan geen "bijna" en geen "iets" (dat klopt dan niet): "Dat is iets te veel." wordt "Dat is te veel." */
+  const ver = Math.abs(x - u) >= 3;
+  const nietBijna = (l: string[]) => (ver ? l.filter((z) => !/bijna/i.test(z)).map((z) => z.replace(/\biets /g, "").replace(/\bnog iets /g, "nog ")) : l);
   const maak = (d: { code: Denkfoutnaam; soort: string; denkfout: string; beperking: Beperking } & Varianten): Fout => {
     const verklapt = overNa(v.keuzes, x, d.beperking).length <= 1;
-    const eerste = verklapt ? dichtbij : d.eerste;
+    const eerste = verklapt ? dichtbij : nietBijna(d.eerste);
     return {
       code: d.code,
       soort: d.soort,
@@ -385,12 +390,12 @@ export function minFout(v: Minvraag, x: number): Fout {
       eerste: vast(eerste),
       hint: vast(d.hint),
       uitleg: vast(d.uitleg),
-      weer: verklapt ? [] : [vast(d.weerEerste), vast(d.weerUitleg)],
+      weer: verklapt ? [] : [vast(nietBijna(d.weerEerste)), vast(d.weerUitleg)],
       rondje: "eraf",
       scherm,
       beperking: verklapt ? {} : d.beperking,
       ...(verklapt ? { noot: "richting niet genoemd: dan bleef er maar 1 keuze over" } : {}),
-      v: { eerste, hint: d.hint, uitleg: d.uitleg, uitlegLos: d.uitlegLos, weerEerste: d.weerEerste, weerUitleg: d.weerUitleg },
+      v: { eerste, hint: d.hint, uitleg: d.uitleg, uitlegLos: d.uitlegLos, weerEerste: nietBijna(d.weerEerste), weerUitleg: d.weerUitleg },
     };
   };
 

@@ -18,6 +18,14 @@ import { bliepoScherm } from "@/lib/bliepo-scherm";
 import { bewaarUitkomst } from "@/app/lesuitkomstacties";
 import { BEVESTIG, EINDE, EINDE_VEEL_FOUTEN, LOF, LOF_KIJK_INDEX, MOMENT, NAAM_LOF, ONDUIDELIJK, ONDUIDELIJK_NOG_1_KEER, OND_FOUT, metNaam, zaad, type Fout, type Rijtje } from "./squla-extra-zuiver";
 import { zetTestAntwoord } from "./squla-hulp";
+import { losseZinnen } from "./hooguit-3-zinnen";
+import { zegPerLicht } from "./licht-per-zin";
+
+/**
+ * S89 (Sara, 2 dec 2026): wat Bliepo bij een fout noemt ("Peren? Daar tel ik er 6.", "Tel de peren en de pruimen."), licht
+ * op zolang hij het zegt, en alleen dat. `van` geeft per zin wat oplicht (null = niets); `zet` zet het licht (null = uit).
+ */
+export type FoutLicht = { van: (x: string, zin: string) => unknown; zet: (licht: unknown) => void };
 import { afscheidNa, alleenBijKeuze } from "./squla-klok-gouden-zinnen";
 
 export { BEVESTIG, EINDE, EINDE_VEEL_FOUTEN, LOF, MOMENT, NAAM_LOF, ONDUIDELIJK, OND_FOUT, metNaam, zaad, type Fout, type Rijtje };
@@ -210,13 +218,30 @@ export function maakBasis(LES_ID: string) {
   }
 
   /** Keuzeknoppen tegelijk met de zinnen (de vraag, of bij de 2e poging de hint). Een tik tijdens de zin telt. */
-  async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[], instel: { raster?: boolean } = {}): Promise<string> {
+  async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[], instel: { raster?: boolean } = {}, licht?: { van: (zin: string) => unknown; zet: (x: unknown) => void }): Promise<string> {
     const p = l.kies(opties, { direct: true, weetniet: false, ...instel });
     log(l, "vraag", { zin: zinnen.join(" "), opties });
     /* De vraag is 1 uiting: tikt het kind al tijdens de 1e zin, dan begint Bliepo niet alsnog aan de 2e. */
-    const z = zeg(l, zinnen.join(" "));
+    /* S89 (Sara, 2 dec 2026, zoals Plus bakkerij): noemt de hint iets dat oplicht, dan licht het op zolang hij die zin zegt;
+       noemen de zinnen iets anders, dan zin voor zin (de vorige blijft erboven staan). Na de zin of een tik: uit. */
+    const los = licht ? zinnen.flatMap((x) => losseZinnen(x)) : [];
+    const sleutels = new Set(los.map((x) => JSON.stringify(licht!.van(x) ?? null)));
+    let tikt = false;
+    void p.then(() => (tikt = true), () => {});
+    const z: Promise<void> =
+      licht && sleutels.size > 1 && l.zegBijOpdracht
+        ? (async () => {
+            for (const [i, zin] of los.entries()) {
+              if (tikt) break;
+              licht.zet(licht.van(zin) ?? null);
+              await (i ? l.zegBijOpdracht!(los.slice(0, i), zin) : zeg(l, zin));
+            }
+          })()
+        : (licht?.zet(licht.van(zinnen.join(" ")) ?? null), zeg(l, zinnen.join(" ")));
     z.catch(() => {});
+    if (licht) void z.then(() => licht.zet(null), () => {});
     const eerst = await Promise.race([z.then(() => "gezegd" as const), p.then(() => "getikt" as const)]);
+    licht?.zet(null);
     const klaar = eerst === "gezegd" ? performance.now() : null;
     if (klaar) log(l, "vraag-klaar");
     const x = (await p) ?? "";
@@ -296,6 +321,8 @@ export function maakBasis(LES_ID: string) {
       samen: (x: string, f: Fout) => Promise<void>;
       /** Raster met cijfertegels (antwoordtegels 1–9). */
       raster?: boolean;
+      /** S89: wat er oplicht bij de zinnen na een fout (de eerste zin, de hint en de uitleg). */
+      licht?: FoutLicht;
     },
   ): Promise<Uitkomst> {
     const s = st(l);
@@ -306,7 +333,8 @@ export function maakBasis(LES_ID: string) {
     for (let poging = 1 as 1 | 2; poging <= 2; poging++) {
       zetTestAntwoord(o.goed);
       haak(l, { soort: "kies", opties: o.opties, goed: o.goed, poging, vraag: o.id, fout: o.opties.filter((k) => k !== o.goed) });
-      const x = await vraagMetKnoppen(l, o.opties, zinnen, { raster: o.raster });
+      const lx = eersteX;
+      const x = await vraagMetKnoppen(l, o.opties, zinnen, { raster: o.raster }, o.licht ? { van: (z) => o.licht!.van(lx, z), zet: o.licht.zet } : undefined);
       haak(l, null);
       await l.wacht(DENK_MS);
       if (x === o.goed) {
@@ -328,7 +356,8 @@ export function maakBasis(LES_ID: string) {
       o.bijFout?.(x, f, poging);
       if (poging === 1) {
         /* 1e fout: de eerste zin (vanzelf door), dan komen de knoppen terug met de hint (een vraag: geen pijl). */
-        await zegDoor(l, fz[0]);
+        if (o.licht) await zegPerLicht([fz[0]], (z) => o.licht!.van(x, z), o.licht.zet, (...z) => zegDoor(l, ...z));
+        else await zegDoor(l, fz[0]);
         zinnen = fz.slice(1);
         /*
          * 1 dec 2026 (keurder, S10/F1): is de hint geen vraag ("Tel ook het andere fruit. …"), dan komt de vraag zelf terug,
@@ -340,7 +369,8 @@ export function maakBasis(LES_ID: string) {
         eersteX = x;
       } else {
         /* 2e fout (15.11): uitleg, samen voordoen, door. */
-        await zegDoor(l, ...fz);
+        if (o.licht) await zegPerLicht(fz, (z) => o.licht!.van(x, z), o.licht.zet, (...z) => zegDoor(l, ...z));
+        else await zegDoor(l, ...fz);
         await o.samen(x, f);
         return noteer(l, o.id, "samen");
       }

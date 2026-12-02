@@ -26,7 +26,9 @@ import { speelLesgeluid } from "@/lib/lesgeluiden";
 import { zetTestAntwoord } from "./squla-hulp";
 import { percentageGoed } from "@/lib/les-kleuren";
 import { EIND_TIK_KAART, eindzin } from "../eindzinnen";
-import { maakBasis, schud, type Fout, type Uitkomst } from "./squla-extra-basis";
+import { zegSamenMetLicht } from "./squla-zeg-samen";
+import { DOOR_NA_MS, maakBasis, schud, type Fout, type FoutLicht, type Uitkomst } from "./squla-extra-basis";
+import { zegPerLicht } from "./licht-per-zin";
 import { deeltStuk, maakKiezer } from "./nooit-dubbel";
 import {
   AANMOEDIG_TIKKEN,
@@ -100,7 +102,8 @@ function foutKiezer() {
 }
 
 type Paar = [number, number];
-type Stand = { delen: [number, number]; lijst: Som[] };
+/** `gekozen` (S89): het deel dat het kind koos bij "Wat staat er in het totaal?" (daar wijst "1 van de delen" naar). */
+type Stand = { delen: [number, number]; lijst: Som[]; gekozen?: Wijs };
 const stand = new WeakMap<Lesgids, Stand>();
 const S = (l: Lesgids): Stand => {
   let x = stand.get(l);
@@ -110,13 +113,45 @@ const S = (l: Lesgids): Stand => {
 const zetDelen = (l: Lesgids) => zet(l, { delen: [...S(l).delen] as [number, number] });
 const zelfde = (p: Paar, a: number, b: number) => p[0] === a && p[1] === b;
 
-/** Waar gaat deze zin over? Die cirkel(s) lichten op zolang hij in beeld staat. */
-function wijsVan(zin: string): Wijs {
-  if (/delen onderaan|Onderaan staan|De delen zijn|2 delen samen|bij de 2 delen/i.test(zin)) return "delen";
-  if (/bovenaan|het totaal|Dat is het totaal/i.test(zin)) return "totaal";
-  if (/deel links|links sta|in het deel links/i.test(zin)) return "deel0";
-  if (/andere deel, rechts/i.test(zin)) return "deel1";
+/**
+ * Waar gaat deze zin over? Die cirkel(s) lichten op zolang hij in beeld staat.
+ * S89 (Sara, 2 dec 2026): ook "1 van de delen" / "een deel" (het deel dat het kind koos), "een deel is leeg" (het lege
+ * deel), "Welke 2 delen staan er onderaan?", "allebei de delen" en "het andere deel". Met `s` erbij weet de les welk deel.
+ */
+function wijsVan(zin: string, s?: Stand): Wijs {
+  const t = zin.replace(/\{([^}:]+):[a-zA-Z]+\}/g, "$1");
+  if (s && /\b(leeg|nog geen stippen|zonder stippen)\b/i.test(t) && !/allebei|elk deel/i.test(t)) {
+    const i = s.delen.indexOf(0);
+    if (i >= 0 && s.delen[1 - i] > 0) return i === 0 ? "deel0" : "deel1";
+  }
+  if (s?.gekozen && /\b(1|een) (van (de|je) delen|deel)\b/i.test(t) && !/allebei|elk deel|2 delen/i.test(t)) return s.gekozen;
+  if (/delen onderaan|Onderaan staan|De delen zijn|2 delen samen|bij de 2 delen|\b2 delen\b|\bonderaan\b|allebei de delen|elk deel|de delen andersom/i.test(t)) return "delen";
+  if (/bovenaan|het totaal|Dat is het totaal/i.test(t)) return "totaal";
+  if (/deel links|links sta|in het deel links/i.test(t)) return "deel0";
+  if (/andere deel/i.test(t)) return "deel1";
   return null;
+}
+/** S89: zinnen die iets anders aanwijzen elk apart (het licht zet l.zeg zelf, zie speel), zinnen met hetzelfde samen. */
+const zegWijs = (l: Lesgids, ...zinnen: string[]) => zegPerLicht(zinnen, (z) => wijsVan(z, S(l)), () => {}, (...z) => B.zegDoor(l, ...z));
+/** Voor de keuzevragen (de hint en de zinnen na een fout). De 2e zin van een hint zet het licht zelf (niet via l.zeg). */
+const keuzeLicht = (l: Lesgids): FoutLicht => ({ van: (_x, z) => wijsVan(z, S(l)), zet: (w) => zet(l, { wijs: (w as Wijs) ?? null }) });
+
+/**
+ * 2 zinnen samen op 1 scherm (S86, Sara 2 dec 2026), met het licht per zin (15.67): Bliepo zegt zin 1 (die cirkel licht
+ * op); zin 1 blijft staan en zin 2 komt eronder (dan licht wat zin 2 noemt). Pijl erbij als snelkoppeling, zoals zegDoor.
+ */
+async function zegSamenPerZin(l: Lesgids, a: string, b: string): Promise<boolean> {
+  /* l.zeg zet zelf het licht bij zin 1 (zie speel); bij zin 2 zet de licht-functie het. */
+  return zegSamenMetLicht(l, [a, b], {
+    zeg: (g, ...z) => g.zeg(...z),
+    zegDoor: B.zegDoor,
+    log: B.log,
+    doorNaMs: DOOR_NA_MS,
+    licht: (z, i) => {
+      if (z === null) zet(l, { wijs: null });
+      else if (i > 0) zet(l, { wijs: wijsVan(z) });
+    },
+  });
 }
 
 /* ---------- stap 7: de machine stap voor stap (doe-stappen zonder goed of fout) ---------- */
@@ -197,14 +232,24 @@ async function totaalVraag(l: Lesgids) {
     zinnen: [ZIN.vraagTotaal],
     eerste: true,
     fout: (x) => kiesFout(x, foutenTotaal()[x]),
+    licht: keuzeLicht(l),
     bijGoed: async (poging, lofZin) => {
-      zet(l, { ring: "totaal", goed: B.st(l).goed });
-      if (poging === 1) await B.zegDoor(l, lofZin, ZIN.totaalGoed);
+      S(l).gekozen = null;
+      zet(l, { goed: B.st(l).goed });
+      /* S89: de rand om het totaal alleen bij "Het totaal is 5, en het staat altijd in de cirkel bovenaan." (was: ook al
+         tijdens de lofzin, en ook bij alleen "Goed zo!" na een fout). */
+      if (poging === 1) await zegPerLicht([lofZin, ZIN.totaalGoed], (z) => (wijsVan(z) === "totaal" ? "totaal" : null), (w) => zet(l, { ring: w as "totaal" | null }), (...z) => B.zegDoor(l, ...z));
       else await B.zegDoor(l, lofZin);
       zet(l, { ring: null });
     },
-    bijFout: () => zet(l, { fout: B.st(l).fout }),
+    bijFout: (x) => {
+      /* S89: "Je koos 3. Dat is 1 van de delen.": dat deel licht op. */
+      const i = S(l).delen.indexOf(Number(x));
+      S(l).gekozen = i === 0 ? "deel0" : i === 1 ? "deel1" : null;
+      zet(l, { fout: B.st(l).fout });
+    },
     samen: async () => {
+      S(l).gekozen = null;
       await telTotaal(l, TOTAAL5);
       await B.zegDoor(l, ZIN.totaalTel(TOTAAL5));
       zet(l, { telTotaal: 0, ring: null });
@@ -228,6 +273,7 @@ async function nieuwTotaalVraag(l: Lesgids) {
     goed: String(TOTAAL7),
     zinnen: ZIN.nieuwTotaal,
     fout: (x) => kiesFout(x, foutenNieuw()[x]),
+    licht: keuzeLicht(l),
     bijGoed: async (poging, lofZin) => {
       zet(l, { goed: B.st(l).goed });
       if (poging === 1) await B.zegDoor(l, lofZin, ZIN.nieuwGoed);
@@ -258,6 +304,7 @@ async function somVraag(l: Lesgids) {
     goed: SOMKEUZES[0],
     zinnen: ZIN.vraagSom,
     fout: (x) => kiesFout(x, foutenSom()[x]),
+    licht: keuzeLicht(l),
     bijGoed: async (poging, lofZin) => {
       voegToe();
       zet(l, { goed: B.st(l).goed });
@@ -387,7 +434,7 @@ async function splitsOpdracht(l: Lesgids, o: Opdracht): Promise<{ uitkomst: Uitk
       o.gehad.push([a, b]);
       const lofZin = poging === 1 ? B.lof(l, !!o.eerste) : B.bevestig(l);
       const zinnen = o.goedZinnen ? o.goedZinnen(lofZin, a, b, poging) : poging === 1 ? [lofZin, reactie(l, a, b, o.T, lofZin)] : [lofZin];
-      await B.zegDoor(l, ...(omgedraaid && o.ruil === "goed" ? [lofZin, ZIN.omgedraaid5] : zinnen));
+      await zegWijs(l, ...(omgedraaid && o.ruil === "goed" ? [lofZin, ZIN.omgedraaid5] : zinnen));
       return { uitkomst: B.noteer(l, o.id, poging === 1 ? "goed" : "naFout"), paar: [a, b] };
     }
     B.foutMoment(l);
@@ -400,7 +447,7 @@ async function splitsOpdracht(l: Lesgids, o: Opdracht): Promise<{ uitkomst: Uitk
     B.log(l, "reactie", { soort: `fout${poging}`, vraag: o.id, x: sleutel, denkfout: f.code, zin: fz.join(" ") });
     if (poging === 1) {
       /* 1e fout: de eerste zin (vanzelf door), dan de hint terwijl het kind weer mag tikken. De delen blijven staan. */
-      await B.zegDoor(l, fz[0]);
+      await zegWijs(l, fz[0]);
       zin = B.zegOpdracht(l, fz.slice(1).join(" "));
       eerder = f;
       eersteX = sleutel;
@@ -408,7 +455,7 @@ async function splitsOpdracht(l: Lesgids, o: Opdracht): Promise<{ uitkomst: Uitk
       continue;
     }
     /* 2e fout: uitleg en samen voordoen (draaiboek §3 F.6): Bliepo zet het linkerdeel, het kind zoekt het andere deel. */
-    await B.zegDoor(l, ...fz);
+    await zegWijs(l, ...fz);
     const [k, rest] = nieuwPaar(o.T, o.gehad);
     s.delen = [k, 0];
     zet(l, { delen: [k, 0], actief: ["plus1", "min1"], ring: "plus1", hand: null });
@@ -505,9 +552,14 @@ const gouden: Lesdraaiboek = {
     stand.delete(l);
     /* Elke zin van Bliepo licht op waar hij over gaat (29 nov 2026, Sara: duidelijk oplichten wat Bliepo noemt). */
     const spreek = l.zeg.bind(l);
+    /* S44 (keurder B, 1 dec 2026): het licht alleen terwijl Bliepo praat; klaar met praten (en geen nieuwe zin) = licht uit. */
+    let zinNr = 0;
     l.zeg = (...zinnen) => {
-      zet(l, { wijs: wijsVan(zinnen.join(" ")) });
-      return spreek(...zinnen);
+      const nr = ++zinNr;
+      zet(l, { wijs: wijsVan(zinnen.join(" "), S(l)) });
+      const p = spreek(...zinnen);
+      p.then(() => { if (nr === zinNr) zet(l, { wijs: null }); }, () => {});
+      return p;
     };
     B.log(l, "start");
     if (l.snelEinde) return snelNaarEinde(l);
@@ -530,7 +582,10 @@ const gouden: Lesdraaiboek = {
       /* 15.67 (30 nov 2026): de uitleg van de machine per zin, zodat eerst het totaal bovenaan oplicht en daarna de 2 delen
          onderaan (was 1 stuk; dan lichtten alleen de delen op). Zelfde woorden. */
       await B.zegDoor(l, ...(l.openingsZin ? [l.openingsZin] : []), NAAM_GROET, variant("begin", ZIN.begin));
-      for (const zin of ZIN.beginKijk.split(/(?<=\.)\s+/)) await B.zegDoor(l, zin);
+      /* S86 (Sara, 2 dec 2026): de 2 zinnen over de machine samen op 1 scherm (was: 2 losse schermen). Het licht volgt nog
+         steeds de zin die Bliepo zegt (15.67): eerst het totaal, dan de 2 delen. */
+      const [kijk1, ...kijkRest] = ZIN.beginKijk.split(/(?<=\.)\s+/);
+      await zegSamenPerZin(l, kijk1, kijkRest.join(" "));
     }
     /* Voortgangsbalk (28 nov 2026, zoals Klok): de 3 opdrachten van de machine stap voor stap lopen mee, als ze er zijn. */
     if (!l.zonderUitleg) B.st(l).uitlegTotaal = 3;

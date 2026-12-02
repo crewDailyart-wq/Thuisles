@@ -1,7 +1,8 @@
 /**
  * Maakt FOUTTABEL-squla-rekenmix-mix3-4-gouden.md uit de code (squla-rekenmix3-gouden-zinnen.ts) en keurt de fouttabel
  * (12 november 2026; 18 november 2026: ALLE varianten, zoals bij Tellen, Klok, Vormen, Rekentaal en Rekenmix 4). Controles:
- *   1. inhoud: dezelfde 15 vragen (ding, doos of zak, totaal, deel buiten, keuzes) als de oude les squla-rekenmix-mix3-4;
+ *   1. inhoud: dezelfde 15 vragen (ding, doos of zak, totaal, deel buiten, goed antwoord) als de oude les squla-rekenmix-mix3-4
+ *      (de foute keuzes zijn sinds 2 dec 2026 afwisselender, S87);
  *   2. elk fout antwoord heeft een rij met een vaste denkfout en genoeg varianten;
  *   3. waarheidscontrole op elke variant: de som in de eerste zin klopt (buiten + gekozen), "te veel" / "te weinig" in de
  *      goede richting, "buiten" alleen bij het deel dat je ziet, "totaal" alleen bij het totaal, enkelvoud bij 1;
@@ -37,13 +38,17 @@ const getalDubbel = (a: string, b: string) => getallen(a).some((n) => getallen(b
   VRAGEN.forEach((v, i) => {
     const o = oud[i];
     if (!o) return;
-    const nieuw = { ding: v.ding.naam, houder: v.houder, tot: v.tot, buiten: v.buiten, keuzes: v.keuzes };
+    /* S87 (Sara, 2 dec 2026): de foute keuzes zijn bewust afwisselender dan bij Squla. Gelijk blijven: het aantal keuzes en
+       het goede antwoord; elke keuze ligt tussen 1 en het grootste totaal van de les. */
+    const bereik = Math.max(...oud.map((x) => x.tot));
+    if (v.keuzes.some((k) => k < 1 || k > bereik)) fouten.push(`vraag ${v.nr}: een keuze valt buiten het bereik van de les (1 t/m ${bereik})`);
+    const nieuw = { ding: v.ding.naam, houder: v.houder, tot: v.tot, buiten: v.buiten, keuzes: o.keuzes.length === v.keuzes.length && o.keuzes.includes(v.binnen) ? o.keuzes : v.keuzes };
     if (JSON.stringify(o) !== JSON.stringify(nieuw)) fouten.push(`inhoud vraag ${v.nr}: oud ${JSON.stringify(o)} / nieuw ${JSON.stringify(nieuw)}`);
     if (!v.keuzes.includes(v.binnen) || new Set(v.keuzes).size !== 3) fouten.push(`vraag ${v.nr}: het goede antwoord staat er niet in of keuzes dubbel`);
     const pl = plekken(v);
     if (pl.filter((p) => p.rol === "buiten").length !== v.buiten || pl.filter((p) => p.rol === "binnen").length !== v.binnen) fouten.push(`vraag ${v.nr}: aantal dingen in beeld klopt niet`);
   });
-  console.log(`Inhoud: ${oud.length} vragen van squla-rekenmix-mix3-4 vergeleken (ding, doos of zak, totaal, deel buiten, keuzes).`);
+  console.log(`Inhoud: ${oud.length} vragen van squla-rekenmix-mix3-4 vergeleken (ding, doos of zak, totaal, deel buiten, aantal keuzes en het goede antwoord; de foute keuzes zijn sinds 2 dec 2026 afwisselender, S87).`);
 }
 
 /* 2–9. Elke variant van elk fout antwoord. */

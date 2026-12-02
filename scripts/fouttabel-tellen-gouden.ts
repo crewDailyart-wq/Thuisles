@@ -192,17 +192,20 @@ for (const v of VRAGEN) {
 }
 /* "… is dichtbij." niet steeds dezelfde zin (keuring Meer-minder): bij de foute antwoorden zonder richting minstens 3 versies. */
 const zonderRichting = new Set(VRAGEN.flatMap((v) => Object.values(foutenVan(v)).filter((f) => f.noot).map((f) => kaal(f.eerste).replace(/\d+/g, "#"))));
-if (zonderRichting.size < 3) verklappers.push(`eerste zin zonder richting heeft maar ${zonderRichting.size} versie(s): ${[...zonderRichting].join(" | ")}`);
+/* S87 (2 dec 2026): sinds de keuzes afwisselender zijn, zijn er minder foute antwoorden zonder richting; dan minstens zoveel
+   versies als er van die antwoorden zijn (en nooit meer dan 3 nodig). */
+const aantalZonderRichting = VRAGEN.flatMap((v) => Object.values(foutenVan(v)).filter((f) => f.noot)).length;
+if (zonderRichting.size < Math.min(3, aantalZonderRichting)) verklappers.push(`eerste zin zonder richting heeft maar ${zonderRichting.size} versie(s): ${[...zonderRichting].join(" | ")}`);
 console.log(`Waarheidscontrole: ${beweringen} beweringen nagelopen (alle varianten); ${combinaties} combinaties van eerste zin en hint en ${paren} paren van 1e en 2e fout nagelopen; ${zonderRichting.size} versies van de eerste zin zonder richting; geen opdracht in de zinnen bij de 2e fout.`);
 if (verklappers.length) {
   console.error("VERKLAPPERS:\n" + verklappers.join("\n"));
   process.exit(1);
 }
-console.log("Verklapcontrole: geen enkele variant van eerste zin + hint laat maar 1 keuze over (ook niet bij alleen-volle-rijen, vraag 15 keuze 10: daar noemt Bliepo de richting niet meer).");
+console.log("Verklapcontrole: geen enkele variant van eerste zin + hint laat maar 1 keuze over (ook niet bij alleen-volle-rijen: blijft er dan maar 1 keuze over, zoals bij vraag 14 keuze 15, dan noemt Bliepo de richting niet).");
 
 const tekst = `# FOUTTABEL — gouden les Tellen (squla-tellen-fruit-1-gouden, "Fruit tellen")
 
-Gemaakt op 9 november 2026, bijgewerkt op 10 november 2026 (omgezet naar de nieuwste gouden stijl, KEUZES-VOOR-SARA.md Ronde 29) en op 18 november 2026 (warmere zinnen in varianten, proefles; oud naast nieuw in WIJZIGINGEN-ZINNEN-TELLEN.md), **uit de code** met \`npx tsx scripts/fouttabel-tellen-gouden.ts\`; pas zinnen aan in \`src/components/les/lessen/squla-tellen-gouden-zinnen.ts\` en draai het script opnieuw. De inhoud (15 vragen, getallen, 3 keuzes per vraag) is die van squla-tellen-fruit-1 en blijft gelijk (BOUWREGELS 15.22).
+Gemaakt op 9 november 2026, bijgewerkt op 10 november 2026 (omgezet naar de nieuwste gouden stijl, KEUZES-VOOR-SARA.md Ronde 29) en op 18 november 2026 (warmere zinnen in varianten, proefles; oud naast nieuw in WIJZIGINGEN-ZINNEN-TELLEN.md), **uit de code** met \`npx tsx scripts/fouttabel-tellen-gouden.ts\`; pas zinnen aan in \`src/components/les/lessen/squla-tellen-gouden-zinnen.ts\` en draai het script opnieuw. De inhoud (15 vragen, getallen, 3 keuzes per vraag) is die van squla-tellen-fruit-1 en blijft gelijk (BOUWREGELS 15.22); alleen de foute keuzes zijn sinds 2 december 2026 afwisselender (S87: soms 1 ernaast, soms 2 tot 4 verder, soms alleen de volle rijen), met hetzelfde goede antwoord.
 
 **EIGEN INVULLING, NIET VAN SYNTHESIS.** Alle vragen gaan over 11 t/m 17; het draaiboek Tellen (Color Count) gaat tot 10. De vragen krijgen hetzelfde skelet als Color Count; de hints en deze fouttabel zijn eigen invulling (15.22 punt 5). Wel volgt de soort reactie het draaiboek (§3 A, §7): Bliepo noemt het gekozen getal en de richting (te weinig / te veel) en vraagt opnieuw te tellen.
 
@@ -251,7 +254,7 @@ ${uitleg}
 - **Goed na een fout:** alleen een korte bevestiging (BLIEPO-KARAKTER.md §3.4); de nummers staan erbij; vanzelf door.
 - **Heel snel:** Bliepo zegt niets over snel (BOUWREGELS 6.10).
 - **Hetzelfde foute getal 2 keer:** de eerste zin wordt "Je koos weer 11." of een variant (niet 2 keer dezelfde zin).
-- **Verklapcontrole:** het script stopt met een foutmelding als een hint zonder richting toch een richting geeft, of als er na eerste zin + hint maar 1 keuze logisch overblijft. Vraag 15, keuze 10 (was open, KEUZES Ronde 20 vraag 2): Bliepo noemt de volle rijen daar niet meer bij de 1e fout, want dan bleef alleen 11 over.
+- **Verklapcontrole:** het script stopt met een foutmelding als een hint zonder richting toch een richting geeft, of als er na eerste zin + hint maar 1 keuze logisch overblijft. Alleen de volle rijen (was open, KEUZES Ronde 20 vraag 2): bleef er na "de volle rijen" maar 1 keuze over, dan noemt Bliepo de volle rijen niet bij de 1e fout (sinds de afwisselende keuzes van 2 dec 2026, S87: vraag 14 keuze 15).
 
 ## 5. Alle varianten (18 november 2026)
 

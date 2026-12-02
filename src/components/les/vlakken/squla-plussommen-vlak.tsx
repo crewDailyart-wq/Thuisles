@@ -689,7 +689,7 @@ function maakPlusScene(Phaser: PhaserModule, rustig: boolean) {
         const a = this.vakken.find((v) => v.id === ln.van);
         const z = this.vakken.find((v) => v.id === ln.naar);
         if (!a || !z) continue;
-        const kleur = ln.stand === "goed" ? GOED : ln.stand === "fout" ? 0xffffff /* geen rood op de keuze (Sara, 8 november 2026, besluit 2) */ : 0xffffff;
+        const kleur = ln.stand === "goed" ? GOED : ln.stand === "fout" ? (st.randLicht ? 0xffa23a /* gouden les, S88 (Sara, 2 dec 2026): fout is oranje (nog steeds geen rood) zodat het kind ziet welke verbinding niet klopt */ : 0xffffff /* geen rood op de keuze (Sara, 8 november 2026, besluit 2) */) : 0xffffff;
         l.lineStyle(8, kleur, 1);
         l.lineBetween(a.x + a.b / 2, a.y, z.x - z.b / 2, z.y);
         l.fillStyle(kleur, 1);

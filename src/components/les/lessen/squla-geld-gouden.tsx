@@ -38,6 +38,7 @@
  */
 
 import { WAS_NAKIJKEN } from "./squla-klok-gouden-zinnen";
+import { inStukken, zinTal } from "./hooguit-3-zinnen";
 import type { Lesdraaiboek, Lesgids } from "../soort";
 import { KaartMuntBriefje, type GeldProps, type GKaart, type Rect } from "../vlakken/squla-geld-vlak";
 import { GoudenGeldVlak, grootRect, kaartRects, type GoudenGeldProps, type Punt } from "../vlakken/squla-geld-gouden-vlak";
@@ -335,11 +336,22 @@ function schud<T>(lijst: T[]): T[] {
 async function zegDoor(l: Lesgids, ...zinnen: string[]): Promise<boolean> {
   zinnen = zinnen.filter(Boolean);
   if (!zinnen.length) return false;
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis en Splitsen): hooguit 3 zinnen op 1 scherm. Is het stuk langer, dan eerst de
+     eerste zin (wat het kind deed) en daarna de rest, steeds hooguit 3 zinnen. De zinnen zelf blijven hetzelfde. */
+  const stukken = inStukken(zinnen);
+  if (stukken.length > 1) {
+    let tik = false;
+    for (const s of stukken) tik = (await zegDoor(l, ...s)) || tik;
+    return tik;
+  }
   log(l, "pijl-door", { zin: zinnen.join(" ") });
   const p = l.verder();
+  const aan = STUKLICHT.get(l);
+  if (aan) pasM(l, { licht: aan });
   const z = zeg(l, ...zinnen);
   z.catch(() => {});
   const wie = await Promise.race([z.then(() => "gezegd" as const), p.then(() => "getikt" as const)]);
+  if (aan) pasM(l, { licht: [] });
   if (wie === "getikt") {
     log(l, "pijl-getikt");
     return true;
@@ -349,6 +361,34 @@ async function zegDoor(l: Lesgids, ...zinnen: string[]): Promise<boolean> {
   if (tik) log(l, "pijl-getikt");
   return tik;
 }
+
+/** S89: het licht van het stuk dat Bliepo nu zegt (geen waarde = zegDoor raakt het licht niet aan). */
+const STUKLICHT = new WeakMap<Lesgids, string[]>();
+
+/**
+ * S89 (Sara, 2 dec 2026): zinnen met elk hun eigen licht. Wat een zin aanwijst ("dit is 2 euro", "daar ligt het briefje",
+ * "Kijk, dit is de laatste munt") licht op zolang Bliepo die zin zegt; een zin die niets aanwijst: niets.
+ */
+async function zegMetLicht(l: Lesgids, zinnen: string[], lichtZin: (zin: string) => string[]): Promise<boolean> {
+  zinnen = zinnen.filter(Boolean);
+  const k = zinnen.map((z) => lichtZin(z));
+  const delen: { n: string[]; z: string[] }[] = [];
+  zinnen.forEach((z, i) => (i > 0 && k[i].join() === k[i - 1].join() ? delen[delen.length - 1].z.push(z) : delen.push({ n: k[i], z: [z] })));
+  let tik = false;
+  try {
+    for (const d of delen) {
+      STUKLICHT.set(l, d.n);
+      if (!d.n.length) pasM(l, { licht: [] });
+      tik = (await zegDoor(l, ...d.z)) || tik;
+    }
+  } finally {
+    STUKLICHT.delete(l);
+    pasM(l, { licht: [] });
+  }
+  return tik;
+}
+/** S89: "dit", "deze", "daar", "hier" (en bij "Wat is dit?" ook "het geld", "de munt", "het briefje") wijzen dat geld aan. */
+const wijsGeld = (id: string, ookWoord = false) => (z: string) => (/\b(dit|deze|daar|hier)\b/i.test(z) || (ookWoord && /\b(geld|munt|briefje)\b/i.test(z)) ? [id] : []);
 
 /** De zin bij een opdracht: geen pijl; de les wacht daarna op de opdracht. Doet het kind hem al tijdens de zin, dan meteen door. */
 async function zegOpdracht(l: Lesgids, zinnen: string[], melding: Promise<unknown>) {
@@ -495,7 +535,8 @@ async function samenWaar(l: Lesgids, v: Waarvraag, c: Ctx, id: string) {
   await l.wacht(DENK_MS);
   speelLesgeluid("goed");
   bliepoScherm("goed");
-  await zegDoor(l, zelf ? variant(l, "samenZelf", ZIN.samenWaarZelf(d)) : variant(l, "samenKlaar", ZIN.samenWaarKlaar(d)));
+  /* S89: "Precies, daar ligt het briefje van 5.", "Kijk, hier is …": dat geld licht op zolang Bliepo het zegt. */
+  await zegMetLicht(l, [zelf ? variant(l, "samenZelf", ZIN.samenWaarZelf(d)) : variant(l, "samenKlaar", ZIN.samenWaarKlaar(d))], wijsGeld(d));
 }
 
 async function waarVraag(l: Lesgids, v: Waarvraag, id: string, eersteVraag: boolean, ctx?: Ctx): Promise<Uitkomst> {
@@ -526,7 +567,8 @@ async function waarVraag(l: Lesgids, v: Waarvraag, id: string, eersteVraag: bool
       bliepoScherm("goed");
       const zz = poging === 1 ? lofZinnen(l, v, eersteVraag) : [bevestig(l)];
       log(l, "reactie", { soort: poging === 1 ? "goed" : "goed-na-fout", vraag: id, zin: zz.join(" ") });
-      await zegDoor(l, ...zz);
+      /* S89: "Ja, dit briefje is 5 euro." licht dat briefje op zolang Bliepo het zegt. */
+      await zegMetLicht(l, zz, wijsGeld(x));
       return noteer(l, id, poging === 1 ? "goed" : "naFout");
     }
     /* Geen fout-geluidje en geen rood op de keuze; alleen Bliepo's scherm kleurt rood (BOUWREGELS 5.3). Het vinkje gaat weg. */
@@ -546,7 +588,7 @@ async function waarVraag(l: Lesgids, v: Waarvraag, id: string, eersteVraag: bool
     if (poging === 1) {
       /* 1e fout: de hint en de vraag kort zijn de nieuwe vraagzin; de kaartjes komen meteen terug (geen 2 keer de vraag,
          LESRECEPT Ronde 30; de hint zegt waar het over gaat, F1). */
-      zinnen = [...fz.slice(1), opnieuwZin((sleutel, lijst, mag) => variant(l, sleutel, lijst, mag), v, fz.slice(1).join(" "))];
+      zinnen = await hintEnVraag(l, fz.slice(1), opnieuwZin((sleutel, lijst, mag) => variant(l, sleutel, lijst, mag), v, fz.slice(1).join(" ")));
       eerder = f;
       eersteX = x;
       continue;
@@ -568,8 +610,13 @@ async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[]): 
   const p = l.kies(opties, { direct: true, weetniet: false, midden: 470 });
   log(l, "vraag", { zin: zinnen.join(" "), opties });
   /* De vraag is 1 uiting (LESRECEPT, geleerd bij Tellen en Meer-minder). */
+  /* S89 (Sara, 2 dec 2026): "Wat is dit?", "Lees het getal op deze munt": het geld licht op zolang Bliepo het zegt, en gaat
+     daarna uit (was: na een 1e fout bleef het rondje staan tot het kind koos; bij de eerste vraag lichtte niets op). */
+  const licht = wijsGeld("geld", true)(zinnen.join(" "));
+  pasM(l, { licht });
   const z = zeg(l, zinnen.join(" "));
   z.catch(() => {});
+  void Promise.race([z, p]).then(() => pasM(l, { licht: [] }), () => pasM(l, { licht: [] }));
   const eerst = await Promise.race([z.then(() => "gezegd" as const), p.then(() => "getikt" as const)]);
   if (eerst === "gezegd") log(l, "vraag-klaar");
   const x = (await p) ?? "";
@@ -610,7 +657,8 @@ async function samenWat(l: Lesgids, v: Watvraag, id: string) {
   await l.wacht(DENK_MS);
   speelLesgeluid("goed");
   bliepoScherm("goed");
-  await zegDoor(l, zelf ? variant(l, "samenZelf", ZIN.samenWatZelf(d)) : variant(l, "samenKlaar", ZIN.samenWatKlaar(d)));
+  /* S89: "Ja, dit is 2 euro." licht het geld op zolang Bliepo het zegt. */
+  await zegMetLicht(l, [zelf ? variant(l, "samenZelf", ZIN.samenWatZelf(d)) : variant(l, "samenKlaar", ZIN.samenWatKlaar(d))], wijsGeld("geld"));
 }
 
 async function watVraag(l: Lesgids, v: Watvraag, id: string, eersteVraag: boolean): Promise<Uitkomst> {
@@ -639,7 +687,8 @@ async function watVraag(l: Lesgids, v: Watvraag, id: string, eersteVraag: boolea
       bliepoScherm("goed");
       const zz = poging === 1 ? lofZinnen(l, v, eersteVraag) : [bevestig(l)];
       log(l, "reactie", { soort: poging === 1 ? "goed" : "goed-na-fout", vraag: id, zin: zz.join(" ") });
-      await zegDoor(l, ...zz);
+      /* S89: "Ja, deze munt is 2 euro waard." licht het geld op zolang Bliepo het zegt. */
+      await zegMetLicht(l, zz, wijsGeld("geld"));
       return noteer(l, id, poging === 1 ? "goed" : "naFout");
     }
     bliepoScherm("fout");
@@ -649,25 +698,37 @@ async function watVraag(l: Lesgids, v: Watvraag, id: string, eersteVraag: boolea
     /* Hetzelfde antwoord 2 keer: "Je koos weer …"; een ander antwoord de 2e keer: nooit dezelfde eerste zin (`foutStuk`). */
     const fz = foutZinnen(l, f, v, poging, eerder, dingVanKnop(v, x) ?? "knoop", x === eersteX);
     log(l, "reactie", { soort: `fout${poging}`, vraag: id, x, denkfout: f.code, zin: fz.join(" ") });
-    /* Eerst wat het kind koos (de knoppen zijn weg, vanzelf door). */
-    await zegDoor(l, fz[0]);
+    /* Eerst wat het kind koos (de knoppen zijn weg, vanzelf door). S89: "Dit geld is rond" licht het geld op. */
+    await zegMetLicht(l, [fz[0]], wijsGeld("geld", true));
     if (poging === 1) {
-      /* 1e fout: dezelfde knoppen komen terug met de hint; het rondje om het geld in beeld (waar je moet kijken). */
+      /* 1e fout: dezelfde knoppen komen terug met de hint; het rondje om het geld in beeld (waar je moet kijken). S89: het
+         licht staat in vraagMetKnoppen, alleen zolang Bliepo de hint en de vraag zegt. */
       if (f.rondje === "geld") {
-        pasM(l, { licht: ["geld"] });
         log(l, "rondje", { ids: ["geld"], wanneer: "fout", goed: "het antwoord is een knop" });
       }
-      zinnen = [...fz.slice(1), opnieuwZin((sleutel, lijst, mag) => variant(l, sleutel, lijst, mag), v, fz.slice(1).join(" "))];
+      zinnen = await hintEnVraag(l, fz.slice(1), opnieuwZin((sleutel, lijst, mag) => variant(l, sleutel, lijst, mag), v, fz.slice(1).join(" ")), wijsGeld("geld", true));
       eerder = f;
       eersteX = x;
       continue;
     }
-    /* 2e fout (15.11): uitleg, dan samen; het kind tikt het geld aan. */
-    await zegDoor(l, ...fz.slice(1));
+    /* 2e fout (15.11): uitleg, dan samen; het kind tikt het geld aan. S89: "Dit geld is …" licht het geld op. */
+    await zegMetLicht(l, fz.slice(1), wijsGeld("geld", true));
     await samenWat(l, v, id);
     return noteer(l, id, "samen");
   }
   return noteer(l, id, "samen");
+}
+
+/**
+ * De hint en de vraag terug samen op 1 scherm (de nieuwe vraagzin). S86 (Sara, 2 dec 2026): hooguit 3 zinnen; is de hint
+ * zelf al 3 zinnen, dan eerst de hint (vanzelf door) en daarna de vraag alleen.
+ */
+async function hintEnVraag(l: Lesgids, hint: string[], vraag: string, lichtZin?: (zin: string) => string[]): Promise<string[]> {
+  if (zinTal(...hint, vraag) <= 3) return [...hint, vraag];
+  /* S89: noemt de hint het geld ("Lees het getal op deze munt"), dan licht het op zolang Bliepo het zegt. */
+  if (lichtZin) await zegMetLicht(l, hint, lichtZin);
+  else await zegDoor(l, ...hint);
+  return [vraag];
 }
 
 /* ---------- de zwevende munten (een opdracht) ---------- */
@@ -695,7 +756,8 @@ async function samenBellen(l: Lesgids, v: Bellenvraag, c: Ctx, gevonden: string[
   await l.wacht(DENK_MS);
   speelLesgeluid("goed");
   bliepoScherm("goed");
-  await zegDoor(l, zelf ? variant(l, "samenZelf", ZIN.samenBelZelf) : variant(l, "samenKlaar", ZIN.samenBelKlaar(doelen.length)));
+  /* S89: "Kijk, dit is de laatste munt van 1 euro." licht die munt op zolang Bliepo het zegt. */
+  await zegMetLicht(l, [zelf ? variant(l, "samenZelf", ZIN.samenBelZelf) : variant(l, "samenKlaar", ZIN.samenBelKlaar(doelen.length))], wijsGeld(laatste));
 }
 
 async function bellenVraag(l: Lesgids, v: Bellenvraag, id: string, eersteVraag: boolean): Promise<Uitkomst> {
@@ -705,12 +767,13 @@ async function bellenVraag(l: Lesgids, v: Bellenvraag, id: string, eersteVraag: 
   nieuwBeeld(l, { kaarten: c.kaarten, zweven: true });
   speelLesgeluid("verschijn");
   await l.wacht(150);
-  /* Eerst wat er gebeurt (1 stuk, met de pijl), dan de opdracht: zo blijft elk stuk kort genoeg (15.30). */
-  await zegDoor(l, variant(l, "bellenIntro", ZIN.bellenIntro(v)));
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis): wat er in beeld is en de opdracht samen op 1 scherm, hooguit 3 zinnen. Was:
+     eerst "Kijk eens, wat veel geld! Daartussen liggen 3 munten van 1 euro." als eigen stuk met de pijl. */
+  const intro = variant(l, "bellenIntro", ZIN.bellenIntro(v));
   const fouten = foutenVan(v);
   const doelen = c.kaarten.filter((k) => soortVan(k) === v.zoek).map((k) => k.id);
   const gevonden: string[] = [];
-  let opdracht = variant(l, "bellenOpdracht", ZIN.bellenOpdracht(v));
+  let opdracht = `${intro} ${variant(l, "bellenOpdracht", ZIN.bellenOpdracht(v), (z) => zinTal(intro, z) <= 3)}`;
   let eerder: Fout | null = null;
   let eersteX: string | null = null;
   /* Het handje in de lege ruimte links van de munten (nooit op een munt: dat zou het antwoord verklappen, 15.17). */

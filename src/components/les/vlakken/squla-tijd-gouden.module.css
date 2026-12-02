@@ -72,6 +72,16 @@
   left: calc(50% - 23px);
   bottom: -46px;
 }
+/* 1 dec 2026: weekendkaarten rechts onder Bliepo; het vinkje naast de buitenkant van de kaart. */
+.vinkje.vinkjeRechts {
+  top: calc(50% - 23px);
+  right: -50px;
+}
+.vinkje.vinkjeLinks {
+  top: calc(50% - 23px);
+  right: auto;
+  left: -50px;
+}
 .vinkje svg {
   width: 30px;
   height: 30px;

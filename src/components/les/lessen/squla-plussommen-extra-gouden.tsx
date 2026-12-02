@@ -31,6 +31,8 @@ import { speelLesgeluid } from "@/lib/lesgeluiden";
 import { zetTestAntwoord } from "./squla-hulp";
 import { percentageGoed } from "@/lib/les-kleuren";
 import { EIND_TIK_KAART, eindzin } from "../eindzinnen";
+import { inStukken } from "./hooguit-3-zinnen";
+import { zegPerLicht } from "./licht-per-zin";
 import { maakBasis, schud, type Fout, type Uitkomst } from "./squla-extra-basis";
 import { maakKiezer } from "./nooit-dubbel";
 import { NAAM_GROET, SOMREACTIE, SOMREACTIE_ROBOT, ZIN, aanvulFout, dichtbij, g, getalFout, maakFoutKiezer, omwisselFout, somFout, somKeuzes, totaalFout } from "./squla-plussommen-extra-zinnen";
@@ -105,6 +107,22 @@ function leg(vak: Werkvlak, i: number, n: number) {
   vak.legOp(i, n);
 }
 
+/* ---------- S89 (Sara, 2 dec 2026): wat Bliepo noemt, licht op, en alleen dat ---------- */
+
+/**
+ * De tegels die een zin noemt ("Je koos de 2 en de 3.", "Tel de vakjes van allebei de tegels.", "De 3 ligt nu op de andere
+ * tegel."), uit de tegels die in beeld liggen (`aanwezig`). Een getal zonder "de" ervoor ("Je koos 4.") is een antwoord,
+ * geen tegel. Noemt de zin geen tegel: null (niets licht op).
+ */
+function tegelLicht(zin: string, aanwezig: number[]): number[] | null {
+  if (/allebei de tegels|de tegels\b/i.test(zin)) return aanwezig.length ? [...aanwezig] : null;
+  const genoemd = [...zin.matchAll(/(?:^|\b(?:de|voor|en|met) )\{(\d+):/gi)].map((m) => Number(m[1])).filter((n) => aanwezig.includes(n));
+  return genoemd.length ? [...new Set(genoemd)] : null;
+}
+const tegelZet = (l: Lesgids) => (x: unknown) => pas(l, { licht: (x as number[] | null) ?? null });
+/** Zegt de zinnen (vanzelf door) met het licht op de tegels die elk deel noemt; daarna uit. */
+const zegTegels = (l: Lesgids, aanwezig: number[], ...zinnen: string[]) => zegPerLicht(zinnen, (z) => tegelLicht(z, aanwezig), tegelZet(l), (...z) => B.zegDoor(l, ...z));
+
 /* ---------- stap 2: welk getal is dit? ---------- */
 
 async function welkGetal(l: Lesgids, vak: Werkvlak, n: number, nr: number, eerste: boolean) {
@@ -112,6 +130,7 @@ async function welkGetal(l: Lesgids, vak: Werkvlak, n: number, nr: number, eerst
   const vraag = ZIN.welkGetal[(nr - 1) % ZIN.welkGetal.length];
   const kiesFout = foutKiezer();
   const woord = (z: string) => z.split(/[\s,:!.]/)[0].toLowerCase();
+  const welkLicht = (z: string) => (/\btegel\b|\bvakjes\b|\b(dit|deze)\b/i.test(z) ? [n] : null);
   return B.keuzeVraag(l, {
     id: `getal${nr}-${n}`,
     opties: schud(opties.map(String)),
@@ -120,16 +139,19 @@ async function welkGetal(l: Lesgids, vak: Werkvlak, n: number, nr: number, eerst
     eerste,
     raster: true,
     fout: (x) => kiesFout(x, getalFout(Number(x), n, opties, nr)),
+    /* S89: "Welk getal hoort bij deze tegel?", "Dit is de 5.", "De tegel heeft meer vakjes.": de tegel licht op zolang
+       Bliepo hem noemt (er ligt er maar 1). */
+    licht: { van: (_x, z) => welkLicht(z), zet: tegelZet(l) },
     bijGoed: async (poging, lofZin) => {
       vak.goed(0);
       /* Niet 2 keer hetzelfde beginwoord ("Klopt helemaal! Klopt, het is een 5."). */
-      if (poging === 1) await B.zegDoor(l, lofZin, variant("getalGoed", ZIN.getalGoed(n).filter((z) => woord(z) !== woord(lofZin))));
+      if (poging === 1) await zegPerLicht([lofZin, variant("getalGoed", ZIN.getalGoed(n).filter((z) => woord(z) !== woord(lofZin)))], welkLicht, tegelZet(l), (...z) => B.zegDoor(l, ...z));
       else await B.zegDoor(l, lofZin);
     },
     samen: async () => {
       /* Bliepo telt de hokjes van de tegel, een voor een (samen voordoen). */
       await telHokjes(l, 0, n);
-      await B.zegDoor(l, variant("getalTel", ZIN.getalTel(n)));
+      await zegPerLicht([variant("getalTel", ZIN.getalTel(n))], welkLicht, tegelZet(l), (...z) => B.zegDoor(l, ...z));
     },
   });
 }
@@ -138,10 +160,12 @@ async function welkGetal(l: Lesgids, vak: Werkvlak, n: number, nr: number, eerst
 
 async function totaalVraag(l: Lesgids, vak: Werkvlak, a: number, b: number, nr: number) {
   const t = a + b;
-  const opties = dichtbij(t, 18);
+  const opties = dichtbij(t, 10);
   const kiesFout = foutKiezer();
   /* 15.61 (30 nov 2026): "Je koos de 2 en de 3." Die 2 tegels krijgen de felle gele rand zolang Bliepo ze noemt. */
-  pas(l, { licht: [a, b] });
+  /* S89 (Sara, 2 dec 2026): alleen zolang hij ze noemt (was: ook nog bij "Hoeveel is dat samen?" en tot het kind tikte); ook
+     bij de hint ("Tel de vakjes van de 2 en de 3 samen."), de zin na een fout en de reactie bij goed. */
+  pas(l, { licht: null });
   return B.keuzeVraag(l, {
     id: `totaal${nr}-${a}-${b}`,
     opties: schud(opties.map(String)),
@@ -149,11 +173,12 @@ async function totaalVraag(l: Lesgids, vak: Werkvlak, a: number, b: number, nr: 
     zinnen: ZIN.vraagTotaal(a, b),
     raster: opties.every((o) => o <= 9),
     fout: (x) => kiesFout(x, totaalFout(Number(x), a, b, opties, nr)),
+    licht: { van: (_x, z) => tegelLicht(z, [a, b]), zet: tegelZet(l) },
     bijFout: () => pas(l, { licht: null }),
     bijGoed: async (poging, lofZin) => {
       pas(l, { licht: null });
       vak.goed(0);
-      if (poging === 1) await B.zegDoor(l, lofZin, reactie(l, a, b, t, lofZin));
+      if (poging === 1) await zegTegels(l, [a, b], lofZin, reactie(l, a, b, t, lofZin));
       else await B.zegDoor(l, lofZin);
     },
     samen: async () => {
@@ -194,7 +219,7 @@ async function aanvullen(l: Lesgids, vak: Werkvlak, id: string, gekozen: number,
       vak.goed(0);
       if (poging === 1) {
         const lofZin = B.lof(l, false);
-        await B.zegDoor(l, lofZin, reactie(l, gekozen, k, doel, lofZin));
+        await zegTegels(l, [gekozen, k], lofZin, reactie(l, gekozen, k, doel, lofZin));
         return B.noteer(l, id, "goed");
       }
       await B.zegDoor(l, B.bevestig(l));
@@ -209,12 +234,14 @@ async function aanvullen(l: Lesgids, vak: Werkvlak, id: string, gekozen: number,
     /* De foute tegel verschijnt even en verdwijnt weer (zonder het woord "fout"). */
     await vak.evenLaten(1, k);
     if (poging === 1) {
-      await B.zegDoor(l, fz[0]);
+      /* S89: "Samen met de 6 is dat 9.": de tegel die in beeld ligt, licht op zolang Bliepo hem noemt. */
+      await zegTegels(l, [gekozen], fz[0]);
       zinnen = fz.slice(1);
       eerder = f;
     } else {
       /* 2e fout: uitleg en samen voordoen: een schaduw van de tegel die erbij past; het kind zet hem zelf (kleine stap). */
-      await B.zegDoor(l, ...fz);
+      /* S86 (2 dec 2026): hooguit 3 zinnen op 1 scherm; anders eerst de eerste zin en dan de rest. */
+      for (const stuk of inStukken(fz)) await zegTegels(l, [gekozen], ...stuk);
       /* 15.61 (30 nov 2026): "Zie je de schaduw?" De schaduw krijgt de felle gele rand. */
       pas(l, { hint: { toren: 0, n: nodig }, lichtSchaduw: true });
       const z = B.zegOpdracht(l, variant("samenZet", ZIN.samenZet));
@@ -282,19 +309,21 @@ async function omwisselen(l: Lesgids, vak: Werkvlak, p: number, q: number): Prom
   const opties = ["10", "9", "11"];
   const kiesFout = foutKiezer();
   /* 15.61 (30 nov 2026): "Nu ligt de 3 bovenop." Die tegel krijgt de felle gele rand zolang Bliepo hem noemt. */
-  pas(l, { licht: [p] });
+  /* S89: alleen zolang hij hem noemt (was: ook bij "Hoeveel is het nu samen?" en tot het kind tikte). */
+  pas(l, { licht: null });
   const uit = await B.keuzeVraag(l, {
     id: `omwisselen-${p}-${q}`,
     opties: schud(opties),
     goed: "10",
     zinnen: ZIN.nuBovenop(p),
     fout: (x) => kiesFout(x, omwisselFout(Number(x))),
+    licht: { van: (_x, z) => tegelLicht(z, [p, q]), zet: tegelZet(l) },
     bijFout: () => pas(l, { licht: null }),
     bijGoed: async (poging, lofZin) => {
       pas(l, { licht: null });
       pas(l, { som: [{ t: "getal", n: q }, { t: "teken", s: "+" }, { t: "getal", n: p }, { t: "teken", s: "=" }, { t: "getal", n: 10 }], somAan: null });
       vak.goed(0);
-      if (poging === 1) await B.zegDoor(l, lofZin, variant("omGoed", ZIN.omGoed(p, q)));
+      if (poging === 1) await zegTegels(l, [p, q], lofZin, variant("omGoed", ZIN.omGoed(p, q)));
       else await B.zegDoor(l, lofZin);
     },
     samen: async () => {

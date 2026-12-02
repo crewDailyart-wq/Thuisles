@@ -37,6 +37,7 @@
  */
 
 import { WAS_NAKIJKEN } from "./squla-klok-gouden-zinnen";
+import { inStukken } from "./hooguit-3-zinnen";
 import type { Lesdraaiboek, Lesgids } from "../soort";
 import { KaartWeektrein } from "../vlakken/squla-dagen-trein";
 import { DagenGoudenVlak, KBODEM, RAIL_Y, W, gatMidden, kaartX, plekX, type DagenGoudenProps, type Kies, type Punt } from "../vlakken/squla-dagen-gouden-vlak";
@@ -330,11 +331,22 @@ function schud<T>(lijst: T[]): T[] {
 async function zegDoor(l: Lesgids, ...zinnen: string[]): Promise<boolean> {
   zinnen = zinnen.filter(Boolean);
   if (!zinnen.length) return false;
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis en Splitsen): hooguit 3 zinnen op 1 scherm. Is het stuk langer, dan eerst de
+     eerste zin (wat het kind deed) en daarna de rest, steeds hooguit 3 zinnen. De zinnen zelf blijven hetzelfde. */
+  const stukken = inStukken(zinnen);
+  if (stukken.length > 1) {
+    let tik = false;
+    for (const s of stukken) tik = (await zegDoor(l, ...s)) || tik;
+    return tik;
+  }
   log(l, "pijl-door", { zin: zinnen.join(" ") });
   const p = l.verder();
+  const aan = STUKLICHT.get(l);
+  if (aan) zet(l, { licht: aan });
   const z = zeg(l, ...zinnen);
   z.catch(() => {});
   const wie = await Promise.race([z.then(() => "gezegd" as const), p.then(() => "getikt" as const)]);
+  if (aan) zet(l, { licht: [] });
   if (wie === "getikt") {
     log(l, "pijl-getikt");
     return true;
@@ -344,6 +356,34 @@ async function zegDoor(l: Lesgids, ...zinnen: string[]): Promise<boolean> {
   if (tik) log(l, "pijl-getikt");
   return tik;
 }
+
+/**
+ * S89 (Sara, 2 dec 2026): zinnen met elk hun eigen licht. Wat een zin aanwijst ("dit is de wagon van dinsdag", "daar
+ * rijdt …", "Dit is de laatste wagon") licht op zolang Bliepo die zin zegt; een zin die niets aanwijst: niets. Het licht
+ * gaat uit zodra Bliepo uitgepraat is (zegDoor, STUKLICHT).
+ */
+async function zegMetLicht(l: Lesgids, zinnen: string[], lichtZin: (zin: string) => string[]): Promise<boolean> {
+  zinnen = zinnen.filter(Boolean);
+  const k = zinnen.map((z) => lichtZin(z));
+  const delen: { n: string[]; z: string[] }[] = [];
+  zinnen.forEach((z, i) => (i > 0 && k[i].join() === k[i - 1].join() ? delen[delen.length - 1].z.push(z) : delen.push({ n: k[i], z: [z] })));
+  let tik = false;
+  try {
+    for (const d of delen) {
+      STUKLICHT.set(l, d.n);
+      tik = (await zegDoor(l, ...d.z)) || tik;
+    }
+  } finally {
+    STUKLICHT.delete(l);
+    zet(l, { licht: [] });
+  }
+  return tik;
+}
+/** S89: het licht van het stuk dat Bliepo nu zegt (geen waarde = zegDoor raakt het licht niet aan). */
+const STUKLICHT = new WeakMap<Lesgids, string[]>();
+
+/** S89: wat "dit", "daar" of "hier" aanwijst na een goed antwoord of bij het samen doen: de wagon van die dag. */
+const wijsWagon = (dag: number) => (z: string) => (/\b(dit|daar|hier)\b|die plek/i.test(z) ? [`w${dag}`] : []);
 
 /** De zin bij een opdracht: geen pijl; de les wacht daarna op de opdracht. Doet het kind hem al tijdens de zin, dan meteen door. */
 async function zegOpdracht(l: Lesgids, zinnen: string[], melding: Promise<unknown>) {
@@ -516,8 +556,10 @@ async function samenKies(l: Lesgids, v: Vraag, id: string, kaarten: number[]) {
     /* De hele trein in beeld (de kaarten blijven), rondje om de dag van de vraag en dan om de goede dag. */
     zet(l, { wagons: ALLE, licht: [`w${d}`] });
     await zegDoor(l, V("samenHier", ZIN.samenHier(d)));
-    zet(l, { licht: [`w${a}`] });
-    await zegDoor(l, v.soort === "na" ? V("samenNa", ZIN.samenNa(d)) : V("samenVoor", ZIN.samenVoor(d)));
+    /* S89 (2 dec 2026): "Dit is de laatste wagon. Daarna begint de week weer met maandag.": eerst de wagon van de vraag
+       (zondag), dan de goede dag (was: maandag licht op bij "Dit is de laatste wagon"). */
+    const buurZin = v.soort === "na" ? V("samenNa", ZIN.samenNa(d)) : V("samenVoor", ZIN.samenVoor(d));
+    await zegMetLicht(l, buurZin.split(/(?<=\.) /), (z) => (/^Dit is de (laatste|eerste) wagon/.test(z) ? [`w${d}`] : [`w${a}`]));
     zet(l, { licht: [`k${a}`] });
     soort = "kaart";
     ids = kaarten;
@@ -561,7 +603,8 @@ async function samenKies(l: Lesgids, v: Vraag, id: string, kaarten: number[]) {
   await l.wacht(DENK_MS);
   speelLesgeluid("goed");
   bliepoScherm("goed");
-  await zegDoor(l, uit.zelf ? V("samenZelf", zelfZin(uit.dag)) : V("samenKlaar", klaarZin(uit.dag)));
+  /* S89: "Kijk, dit is de wagon van dinsdag.", "Precies, daar rijdt dinsdag.": die wagon licht op zolang hij het zegt. */
+  await zegMetLicht(l, [uit.zelf ? V("samenZelf", zelfZin(uit.dag)) : V("samenKlaar", klaarZin(uit.dag))], wijsWagon(uit.dag));
   return uit.dag;
 }
 
@@ -593,7 +636,8 @@ async function keuzeVraag(l: Lesgids, v: Vraag, eersteVraag: boolean, kaarten: n
       bliepoScherm("goed");
       const zz = poging === 1 ? lofZinnen(l, v, x, eersteVraag) : [bevestig(l)];
       log(l, "reactie", { soort: poging === 1 ? "goed" : "goed-na-fout", vraag: id, zin: zz.join(" ") });
-      await zegDoor(l, ...zz);
+      /* S89: "Ja, dit is de wagon van dinsdag." licht die wagon op zolang Bliepo het zegt. */
+      await zegMetLicht(l, zz, wijsWagon(x));
       return { uit: noteer(l, id, poging === 1 ? "goed" : "naFout"), dag: x };
     }
     /* Geen fout-geluidje en geen rood op de keuze; alleen Bliepo's scherm kleurt rood (BOUWREGELS 5.3). Het vinkje gaat weg. */
@@ -718,9 +762,9 @@ async function mistVraag(l: Lesgids, v: Vraag, eersteVraag: boolean, kaarten: nu
   const id = v.id;
   const d = v.dag;
   const fouten = foutenVan(v);
-  /* Eerst wat er is (1 stuk, met de pijl), dan de opdracht: zo blijft elk stuk kort genoeg (15.30). */
-  await zegDoor(l, variant(l, "mistIntro", ZIN.mistIntro));
-  let opdracht = ZIN.vraag(v, false);
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis): wat er is en de opdracht samen op 1 scherm (2 zinnen). Was: eerst
+     "Er ontbreekt een dag in de trein." als eigen stuk met de pijl, daarna de opdracht. */
+  let opdracht = [variant(l, "mistIntro", ZIN.mistIntro), ...ZIN.vraag(v, false)];
   let eerder: Fout | null = null;
   let eersteX: number | null = null;
   for (let poging = 1 as 1 | 2; poging <= 2; poging++) {
@@ -730,7 +774,13 @@ async function mistVraag(l: Lesgids, v: Vraag, eersteVraag: boolean, kaarten: nu
     const hand = handKlok(l, () => handGat(l), "mistHand", ZIN.mistHand);
     let eersteTik: (() => void) | null = null;
     const gedaan = new Promise<void>((r) => (eersteTik = r));
-    void zegOpdracht(l, opdracht, gedaan).then(() => hand.opnieuw(), () => {});
+    /* S89 (2 dec 2026): de hint "Kijk naar de wagons naast de lege plek" (of "achter de lege plek") licht die wagons op
+       zolang Bliepo het zegt. */
+    const buren = /(naast|achter|voor) de lege plek/i.test(opdracht.join(" ")) ? [d - 1, d + 1].filter((n) => n >= 0 && n <= 6).map((n) => `w${n}`) : [];
+    if (buren.length) zet(l, { licht: buren });
+    const zo = zegOpdracht(l, opdracht, gedaan);
+    if (buren.length) void zo.then(() => zet(l, { licht: [] }), () => zet(l, { licht: [] }));
+    void zo.then(() => hand.opnieuw(), () => {});
     let x: number | null;
     try {
       x = await mistAntwoord(l, hand, MIST_VANGNET_MS);
@@ -757,7 +807,7 @@ async function mistVraag(l: Lesgids, v: Vraag, eersteVraag: boolean, kaarten: nu
       bliepoScherm("goed");
       const zz = poging === 1 ? lofZinnen(l, v, d, eersteVraag) : [bevestig(l)];
       log(l, "reactie", { soort: poging === 1 ? "goed" : "goed-na-fout", vraag: id, zin: zz.join(" ") });
-      await zegDoor(l, ...zz);
+      await zegMetLicht(l, zz, wijsWagon(d));
       return noteer(l, id, poging === 1 ? "goed" : "naFout");
     }
     bliepoScherm("fout");

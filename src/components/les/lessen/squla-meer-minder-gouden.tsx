@@ -41,6 +41,7 @@
  */
 
 import { WAS_NAKIJKEN } from "./squla-klok-gouden-zinnen";
+import { inStukken, losseZinnen } from "./hooguit-3-zinnen";
 import type { Lesdraaiboek, Lesgids } from "../soort";
 import { type MMGroep, type MMOpgave } from "../vlakken/squla-meer-minder-vlak";
 import { MM_KLEUR, MM_VOORWERPEN } from "../vlakken/squla-meer-minder-tekenen";
@@ -138,7 +139,7 @@ const st = (l: Lesgids): Staat => {
 };
 
 const zet = (l: Lesgids, p: Partial<GoudenMMProps>) => l.pasVlakAan<GoudenMMProps>(p);
-const LEEG: Partial<GoudenMMProps> = { kaarten: null, tellers: null, kraal: null, hulphand: null, tel: null };
+const LEEG: Partial<GoudenMMProps> = { kaarten: null, tellers: null, kraal: null, hulphand: null, tel: null, rijLicht: null };
 
 /** Zinnen van Bliepo, met {naam} ingevuld (hooguit 2 keer per les; daarna valt de naam netjes weg). */
 const zeg = (l: Lesgids, ...zinnen: string[]) =>
@@ -337,6 +338,14 @@ function schud<T>(lijst: T[]): T[] {
 async function zegDoor(l: Lesgids, ...zinnen: string[]): Promise<boolean> {
   zinnen = zinnen.filter(Boolean);
   if (!zinnen.length) return false;
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis en Splitsen): hooguit 3 zinnen op 1 scherm. Is het stuk langer, dan eerst de
+     eerste zin (wat het kind deed) en daarna de rest, steeds hooguit 3 zinnen. De zinnen zelf blijven hetzelfde. */
+  const stukken = inStukken(zinnen);
+  if (stukken.length > 1) {
+    let tik = false;
+    for (const s of stukken) tik = (await zegDoor(l, ...s)) || tik;
+    return tik;
+  }
   log(l, "pijl-door", { zin: zinnen.join(" ") });
   const p = l.verder();
   const z = zeg(l, ...zinnen);
@@ -350,6 +359,66 @@ async function zegDoor(l: Lesgids, ...zinnen: string[]): Promise<boolean> {
   const tik = await Promise.race([l.wacht(DOOR_NA_MS).then(() => false), p.then(() => true)]);
   if (tik) log(l, "pijl-getikt");
   return tik;
+}
+
+/* ---------- S89 (Sara, 2 dec 2026): wat Bliepo noemt, licht op, en alleen dat ---------- */
+
+type Licht = GoudenMMProps["rijLicht"];
+const lichtSleutel = (x: Licht) => JSON.stringify(x ?? null);
+/** De zinnen van een stuk tekst los (alleen nodig als ze iets anders aanwijzen). */
+const zinnenLos = (z: string) => (losseZinnen(z).length ? losseZinnen(z) : [z]);
+
+/** Bij de kralen: welke rij Bliepo noemt (de laatste rij, de bovenste rij of de volle rijen), of niets. */
+function kraalLicht(zin: string): Licht {
+  if (/laatste (rij|kraal)|niet vol|nog bij komen|^(die|tel die)\b/i.test(zin)) return { vak: 0, rij: "laatste" };
+  if (/(bovenste|eerste) rij/i.test(zin)) return { vak: 0, rij: "boven" };
+  if (/volle rij/i.test(zin)) return { vak: 0, rij: "vol" };
+  return null;
+}
+
+/** Bij de koekjes: de gekozen kaart ("die kaart", "daar", "dezelfde kaart"), de bovenste rijen of wat eronder ligt, of niets. */
+function kaartLicht(gekozen: number, andere: number[] = []): (zin: string) => Licht {
+  return (zin) => {
+    if (/andere kaarten/i.test(zin)) return andere.length ? { vak: andere, rij: "alle" } : null;
+    if (/\b(hier|daar|die kaart|deze kaart|dezelfde kaart|dat zijn|je tikte op de kaart|je koos( weer)? de kaart|dat is weer de kaart)\b|^veel koekjes|niet de meeste/i.test(zin)) return { vak: gekozen, rij: "alle" };
+    if (/\beronder\b/i.test(zin)) return { vak: "alle", rij: "onder" };
+    if (/\bboven(aan|ste)?\b/i.test(zin)) return { vak: "alle", rij: "boven" };
+    return null;
+  };
+}
+
+/**
+ * Zegt de zinnen zoals zegDoor, maar zet bij elke zin het licht op precies wat die zin noemt, en zet het daarna uit. Wijzen
+ * de zinnen iets anders aan, dan is elk deel een eigen stuk (zoals Plus bakkerij); de zinnen zelf blijven hetzelfde.
+ */
+async function zegMetLicht(l: Lesgids, licht: (zin: string) => Licht, ...zinnen: string[]): Promise<boolean> {
+  const sleutel = (z: string) => [...new Set(zinnenLos(z).map((x) => lichtSleutel(licht(x))))];
+  const los = zinnen.filter(Boolean).flatMap((z) => (sleutel(z).length > 1 ? zinnenLos(z) : [z]));
+  const delen: { licht: Licht; zinnen: string[] }[] = [];
+  for (const z of los) {
+    const lz = licht(zinnenLos(z)[0]) ?? zinnenLos(z).map(licht).find(Boolean) ?? null;
+    const laatste = delen.at(-1);
+    if (laatste && lichtSleutel(laatste.licht) === lichtSleutel(lz)) laatste.zinnen.push(z);
+    else delen.push({ licht: lz, zinnen: [z] });
+  }
+  let tik = false;
+  for (const d of delen) {
+    zet(l, { rijLicht: d.licht ?? null });
+    tik = (await zegDoor(l, ...d.zinnen)) || tik;
+  }
+  zet(l, { rijLicht: null });
+  return tik;
+}
+
+/**
+ * De opdrachtzin met het licht op wat hij noemt ("Tik op die kaart.", "Tik op de kralen in de laatste rij."): 1 uiting,
+ * precies zoals zegOpdracht (de opdracht blijft in beeld; niet per zin gesplitst, dat liet de zin 2 keer horen en dan
+ * verdween de opdracht). Het licht staat zolang Bliepo de opdracht zegt en gaat daarna (of na de eerste tik) uit.
+ */
+async function zegOpdrachtMetLicht(l: Lesgids, licht: (zin: string) => Licht, zinnen: string[], melding: Promise<unknown>) {
+  zet(l, { rijLicht: zinnen.flatMap(zinnenLos).map(licht).find(Boolean) ?? null });
+  await zegOpdracht(l, zinnen, melding);
+  zet(l, { rijLicht: null });
 }
 
 /** De zin bij een opdracht: geen pijl; de les wacht daarna op de opdracht. Doet het kind hem al tijdens de zin, dan meteen door. */
@@ -475,7 +544,7 @@ async function samenKralen(l: Lesgids, v: Telvraag, o: MMOpgave) {
   const einden = rijenVan(n).reduce<number[]>((a, r) => [...a, (a.at(-1) ?? 0) + r], []).filter((e) => e <= vol);
   zet(l, { tellers: [0], tellerKleur: KRAALHEX, tel: { vak: 0, geteld: 0, stil: true } });
   speelLesgeluid("verschijn");
-  await zegDoor(l, variant("samenVol", ZIN.samenVol(n)));
+  await zegMetLicht(l, kraalLicht, variant("samenVol", ZIN.samenVol(n)));
   for (const e of einden) {
     zet(l, { tel: { vak: 0, geteld: e, samen: true }, tellers: [e] });
     speelLesgeluid("tik");
@@ -490,7 +559,7 @@ async function samenKralen(l: Lesgids, v: Telvraag, o: MMOpgave) {
   let eersteTik: (() => void) | null = null;
   const gedaan = new Promise<void>((r) => (eersteTik = r));
   const opdracht = [variant("samenJij", ZIN.samenJij(n))];
-  void zegOpdracht(l, opdracht, gedaan).catch(() => {});
+  void zegOpdrachtMetLicht(l, kraalLicht, opdracht, gedaan).catch(() => {});
   hand.opnieuw();
   try {
     while (geteld < n) {
@@ -566,7 +635,8 @@ async function samenKaarten(l: Lesgids, v: Driekaart, kaarten: number[], o: MMOp
   const hand = handKlok(l, () => kaartPlek(o, goedIdx), "samenKaartHand", ZIN.samenKaartHand);
   let eersteTik: (() => void) | null = null;
   const gedaan = new Promise<void>((r) => (eersteTik = r));
-  void zegOpdracht(l, [variant("samenMeeste", ZIN.samenMeeste(max))], gedaan).catch(() => {});
+  /* S89: "Tik op die kaart." noemt de kaart met het grootste getal: die licht op zolang Bliepo het zegt. */
+  void zegOpdrachtMetLicht(l, (z) => (/die kaart/i.test(z) ? { vak: goedIdx, rij: "alle" } : null), [variant("samenMeeste", ZIN.samenMeeste(max))], gedaan).catch(() => {});
   hand.opnieuw();
   let zelf = false;
   try {
@@ -595,7 +665,7 @@ async function samenKaarten(l: Lesgids, v: Driekaart, kaarten: number[], o: MMOp
   await l.wacht(DENK_MS);
   speelLesgeluid("goed");
   bliepoScherm("goed");
-  await zegDoor(l, zelf ? variant("samenKaartZelf", ZIN.samenKaartZelf(max)) : variant("samenKaartKlaar", ZIN.samenKaartKlaar(max)));
+  await zegMetLicht(l, kaartLicht(goedIdx), zelf ? variant("samenKaartZelf", ZIN.samenKaartZelf(max)) : variant("samenKaartKlaar", ZIN.samenKaartKlaar(max)));
   zet(l, { tellers: null, kaarten: null });
 }
 
@@ -638,7 +708,7 @@ async function telVraag(l: Lesgids, v: Telvraag, i: number): Promise<Uitkomst> {
     const fz = foutZinnen(l, f, { v, x, eersteX, eersteZin }, poging, eerder).filter(Boolean);
     log(l, "reactie", { soort: `fout${poging}`, vraag: v.id, x, denkfout: f.code, zin: fz.join(" ") });
     if (poging === 1) {
-      await zegDoor(l, ...fz);
+      await zegMetLicht(l, kraalLicht, ...fz);
       zinnen = [variant("telOpnieuw", ZIN.telOpnieuw)];
       eerder = f;
       eersteX = x;
@@ -646,7 +716,7 @@ async function telVraag(l: Lesgids, v: Telvraag, i: number): Promise<Uitkomst> {
       continue;
     }
     /* 2e fout (15.11): uitleg, dan samen tellen; het kind tikt de laatste rij. */
-    await zegDoor(l, ...fz, variant("samen", passend(ZIN.samen, MAX_UITLEG, ...fz), (z) => !fz.some((y) => deeltStuk(y, z))));
+    await zegMetLicht(l, kraalLicht, ...fz, variant("samen", passend(ZIN.samen, MAX_UITLEG, ...fz), (z) => !fz.some((y) => deeltStuk(y, z))));
     await samenKralen(l, v, o);
     return noteer(l, v.id, "samen");
   }
@@ -696,8 +766,9 @@ async function drieVraag(l: Lesgids, v: Driekaart): Promise<Uitkomst> {
   toonBeeld(l, o);
   await l.wacht(150);
   /* De overgang naar de koekjes: wat het kind ziet verandert (draaiboek §2 stap 5: "nu iets anders"). */
-  if (s.eersteDrie) await zegDoor(l, variant("naarKoekjes", ZIN.naarKoekjes));
-  let zinnen = ZIN.drieVraag(s.eersteDrie, v.nr);
+  /* S86 (Sara, 2 dec 2026, zoals Synthesis): de overgang en de vraag samen op 1 scherm (3 zinnen). Was: "Nu iets anders: 3
+     kaarten met koekjes." als eigen stuk met de pijl, daarna de vraag. */
+  let zinnen = [...(s.eersteDrie ? [variant("naarKoekjes", ZIN.naarKoekjes)] : []), ...ZIN.drieVraag(s.eersteDrie, v.nr)];
   s.eersteDrie = false;
   let eerder: Fout | null = null;
   for (let poging = 1 as 1 | 2; poging <= 2; poging++) {
@@ -711,7 +782,8 @@ async function drieVraag(l: Lesgids, v: Driekaart): Promise<Uitkomst> {
       bliepoScherm("goed");
       const zz = poging === 1 ? lofZinnen(l, v, false) : [bevestig(l)];
       log(l, "reactie", { soort: poging === 1 ? "goed" : "goed-na-fout", vraag: v.id, zin: zz.join(" ") });
-      await zegDoor(l, ...zz);
+      /* S89: "Hier liggen de meeste" / "Op deze kaart": de gekozen kaart licht op; "de andere kaarten": die 2. */
+      await zegMetLicht(l, kaartLicht(goedIdx, kaarten.map((_, j) => j).filter((j) => j !== goedIdx)), ...zz);
       zet(l, { kaarten: null });
       return noteer(l, v.id, poging === 1 ? "goed" : "naFout");
     }
@@ -728,18 +800,17 @@ async function drieVraag(l: Lesgids, v: Driekaart): Promise<Uitkomst> {
       /* 1e fout: de koekjes gaan in rijen van 10 liggen (draaiboek §6: het beeld laat het verschil zien), met de hint. */
       o = opgaveVan(v, kaarten, 10);
       toonBeeld(l, o);
-      /* De hint wijst echt aan: eerst de bovenste rijen (10), dan wat eronder ligt. */
-      zet(l, { rijLicht: { vak: "alle", rij: "boven" } });
-      await zegDoor(l, fz[0]);
-      zet(l, { rijLicht: { vak: "alle", rij: "onder" } });
-      if (fz.length > 1) await zegDoor(l, ...fz.slice(1));
-      zet(l, { rijLicht: null });
+      /* De hint wijst echt aan. S89 (Sara, 2 dec 2026): bij "die kaart" / "daar" de gekozen kaart, bij "boven" de bovenste
+         rijen, bij "eronder" wat eronder ligt; elke zin precies wat hij noemt (was: de bovenste rijen al tijdens de 1e zin). */
+      await zegMetLicht(l, kaartLicht(k), fz[0]);
+      if (fz.length > 1) await zegMetLicht(l, kaartLicht(k), ...fz.slice(1));
       zinnen = [variant("drieOpnieuw", ZIN.drieOpnieuw)];
       eerder = f;
       continue;
     }
     /* 2e fout (15.11): uitleg, dan samen tellen; het kind tikt de kaart met het grootste getal. */
-    await zegDoor(l, ...fz, variant("samen", passend(ZIN.samen, MAX_UITLEG, ...fz), (z) => !fz.some((y) => deeltStuk(y, z))));
+    /* S89: de uitleg noemt de gekozen kaart ("Op die kaart …", "Daar …"): die licht op, de rest niet. */
+    await zegMetLicht(l, kaartLicht(k), ...fz, variant("samen", passend(ZIN.samen, MAX_UITLEG, ...fz), (z) => !fz.some((y) => deeltStuk(y, z))));
     await samenKaarten(l, v, kaarten, o);
     return noteer(l, v.id, "samen");
   }

@@ -85,7 +85,8 @@ export const MOMENT = {
 
 /** §3.3 Lof met de naam (nooit bij een fout of na een fout; minstens 3 vragen ertussen; hooguit 2 keer per les). */
 export const NAAM_LOF = rij(["Goed zo, {naam}!", "Knap gedaan, {naam}!", "{naam}, dat is helemaal goed!", "Ja, {naam}, zo is het!", "Wat goed, {naam}!", "Jij weet het, {naam}!", "{naam}, mijn scherm wordt groen van jou!", "{naam}, dat zet ik in mijn geheugen!"], [6, 7]);
-export const NAAM_GROET = "Hoi {naam}! Fijn dat je er bent.";
+/* 2 dec 2026: alleen "Hoi {naam}!" (hooguit 3 korte zinnen op 1 scherm, zoals Synthesis; S86). Was: "Hoi {naam}! Fijn dat je er bent." */
+export const NAAM_GROET = "Hoi {naam}!";
 
 /** §3.4 Goed na een fout: alleen een korte bevestiging. Ronde 51 punt 13: plek 2, 3, 4 en 7 warmer (RIJTJES-RESULTAAT-WARMER.md). */
 export const BEVESTIG = rij(["Ja, nu is het goed.", "Nu heb je hem!", "Die is goed. Fijn!", "Zo is het. Goed doorgezet!", "Ja, nu klopt het.", "Gevonden!", "Nu zit het goed. Mooi!", "Ja, deze is het.", "Nu wordt mijn scherm groen.", "Inderdaad, nu is hij raak."], [8, 9]);
@@ -114,7 +115,7 @@ export function afscheidNa(eind: string): string | null {
 }
 
 /** §10 Eerste zin als de denkfout niet duidelijk is (binnen 1 vraag nooit 2 keer dezelfde). */
-export const ONDUIDELIJK = rij(["Die is lastig, hè.", "We zoeken het samen.", "Ik help je een stukje.", "Goed dat je het probeert.", "Ik kijk even met je mee.", "Ik geef je een tip.", "Dat is hem nog niet.", "Dat geeft niks, zo leer je het.", "Rustig maar, we doen het stap voor stap.", "Probeer het nog {1:wit} keer, met een tip.", "Even in mijn geheugen kijken… ik heb een tip!", "Mijn geheugen zegt: samen lukt dit vast.", "Ik weet iets wat je helpt."], [10, 11, 12]);
+export const ONDUIDELIJK = rij(["Die is lastig, hè.", "We zoeken het rustig uit.", "Ik help je een stukje.", "Goed dat je het probeert.", "Ik kijk even met je mee.", "Ik geef je een tip.", "Dat is hem nog niet.", "Dat geeft niks, zo leer je het.", "Rustig maar, we doen het stap voor stap.", "Probeer het nog {1:wit} keer, met een tip.", "Even in mijn geheugen kijken… ik heb een tip!", "Mijn geheugen zegt: dit lukt jou vast.", "Ik weet iets wat je helpt."], [10, 11, 12]);
 
 /** Plaats in ONDUIDELIJK van twee zinnen die niet overal passen: "Dat is hem nog niet." (was: "Ik bedoelde een andere.") (alleen bij een keuzevraag) en "Probeer het nog {1:wit} keer, met een tip." (alleen na de 1e fout: na de 2e is er geen poging meer). */
 export const ONDUIDELIJK_ANDERE = 6;
@@ -125,7 +126,7 @@ export const AANMOEDIG_KIEST = 9;
 export const AANMOEDIG_DENK = 2;
 
 /** §11 Aanmoedigen bij een opdracht waar het kind na het hulphandje nog steeds niets doet (± 15 s; 1 keer per opdracht). */
-export const AANMOEDIG = rij(["Neem rustig de tijd.", "Je mag goed kijken.", "Denk maar even na.", "Je bent goed bezig.", "Geen haast, hoor.", "Rustig kijken mag.", "Ik wacht wel even.", "Jij kunt dit.", "Ik sta klaar voor jouw antwoord.", "Als je kiest, zie ik meteen of het klopt."], [8, 9]);
+export const AANMOEDIG = rij(["Neem rustig de tijd.", "Je mag goed kijken.", "Denk maar even na.", "Toe maar.", "Geen haast, hoor.", "Rustig kijken mag.", "Ik wacht wel even.", "Jij kunt dit.", "Ik sta klaar voor jouw antwoord.", "Als je kiest, zie ik meteen of het klopt."], [8, 9]);
 
 /** §12 Overgang tussen vragen (af en toe, niet na elke vraag). */
 export const OVERGANG = rij(["Daar komt de volgende.", "Op naar de volgende!", "Hier is er weer een.", "Nu de volgende.", "Kijk, een nieuwe.", "We gaan door.", "Daar gaan we weer.", "Nu deze.", "Dan de volgende vraag.", "Let goed op bij deze.", "Hop, verder!", "Nieuwe vraag!", "Kijk mee naar de volgende.", "Deze is voor jou.", "Verder maar weer.", "Die zit erop. Daar komt er nog een.", "Opgeslagen in mijn geheugen. Verder!", "Die is af. Ik heb er nog een.", "Mijn geheugen heeft nog een vraag voor jou.", "Dat was hem. Door naar de volgende!"], [15, 16, 17, 18, 19]);
@@ -178,13 +179,13 @@ export const ZIN = {
   zetJouwOpdracht: (n: number) => `Zet de oranje wijzer op jouw {${n}:oranje}.`,
   zetJouwHand: (n: number) => `Sleep de oranje wijzer naar de {${n}:oranje}. Tikken mag ook.`,
   metDeKlokMee: "Zo draaien de wijzers rond. Dat heet: met de klok mee.",
-  tweeWijzers: "Kijk, er staan nu 2 wijzers op de klok.",
-  urenUitleg: ["Met de kleine wijzer lees je het uur.", "Kijk maar hoe hij werkt."],
-  urenKlaar: "Je kunt het uur lezen met de kleine wijzer.",
-  groteWijzerKijk: "Nu gaan we kijken wat de grote wijzer doet.",
-  na2: "Kijk: de grote wijzer draaide een rondje. Hij wijst recht omhoog, naar de {12:paars}.",
+  tweeWijzers: "Kijk, de klok heeft nu wijzers. Een lange en een korte.",
+  urenUitleg: ["Het uur zie je aan de kleine wijzer.", "Let op, hij gaat draaien."],
+  urenKlaar: "Zo vind je het uur: je kijkt naar de kleine wijzer.",
+  groteWijzerKijk: "Let nu op de grote wijzer.",
+  na2: "Kijk: de grote wijzer draaide een rondje. Nu staat hij bovenaan, bij de {12:paars}.",
   na3: "Weer een rondje. De grote wijzer staat weer op de {12:paars}.",
-  heelUur: ["Bij elk heel uur wijst de grote wijzer naar de {12:paars}.", "Dan begint er een nieuw uur.", "Zo'n tijd heet een heel uur."],
+  heelUur: ["Staat de grote wijzer op de {12:paars}, dan is het precies een heel uur."],
   /* De opdracht zelf blijft overal hetzelfde (BOUWREGELS 3.11: dezelfde soort opdracht, dezelfde woorden). */
   zetOpdracht: (n: number) => `Zet de kleine wijzer op de {${n}:oranje}.`,
   zetKop: (n: number) => `Kleine wijzer op de ${n}`,
@@ -199,9 +200,9 @@ export const ZIN = {
 export const VAR = {
   /** Het begin: wat we gaan doen, en de vraag of het kind het al kan (Ja = proef van 2 klokken, Nee = samen leren). */
   start: [
-    "Vandaag lezen we op de klok hoe laat het is. We kijken naar de wijzers. Kun jij al klokkijken?",
-    "We gaan samen klokkijken. De wijzers laten zien hoe laat het is. Kun jij de klok al lezen?",
-    "Vandaag leren we klokkijken. We kijken naar de wijzers en lezen het uur. Lukt jou dat al?",
+    "Vandaag lezen we op de klok hoe laat het is. Kun jij al klokkijken?",
+    "We gaan samen klokkijken met de wijzers. Kun jij de klok al lezen?",
+    "Vandaag leren we het uur lezen op de klok. Lukt jou dat al?",
   ],
   proefBegin: ["Fijn! Dan kijken we eerst of het lukt.", "Mooi! Dan proberen we er eerst 2.", "Wat goed! We beginnen met 2 klokken."],
   proefLastig: [
@@ -210,8 +211,8 @@ export const VAR = {
     ["Weet je wat?", "We leren het eerst samen, stap voor stap."],
   ],
   proefGoed: ["Mooi, dat kun je al!", "Kijk eens aan, je kunt het al!", "Zie je wel, dat lukt jou al!"],
-  samenBeginnen: ["Prima! Dan gaan we het samen leren.", "Geen probleem. We leren het samen, stap voor stap.", "Dan doen we het samen. Ik help je."],
-  oefenBegin: ["Nu mag jij de klokken lezen.", "Nu ga jij zelf klokkijken."],
+  samenBeginnen: ["Geeft niks. Dan gaan we het samen leren.", "Geen probleem. We leren het samen, stap voor stap.", "Dan doen we het samen. Ik help je."],
+  oefenBegin: ["Nu ben jij aan de beurt met klokkijken.", "Nu ga jij zelf klokkijken."],
   oefenVerder: ["Nu nog meer klokken.", "We gaan door met nog meer klokken."],
   terug: (n: number) =>
     n === 1
@@ -506,7 +507,7 @@ export const UITLEGVRAGEN: Vraag[] = [
   },
   {
     id: "stap7-hoogste", waar: "uitleg, stap 7 (het hoogste punt)", kijk: true, vraag: ["De oranje wijzer wijst nu recht omhoog.", "Naar welk getal wijst hij?"], opties: ["1", "6", "12"], goed: "12",
-    opnieuw: ["Naar welk getal wijst de oranje wijzer bovenaan?", "Waar is de punt van de oranje wijzer? Welk getal staat daar?"], naGoed: ["De 12 staat helemaal bovenaan."], samen: ["Kijk, de 12 met de gele rand staat helemaal bovenaan."],
+    opnieuw: ["Naar welk getal wijst de oranje wijzer bovenaan?", "Waar is de punt van de oranje wijzer? Welk getal staat daar?"], naGoed: ["Kijk, de 12 staat aan de bovenkant."], samen: ["Kijk, de 12 met de gele rand staat helemaal bovenaan."],
     fouten: {
       "1": F("getal-ernaast", "net-niet-hoogst", "nam een getal dat hoog staat, maar net naast de top", ["De 1 staat hoog, maar nog niet op het hoogste punt.", "De 1 staat hoog. Maar er staat een getal nog hoger."], ["Ga langs de rand omhoog.", "Volg de rand tot je niet hoger kunt."], "geen"),
       "6": F("boven-onder-verwisseld", "boven-onder", "haalde bovenaan en onderaan door elkaar", ["De 6 staat juist helemaal onderaan.", "Dat is het laagste punt. De 6 staat onderaan."], ["Ga langs de rand helemaal omhoog.", "We zoeken de top. Volg de rand helemaal naar boven."], "geen"),
@@ -514,7 +515,7 @@ export const UITLEGVRAGEN: Vraag[] = [
   },
   {
     id: "stap8-laagste", waar: "uitleg, stap 8 (het laagste punt)", kijk: true, vraag: ["Nu wijst de oranje wijzer recht omlaag.", "Naar welk getal wijst hij?"], opties: ["3", "6", "12"], goed: "6",
-    opnieuw: ["Naar welk getal wijst de oranje wijzer onderaan?", "Waar is de punt van de oranje wijzer nu? Welk getal staat daar?"], naGoed: ["De 6 staat helemaal onderaan."], samen: ["Kijk, de 6 met de gele rand staat helemaal onderaan."],
+    opnieuw: ["Naar welk getal wijst de oranje wijzer onderaan?", "Waar is de punt van de oranje wijzer nu? Welk getal staat daar?"], naGoed: ["Kijk, de 6 staat aan de onderkant."], samen: ["Kijk, de 6 met de gele rand staat helemaal onderaan."],
     fouten: {
       "3": F("onduidelijk", "laagste", "niet duidelijk (geen reden verzonnen)", [], ["Ga langs de rand helemaal omlaag.", "Volg de rand tot je niet lager kunt."], "geen"),
       "12": F("boven-onder-verwisseld", "boven-onder", "haalde bovenaan en onderaan door elkaar", ["De 12 staat juist bovenaan.", "Dat is het hoogste punt. De 12 staat bovenaan."], ["Ga langs de rand helemaal omlaag.", "We zoeken het laagste punt. Volg de rand helemaal naar beneden."], "geen"),
@@ -522,9 +523,9 @@ export const UITLEGVRAGEN: Vraag[] = [
   },
   {
     id: "stap9-na-6", waar: "uitleg, stap 9 (wat komt na de 6?)", vraag: ["Zoek de 6 op de klok.", "Welk getal komt daarna?"], opties: ["5", "7", "8"], goed: "7",
-    opnieuw: ["Welk getal komt na de 6?", "Wat denk je nu? Welk getal komt na de 6?"], naGoed: ["Van de 6 ga je deze kant op, naar de 7."], samen: ["Van de 6 ga je 1 getal verder, naar de 7 met de gele rand."],
+    opnieuw: ["Welk getal komt na de 6?", "Wat denk je nu? Welk getal komt na de 6?"], naGoed: ["Ja, na de 6 komt de 7."], samen: ["Na de 6 komt de 7. Die heeft nu de gele rand."],
     fouten: {
-      "5": F("verkeerde-richting", "voor-na", "nam het getal ervoor in plaats van erna", ["De 5 komt voor de 6.", "De 5 staat ervoor, niet erna."], ["Erna betekent: deze kant op. Ga verder, de kant op van de blauwe pijl.", "Het getal erna is de andere kant op. Kijk maar naar de blauwe pijl."], "pijl-6-7"),
+      "5": F("verkeerde-richting", "voor-na", "nam het getal ervoor in plaats van erna", ["De 5 komt voor de 6.", "De 5 staat ervoor, niet erna."], ["Erna gaat de kant van de blauwe pijl op. Volg de pijl maar.", "Het getal erna is de andere kant op. Kijk maar naar de blauwe pijl."], "pijl-6-7"),
       "8": F("een-te-veel", "te-ver", "telde 1 te veel (2 getallen verder)", ["Je ging 2 getallen verder.", "Je sprong over een getal heen."], ["Het getal erna staat er meteen achter.", "We zoeken het getal dat er meteen achter komt."], "geen"),
     },
   },
@@ -532,17 +533,17 @@ export const UITLEGVRAGEN: Vraag[] = [
     id: "stap10-na-12", waar: "uitleg, stap 10 (wat komt na de 12?)", lastig: true, vraag: ["Nu wordt het moeilijker.", "Wat komt er na de 12?"], opties: ["1", "11", "13"], goed: "1",
     opnieuw: ["Welk getal komt na de 12?", "Wat denk je nu? Welk getal komt na de 12?"], naGoed: ["Na de 12 begint de klok weer bij de 1."], samen: ["Na de 12 begint de klok weer opnieuw, bij de 1 met de gele rand."],
     fouten: {
-      "13": F("doortellen-na-12", "door-na-12", "telde door zoals op een getallenlijn (13 na 12)", ["Op een getallenlijn komt de 13 na de 12, dat snap ik.", "Bij tellen komt daarna de 13, dat klopt.", "Je telde door, zoals op de getallenlijn."], ["Maar zo'n groot getal staat niet op de klok. Ga verder, de kant op van de blauwe pijl.", "Maar de klok heeft geen hogere getallen. Kijk maar naar de blauwe pijl."], "pijl-12-1"),
+      "13": F("doortellen-na-12", "door-na-12", "telde door zoals op een getallenlijn (13 na 12)", ["Je dacht aan een getallenlijn. Daar komt de 13 na de 12.", "Bij tellen komt daarna de 13, dat klopt.", "Je telde door, zoals op de getallenlijn."], ["Maar zo'n groot getal staat niet op de klok. Ga verder, de kant op van de blauwe pijl.", "Maar de klok heeft geen hogere getallen. Kijk maar naar de blauwe pijl."], "pijl-12-1"),
       "11": F("verkeerde-richting", "voor-na", "nam het getal ervoor in plaats van erna", ["De 11 komt voor de 12.", "De 11 staat ervoor, niet erna."], ["We zoeken het getal erna. Ga verder, de kant op van de blauwe pijl.", "Het getal erna is de andere kant op. Kijk maar naar de blauwe pijl."], "pijl-12-1"),
     },
   },
   {
-    id: "stap11-lange-telt", waar: "uitleg, stap 11 (wat telt de grote wijzer?)", vraag: ["De ene wijzer telt de minuten. De andere wijst het uur aan.", "Wat telt de grote wijzer?"], opties: ["de minuten", "de uren"], goed: "de minuten",
-    opnieuw: ["Wat telt de grote wijzer?", "Wat telt de grote wijzer, denk je?"], naGoed: ["De grote wijzer telt de minuten."], samen: ["De grote wijzer gaat snel rond. Hij telt de minuten."],
+    id: "stap11-lange-telt", waar: "uitleg, stap 11 (wat telt de grote wijzer?)", vraag: ["Elke wijzer heeft een eigen taak.", "Wat telt de grote wijzer?"], opties: ["de minuten", "de uren"], goed: "de minuten",
+    opnieuw: ["Wat telt de grote wijzer?", "Wat telt de grote wijzer, denk je?"], naGoed: ["Ja, met de grote wijzer tel je de minuten."], samen: ["De grote wijzer gaat snel rond. Hij telt de minuten."],
     fouten: { "de uren": F("wijzers-verwisseld", "lang-is-uur", "dacht: een uur duurt lang, dus de grote wijzer telt de uren", ["Dat begrijp ik wel: een uur duurt lang.", "Dat snap ik: een uur duurt lang."], ["Kijk hoe snel de grote wijzer straks draait.", "Maar de grote wijzer draait juist heel snel rond."], "licht-minuut") },
   },
   {
-    id: "stap12-lange-naam", waar: "uitleg, stap 12 (hoe heet de wijzer die de minuten telt?)", vraag: ["Deze paarse wijzer telt de minuten.", "Hoe heet hij?"], opties: ["de grote wijzer", "de kleine wijzer"], goed: "de grote wijzer",
+    id: "stap12-lange-naam", waar: "uitleg, stap 12 (hoe heet de wijzer die de minuten telt?)", vraag: ["Kijk naar deze paarse wijzer.", "Hoe heet hij?"], opties: ["de grote wijzer", "de kleine wijzer"], goed: "de grote wijzer",
     /* De vraag opnieuw noemt de naam niet: "Hoe heet de grote wijzer?" verklapte het antwoord (15.17; 18 november 2026). */
     opnieuw: ["Hoe heet deze paarse wijzer?", "Hoe heet de wijzer die de minuten telt?"], samen: ["Deze lange wijzer is de grote wijzer.", "Hij telt de minuten."],
     fouten: { "de kleine wijzer": F("wijzers-verwisseld", "namen", "haalde de namen van de wijzers door elkaar", ["De kleine wijzer is de korte.", "De kleine wijzer is korter dan deze."], ["Deze wijzer is lang.", "Kijk hoe lang deze paarse wijzer is."], "licht-minuut") },
@@ -559,8 +560,8 @@ export const UITLEGVRAGEN: Vraag[] = [
     opties: [String(uur), String(((uur + 5) % 12) + 1), "12"], goed: String(uur), fouten: heleKlok(uur, [uur, ((uur + 5) % 12) + 1, 12], false),
   })),
   {
-    id: "stap15-grote-steeds", waar: "uitleg, stap 15 (waar stond de grote wijzer steeds?)", kijk: true, vraag: ["Waar stond de grote wijzer elke keer?"], opties: ["6", "12"], goed: "12",
-    opnieuw: ["Waar stopte de grote wijzer?", "Waar stopte de grote wijzer, denk je?"], naGoed: ["Elke keer recht omhoog, naar de {12:paars}."], samen: ["De grote wijzer wijst recht omhoog, naar de {12:paars} met de gele rand."],
+    id: "stap15-grote-steeds", waar: "uitleg, stap 15 (waar stond de grote wijzer steeds?)", kijk: true, vraag: ["Naar welk getal wees de grote wijzer steeds?"], opties: ["6", "12"], goed: "12",
+    opnieuw: ["Waar stopte de grote wijzer?", "Waar stopte de grote wijzer, denk je?"], naGoed: ["Hij stond steeds bovenaan, bij de {12:paars}."], samen: ["De grote wijzer wijst recht omhoog, naar de {12:paars} met de gele rand."],
     fouten: { "6": F("verkeerde-wijzer", "korte-wijzer", "keek naar de kleine wijzer, die nu bij de 6 staat", bijKleine(6, true), ["Let goed op de grote wijzer.", "We kijken nog een keer. Let op de grote wijzer."], "licht-minuut") },
   },
   /* Stap 16: de 2 uitlegvragen van de oude les squla-klok-hoelaat-1 (uitlegHeel), met dezelfde keuzes. */
@@ -576,8 +577,8 @@ export const UITLEGVRAGEN: Vraag[] = [
   {
     id: "stap18-strik", waar: "uitleg, stap 18 (half 8: is het 7 uur?)", lastig: true, vraag: ["Kijk heel goed naar deze klok.", "Is het nu {7:oranje} uur?"], opties: ["Ja", "Nee"], goed: "Nee",
     opnieuw: ["Is het nu {7:oranje} uur?", "Wat denk je nu? Is het {7:oranje} uur?"],
-    naGoed: ["Bij een heel uur wijst de grote wijzer recht omhoog. Deze wijst naar beneden.", "De kleine wijzer is de {7:oranje} al voorbij, maar nog niet bij de {8:oranje}."],
-    samen: ["Bij een heel uur wijst de grote wijzer recht omhoog. Deze wijst naar beneden.", "De kleine wijzer is de {7:oranje} al voorbij, maar nog niet bij de {8:oranje}.", "Dus zo laat is het nog niet."],
+    naGoed: ["Deze grote wijzer staat onderaan, niet bovenaan bij de {12:paars}.", "De kleine wijzer staat tussen de {7:oranje} en de {8:oranje} in."],
+    samen: ["Deze grote wijzer staat onderaan, niet bovenaan bij de {12:paars}.", "De kleine wijzer staat tussen de {7:oranje} en de {8:oranje} in.", "Dus zo laat is het nog niet."],
     fouten: { Ja: F("geen-heel-uur", "geen-heel-uur", "keek alleen naar de kleine wijzer bij de 7, niet naar de grote", ["Je keek naar de kleine wijzer bij de {7:oranje}.", "Je zag de kleine wijzer bij de {7:oranje}."], ["Kijk ook naar de grote wijzer. Bij een heel uur wijst die recht omhoog.", "Let ook op de grote wijzer. Die licht nu op."], "licht-minuut") },
   },
 ];
@@ -587,9 +588,9 @@ export const KLOKKEN = [
   /* Sara 20 nov 2026 (15.36): bij deze klokken staat alleen de bus in beeld, geen bakkerij. Was: "De bezorgbus staat
      klaar bij de bakkerij." (klok 1 en klok 6). */
   { uur: 1, opties: [1, 9, 8], zin: "De bezorgbus staat klaar.", ding: "bezorgbus", plek: "naast", naspeel: "laden" },
-  { uur: 12, opties: [12, 10, 11], zin: "De zon staat hoog aan de hemel.", ding: "zon", plek: "hoog" },
+  { uur: 12, opties: [12, 9, 11], zin: "De zon staat hoog aan de hemel.", ding: "zon", plek: "hoog" },
   { uur: 1, opties: [2, 12, 1], zin: "De bus rijdt weer terug.", ding: "bezorgbus", plek: "naast", naspeel: "rijden" },
-  { uur: 4, opties: [6, 4, 5], zin: "De zon staat al lager.", ding: "zon", plek: "laag" },
+  { uur: 4, opties: [9, 4, 5], zin: "De zon staat al lager.", ding: "zon", plek: "laag" },
   { uur: 11, opties: [11, 7, 8], zin: "Kijk, de bakkerij is open. De broodjes zijn klaar.", ding: "bakkerij", plek: "sfeer" },
   { uur: 7, opties: [7, 11, 6], zin: "De bezorgbus staat weer klaar.", ding: "bezorgbus", plek: "naast", naspeel: "laden", weetje: "Vroeg in de ochtend begint de dag." },
   { uur: 8, opties: [8, 9, 1], zin: "De bezorgbus vertrekt.", ding: "bezorgbus", plek: "naast", naspeel: "wegrijden" },
@@ -625,8 +626,8 @@ export const KLOKVRAGEN: Vraag[] = KLOKKEN.map((k, i) => {
  */
 export const EXTRAVRAGEN: Vraag[] = [
   {
-    id: "tussendoor-welke-wijzer", waar: "oefenblok, tussendoor (stap 19): na de eerste klok", kijk: true, vraag: ["Welke wijzer liet het uur zien?"], opties: ["de kleine wijzer", "de grote wijzer"], goed: "de kleine wijzer",
-    opnieuw: ["Welke wijzer liet het uur zien, denk je?", "Wat denk je nu? Welke wijzer liet het uur zien?"],
+    id: "tussendoor-welke-wijzer", waar: "oefenblok, tussendoor (stap 19): na de eerste klok", kijk: true, vraag: ["Naar welke wijzer kijk je voor het uur?"], opties: ["de kleine wijzer", "de grote wijzer"], goed: "de kleine wijzer",
+    opnieuw: ["Naar welke wijzer kijk je voor het uur, denk je?", "Wat denk je nu? Naar welke wijzer kijk je voor het uur?"],
     samen: ["De kleine wijzer laat het uur zien."],
     fouten: { "de grote wijzer": F("wijzers-verwisseld", "tussendoor-uur", "dacht dat de grote wijzer het uur laat zien", ["De grote wijzer staat bij de {12:paars}.", "De grote wijzer wees naar de {12:paars}."], ["Het uur lees je bij de andere wijzer, die nu oplicht.", "Het uur stond bij de andere wijzer. Die licht nu op."], "licht-uur") },
   },

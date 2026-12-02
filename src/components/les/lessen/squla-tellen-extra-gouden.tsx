@@ -33,6 +33,7 @@ import { eindzin } from "../eindzinnen";
 import { zegTelwoord, zetTestAntwoord } from "./squla-hulp";
 import { maakBasis, schud, type Fout } from "./squla-extra-basis";
 import { deeltStuk, maakKiezer } from "./nooit-dubbel";
+import { zegPerLicht } from "./licht-per-zin";
 import {
   ALLE_FRUIT,
   LIJST,
@@ -135,6 +136,21 @@ function aantalZin(l: Lesgids, r: ReturnType<typeof TELREACTIE>, lofZin: string)
   return z;
 }
 
+/**
+ * S89 (Sara, 2 dec 2026): noemt Bliepo een soort fruit ("Peren? Daar tel ik er 6.", "Tel de peren en de pruimen."), dan
+ * krijgt precies dat fruit de felle rand, alleen zolang hij die zin zegt. `gekozen`: het fruit waar "daar" / "dat fruit"
+ * naar wijst (de soort die het kind koos). Noemt de zin geen fruit: niets.
+ */
+function fruitLicht(cellen: ExtraCel[], zin: string, gekozen: Fruit | null = null): boolean[] | null {
+  const t = zin.toLowerCase();
+  const soorten = ALLE_FRUIT.filter((f) => t.includes(f.naam)).map((f) => f.soort as string);
+  if (gekozen && !soorten.includes(gekozen.soort) && /\b(daar|dat fruit|ik tel er|tel ik er|dat zijn er|weer net)\b/i.test(zin)) soorten.push(gekozen.soort);
+  if (!soorten.length) return null;
+  const idx = indicesVan(cellen, soorten);
+  return cellen.map((_, i) => idx.includes(i));
+}
+const fruitLichtZet = (l: Lesgids) => (x: unknown) => zet(l, { licht: (x as boolean[] | null) ?? [] });
+
 /* ---------- samen tellen (2e fout bij stap 5 en 6): het kind tikt elk stuk fruit, Bliepo telt mee ---------- */
 
 async function samenTellen(l: Lesgids, v: { id: string; rooster: Rooster }, idx: number[], o: { tik: string; hand: string; klaar: (n: number) => string; zelf: (n: number) => string; kleur: (n: number, i: number) => string }) {
@@ -221,6 +237,7 @@ async function soortVraag(l: Lesgids, v: SoortVraag, eerste: boolean) {
     zinnen,
     eerste,
     fout: (x) => kiesFout(x, fouten[vanNaam(x).soort]),
+    licht: { van: (x, zin) => fruitLicht(cellen, zin, vanNaam(x)), zet: fruitLichtZet(l) },
     bijGoed: async (poging, lofZin) => {
       /* Draaiboek §3 B.1: alle nummers 1 t/m N tegelijk in de vakjes (leesvolgorde), de andere soorten dof. */
       zet(l, { ...metNummers(cellen, goedIdx), stipjes: false, goed: B.st(l).goed });
@@ -266,6 +283,7 @@ async function tweeVraag(l: Lesgids) {
     zinnen: [ZIN.vraagTwee(TWEE.a, TWEE.b)],
     raster: false,
     fout: (x) => kiesFout(x, fouten[x]),
+    licht: { van: (_x, zin) => fruitLicht(cellen, zin), zet: fruitLichtZet(l) },
     bijGoed: async (poging, lofZin) => {
       zet(l, { ...metNummers(cellen, idx), stipjes: false, goed: B.st(l).goed });
       if (poging === 1) await B.zegDoor(l, lofZin, aantalZin(l, TELREACTIE_TWEE(TWEE.n, TWEE.a, TWEE.b), lofZin));
@@ -431,14 +449,17 @@ async function opdrachtRonde(l: Lesgids, c: RondeKeuze) {
     const fz = B.foutZinnen(l, f, poging, eerder).filter(Boolean);
     if (poging === 2 && sleutel === eersteX && fz[0] === f.eerste && f.weer.length) fz.splice(0, fz.length, ...f.weer);
     B.log(l, "reactie", { soort: `fout${poging}`, vraag: c.id, x: sleutel, denkfout: f.code, zin: fz.join(" ") });
+    /* S89: noemt de zin een soort fruit ("Je zette 5 peren neer.", "De appels kloppen, kijk nu naar de pruimen."), dan
+       licht precies dat fruit in de vakjes op zolang Bliepo die zin zegt. */
+    const metLicht = (...z: string[]) => zegPerLicht(z, (zin) => fruitLicht(cellen, zin), fruitLichtZet(l), (...y) => B.zegDoor(l, ...y));
     if (poging === 1) {
       /* 1e fout: de eerste zin (vinkje en handje uit; vanzelf door), dan de hint terwijl het kind weer mag tikken (15.27). */
-      await B.zegDoor(l, fz[0]);
+      await metLicht(fz[0]);
       zin = B.zegOpdracht(l, fz.slice(1).join(" "));
       eerder = f;
       eersteX = sleutel;
     } else {
-      await B.zegDoor(l, ...fz);
+      await metLicht(...fz);
       await B.zegDoor(l, variant("maakHelp", ZIN.maakHelp));
       await c.samen(cellen, tel);
       return B.noteer(l, c.id, "samen");
@@ -482,7 +503,7 @@ async function lijstRonde(l: Lesgids) {
     lijst: lijstRegels(),
     verfKiezen: true,
     startVerf: null,
-    opdracht: [ZIN.lijstOpdracht],
+    opdracht: [ZIN.lijstStart()],
     handZin: variant("maakHand", ZIN.lijstHand),
     handZinKies: variant("lijstHandKies", ZIN.lijstHandKies),
     tel,
@@ -565,7 +586,7 @@ const gouden: Lesdraaiboek = {
       void l.zeg().catch(() => {});
       toon(l, LIJST.rooster, { lijst: lijstRegels(), verf: null, verfKiezen: true });
       speelLesgeluid("verschijn");
-      await B.zegDoor(l, ZIN.lijstOvergang());
+      /* S86 (2 dec 2026): geen apart overgangsscherm meer; het lijstje en de opdracht zijn samen 1 stuk (ZIN.lijstStart). */
       await lijstRonde(l);
     }
 

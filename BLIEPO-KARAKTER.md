@@ -358,7 +358,7 @@ Voorbeeld (gouden klokles, staat in FOUTTABEL-squla-klok-gouden.md): klok op 3 u
 **Gebruiksnoot:** alleen bij een fout waarvan de fouttabel zegt: denkfout **niet duidelijk**. Daarna komt altijd een **algemene hint** bij deze vraag (uit de fouttabel). Bliepo noemt geen reden. Niet 2 keer achter elkaar dezelfde zin, en binnen 1 vraag nooit 2 keer dezelfde. Geen naam. Dit rijtje is een uitzondering op "geen vast lijstje bij een fout" (besluit Sara, 5e ronde; BOUWREGELS 5.11) en valt buiten het herhalingsscript.
 
 1. Die is lastig, hè.
-2. We zoeken het samen.
+2. We zoeken het rustig uit. *(was: "We zoeken het samen.": daarna komt alleen een hint, niet samen zoeken; keurder B, 1 dec 2026, S13)*
 3. Ik help je een stukje.
 4. Goed dat je het probeert.
 5. Ik kijk even met je mee. *(was: "Kom, we kijken samen.": daarna komt alleen een hint, niet samen kijken; 30 nov 2026)*
@@ -368,7 +368,7 @@ Voorbeeld (gouden klokles, staat in FOUTTABEL-squla-klok-gouden.md): klok op 3 u
 9. Rustig maar, we doen het stap voor stap.
 10. Probeer het nog 1 keer, met een tip.
 11. Even in mijn geheugen kijken… ik heb een tip! *(robot)*
-12. Mijn geheugen zegt: samen lukt dit vast. *(robot)*
+12. Mijn geheugen zegt: dit lukt jou vast. *(robot)* *(was: "… samen lukt dit vast.": idem, S13)*
 13. Ik weet iets wat je helpt. *(was: "Ik weet een hulpje voor jou.")* *(robot-plek)*
 
 Telling: 13 zinnen, waarvan 3 robotzinnen. *(19 november 2026, Ronde 51 punt 12: gelijk gemaakt aan de code. "Er is nog een betere keuze." en "Ik zie een andere die beter past." zijn weg: ze verklapten bijna dat er een betere keuze is, en de code gebruikte ze niet. Reden in WEGGEHAALD.md.)*

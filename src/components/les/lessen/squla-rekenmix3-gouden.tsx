@@ -33,6 +33,7 @@ import { EIND_TIK_KAART, eindzin } from "../eindzinnen";
 import { BEVESTIG, LOF, LOF_KIJK_INDEX, MOMENT, NAAM_GROET, NAAM_LOF, ONDUIDELIJK, ONDUIDELIJK_NOG_1_KEER, OVERGANG, RM3, SPLITSREACTIE_3, SPLITSREACTIE_JA, VRAGEN, WISSEL_3, binnenIdx, buitenIdx, deeltStuk3, foutReactie3, fouten3, gk, hard4, herhaling4, metNaam, opnieuw3, past4, plekken, type Fout, type Fout3, type Rijtje, type Vraag3 as Rmvraag } from "./squla-rekenmix3-gouden-zinnen";
 import { maakKiezer } from "./nooit-dubbel";
 import { alleenBijKeuze } from "./squla-klok-gouden-zinnen";
+import { zegSamenMetLicht } from "./squla-zeg-samen";
 
 const LES_ID = "squla-rekenmix-mix3-4-gouden";
 
@@ -55,7 +56,7 @@ const VANGNET_MS = 20000;
 /* ---------- staat per les ---------- */
 
 type Uitkomst = "goed" | "naFout" | "samen";
-type Staat = { vorige: Map<Rijtje, number>; zinNr: number; robotNr: number; naamVraag: number; naamKeer: number; namen: number; opRij: number; momenten: Set<string>; haak: number; goed: number; fout: number; vraag: number; laatste: boolean; eerste: Map<string, Uitkomst>; vraagFouten: Map<string, string[]>; alleDenkfouten: string[]; log: unknown[]; robotTel: boolean; telVorige: number };
+type Staat = { vorige: Map<Rijtje, number>; zinNr: number; robotNr: number; naamVraag: number; naamKeer: number; namen: number; opRij: number; momenten: Set<string>; haak: number; goed: number; fout: number; vraag: number; laatste: boolean; eerste: Map<string, Uitkomst>; vraagFouten: Map<string, string[]>; alleDenkfouten: string[]; log: unknown[]; robotTel: boolean; telVorige: number; /** S89: de vraag waar Bliepo nu over praat (voor het licht). */ lichtV?: Rmvraag };
 const STAAT = new WeakMap<Lesgids, Staat>();
 const st = (l: Lesgids): Staat => {
   let s = STAAT.get(l);
@@ -254,13 +255,33 @@ function zegOpdracht(l: Lesgids, zin: string): Promise<void> {
 }
 
 /** De keuzeknoppen tegelijk met de zinnen (de vraag, of bij de 2e poging de hint). Een tik tijdens de zin telt. */
-async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[]): Promise<string> {
+async function vraagMetKnoppen(l: Lesgids, opties: string[], zinnen: string[], lichtUit?: () => void, v?: Rmvraag): Promise<string> {
   const p = l.kies(opties, { direct: true, weetniet: false });
   log(l, "vraag", { zin: zinnen.join(" "), opties });
   /* De vraag is 1 uiting: tikt het kind al tijdens de 1e zin, dan begint Bliepo niet alsnog aan de 2e. */
-  const z = zeg(l, zinnen.join(" "));
+  /* S89 (Sara, 2 dec 2026): per zin licht op wat die zin noemt (de hint de dingen buiten, de vraag de doos), en alleen
+     zolang Bliepo die zin zegt. Was: wat de eerste hintzin noemde, ook tijdens de vraag erna. */
+  const lichten = v ? zinnen.map((x) => JSON.stringify(lichtVan(v, x))) : [];
+  const wisselt = !!v && zinnen.length > 1 && new Set(lichten).size > 1 && !!l.zegBijOpdracht;
+  if (v && !wisselt) zet(l, lichtVan(v, zinnen.join(" ")));
+  let tikt = false;
+  const z: Promise<void> = wisselt
+    ? (async () => {
+        const eerder: string[] = [];
+        for (const zin of zinnen) {
+          if (tikt) return;
+          zet(l, lichtVan(v as Rmvraag, zin));
+          await (eerder.length ? l.zegBijOpdracht!(eerder, zin) : zeg(l, zin));
+          eerder.push(zin);
+        }
+      })()
+    : zeg(l, zinnen.join(" "));
   z.catch(() => {});
+  if (v) void z.then(() => lichtUit?.(), () => {});
   const eerst = await Promise.race([z.then(() => "gezegd" as const), p.then(() => "getikt" as const)]);
+  tikt = eerst === "getikt";
+  /* S44 (keurder B, 1 dec 2026): wat de hint noemt licht alleen op terwijl Bliepo praat; daarna (of na een tik) is het weer uit. */
+  lichtUit?.();
   const klaar = eerst === "gezegd" ? performance.now() : null;
   if (klaar) log(l, "vraag-klaar");
   const x = (await p) ?? "";
@@ -280,6 +301,9 @@ const nieuwBijVraag = (l: Lesgids) => (z: string) => !gezegd(l).some((x) => deel
 async function zegDoorVraag(l: Lesgids, sleutel: string, zinnen: readonly string[]) {
   const z = variant(sleutel, zinnen, nieuwBijVraag(l));
   gezegd(l).push(z);
+  /* S89 (Sara, 2 dec 2026): noemt Bliepo de doos of de dingen buiten, dan licht dat op zolang hij het zegt; anders niets. */
+  const v = st(l).lichtV;
+  if (v) return zegMetLicht(l, v, [z]);
   return zegDoor(l, z);
 }
 
@@ -316,16 +340,19 @@ function lichtVan(v: Rmvraag, zin: string): Partial<GoudenRekenmixProps> {
   } else if (/verstopt|niet ziet|\bin (de|het) /i.test(zin)) {
     licht.push(0);
     if (!been.includes("vraag")) been.push("vraag");
+  } else if (/\buit (de|het) |gaat open/i.test(zin)) {
+    /* S89 (2 dec 2026): "Nu komen de ballen uit de doos", "De doos gaat open": de doos licht op (niet het vraagteken). */
+    licht.push(0);
   }
   if (/allemaal|alle .* samen|zijn er samen|tot \{?\d/i.test(zin)) been.push("tot");
+  /* S89: "Begin bij 3", "Tel verder vanaf 3": het deel dat je ziet (het rondje met 3). */
+  if (/begin bij|vanaf/i.test(zin) && !been.includes("deel")) been.push("deel");
   return { licht, lichtBeen: been };
 }
 /** Zinnen na elkaar; bij elke zin licht op wat hij noemt (het licht verhuist mee). */
 async function zegMetLicht(l: Lesgids, v: Rmvraag, zinnen: string[]) {
-  for (const z of zinnen.filter(Boolean)) {
-    zet(l, lichtVan(v, z));
-    await zegDoor(l, z);
-  }
+  /* S86 (Sara, 2 dec 2026): de zinnen samen op 1 scherm (hooguit 3), het licht nog per zin (was: elke zin een eigen scherm). */
+  await zegSamenMetLicht(l, zinnen, { zeg, zegDoor, log, doorNaMs: DOOR_NA_MS, licht: (z) => zet(l, z === null ? { licht: [], lichtBeen: [] } : lichtVan(v, z)) });
   zet(l, { licht: [], lichtBeen: [] });
 }
 
@@ -358,7 +385,13 @@ async function natellen(l: Lesgids, v: Rmvraag) {
   }
   zet(l, { licht: [] });
   log(l, "nageteld", { n: v.binnen });
-  await zegDoor(l, getikt ? variant("natellenKlaarSnel", RM3.natellenKlaarSnel(v)) : variant("natellenKlaar", RM3.natellenKlaar(v)));
+  const klaarZin = getikt ? variant("natellenKlaarSnel", RM3.natellenKlaarSnel(v)) : variant("natellenKlaar", RM3.natellenKlaar(v));
+  /* S89 (2 dec 2026): "Kijk, daar zijn ze" = de dingen die uit de doos kwamen; anders licht op wat de zin noemt (de doos). */
+  if (/\bdaar (is|zijn) /i.test(klaarZin)) {
+    zet(l, { licht: binnenIdx(v), lichtBeen: [] });
+    await zegDoor(l, klaarZin);
+    zet(l, { licht: [], lichtBeen: [] });
+  } else await zegMetLicht(l, v, [klaarZin]);
 }
 
 /**
@@ -459,6 +492,7 @@ async function samenTellen(l: Lesgids, v: Rmvraag) {
 async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<Uitkomst> {
   const s = st(l);
   s.vraag++;
+  s.lichtV = v;
   const opties = schud(v.keuzes).map(String);
   const fouten = fouten3(v);
   GEZEGD.set(l, []);
@@ -475,9 +509,11 @@ async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<U
   for (let poging = 1 as 1 | 2; poging <= 2; poging++) {
     zetTestAntwoord(goed);
     haak(l, { soort: "kies", opties, goed, poging, vraag: v.id, fout: v.keuzes.filter((k) => k !== v.binnen).map(String) });
-    /* De hint noemt iets (de dingen buiten, de doos, het vraagteken): dat licht op zolang de vraag er staat (15.61). */
-    zet(l, poging === 2 ? lichtVan(v, zinnen.slice(0, -1).join(" ") || zinnen.join(" ")) : { licht: [], lichtBeen: [] });
-    const x = await vraagMetKnoppen(l, opties, zinnen);
+    /* De hint noemt iets (de dingen buiten, de doos, het vraagteken): dat licht op terwijl Bliepo de hint zegt (15.61, S44:
+       alleen tijdens het praten, 1 ding: wat de eerste hintzin noemt; keurder B 1 dec 2026). */
+    /* S89 (2 dec 2026): het licht per zin staat nu in vraagMetKnoppen (ook de vraag zelf: "in de doos" = de doos). */
+    zet(l, { licht: [], lichtBeen: [] });
+    const x = await vraagMetKnoppen(l, opties, zinnen, () => zet(l, { licht: [], lichtBeen: [] }), v);
     zet(l, { licht: [], lichtBeen: [] });
     haak(l, null);
     await l.wacht(DENK_MS);
@@ -490,14 +526,14 @@ async function telVraag(l: Lesgids, v: Rmvraag, eersteVraag: boolean): Promise<U
         log(l, "reactie", { soort: "goed", vraag: v.id, zin: lof.join(" ") });
         /* Opnieuw doen na de beste kleur (15.60): geen samen natellen bij de eerste vraag. */
         if (eersteVraag && !l.zonderUitleg) {
-          await zegDoor(l, lof[0], variant("natellen", hard4(RM3.natellen(v), (z) => past4(lof[0], z))));
+          await zegMetLicht(l, v, [lof[0], variant("natellen", hard4(RM3.natellen(v), (z) => past4(lof[0], z)))]);
           await natellen(l, v);
-        } else await zegDoor(l, lof.join(" "));
+        } else await zegMetLicht(l, v, lof); /* S89: "in de doos" / "buiten" licht op zolang Bliepo het zegt */
         return noteer(l, v.id, "goed");
       }
       const z = bevestig(l);
       log(l, "reactie", { soort: "goed-na-fout", vraag: v.id, zin: z });
-      await zegDoor(l, z);
+      await zegMetLicht(l, v, [z]);
       return noteer(l, v.id, "naFout");
     }
     /* Geen fout-geluidje en geen rood op de keuze; alleen Bliepo's scherm kleurt rood (5.3). */

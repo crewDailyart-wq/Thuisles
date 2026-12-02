@@ -9,3 +9,9 @@
 [data-lettertype="figtree"] * {
   font-family: var(--font-figtree), "Figtree", system-ui, sans-serif !important;
 }
+
+/* Proef 2 dec 2026: Work Sans zoals Synthesis (alleen lessen in WORKSANS_PROEF in page.tsx). */
+[data-lettertype="worksans"],
+[data-lettertype="worksans"] * {
+  font-family: var(--font-worksans), "Work Sans", system-ui, sans-serif !important;
+}

@@ -19,6 +19,7 @@ const letter = Work_Sans({ subsets: ["latin"], weight: ["400", "500", "700", "80
   precies zoals ze waren tot Sara akkoord geeft. Zie letterproef.css.
 */
 const LETTERPROEF_LESSEN = ["squla-tellen-fruit-1"];
+const werkLetter = Work_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-worksans" });
 const proefLetter = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-figtree" });
 
 /*
@@ -60,10 +61,11 @@ export default async function Pagina({
   const bewerken = beheer === "1" && await lesbeheerActief();
   if (!zoekDraaiboek(les)) notFound();
   /* Sara heeft Figtree goedgekeurd (3 november 2026): alle nieuwe lessen (alle draaiboeken op deze pagina) gebruiken het. LETTERPROEF_LESSEN blijft staan als de oude proeflijst. */
-  const proef = true || LETTERPROEF_LESSEN.includes(les);
+  /* Proef 2 dec 2026: Sara wil hetzelfde lettertype als Synthesis (Work Sans, vrij te gebruiken: SIL Open Font License). Sara gaf op 2 dec akkoord: alle gouden lessen. Alle andere lessen houden Figtree. */
+  const proef = !/-gouden(-|$)/.test(les);
   return (
     /* De leestekst uit de stijlkiezer (/admin/stijl) geldt ook voor de les; zonder keuze blijft het Work Sans. */
-    <div className={proef ? `${letter.variable} ${proefLetter.variable}` : letter.variable} data-lettertype={proef ? "figtree" : undefined} style={{ ["--font-les" as string]: `var(--stijl-lettertype, ${letter.style.fontFamily})` }}>
+    <div className={proef ? `${letter.variable} ${proefLetter.variable}` : `${letter.variable} ${werkLetter.variable}`} data-lettertype={proef ? "figtree" : "worksans"} style={{ ["--font-les" as string]: `var(--stijl-lettertype, ${letter.style.fontFamily})` }}>
       <StijlVariabelen />
       <LesVoorbeeld id={les} naam={naam ?? ""} uitleg={process.env.NODE_ENV !== "production" && uitleg === "nee"} bewerken={bewerken} volgendeHref={volgendeHref} overzichtHref="/alle-lessen.html" onderwerpenHref="/voorbeeld/onderwerpen" snelEinde={snelEinde} lezen={lezen === "1"} />
     </div>
