@@ -151,14 +151,19 @@ export function maakBasis(LES_ID: string) {
   }
 
   /** Kies een zin uit een vast rijtje: nooit dezelfde als de vorige, robotzinnen niet kort na elkaar. */
+    const GEBRUIKT_LOF = new WeakMap<object, Map<Rijtje, Set<number>>>();
   function kies(l: Lesgids, r: Rijtje, zonder: number[] = []): string {
     const s = st(l);
     s.zinNr++;
     const vorige = s.vorige.get(r) ?? -1;
     const robotMag = s.zinNr - s.robotNr > 6;
-    const mag = r.zinnen.map((_, i) => i).filter((i) => i !== vorige && !zonder.includes(i) && (robotMag || !r.robot.includes(i)));
-    const keuze = mag.length ? mag : r.zinnen.map((_, i) => i).filter((i) => i !== vorige);
+    /* LOFZINNEN.md: een lofzin uit een `eenmaal`-rijtje komt in 1 les nooit 2 keer. */
+    const klaar = r.eenmaal ? (GEBRUIKT_LOF.get(l) ?? GEBRUIKT_LOF.set(l, new Map()).get(l)!) : null;
+    const al = klaar ? (klaar.get(r) ?? klaar.set(r, new Set()).get(r)!) : null;
+    const mag = r.zinnen.map((_, i) => i).filter((i) => i !== vorige && !zonder.includes(i) && !al?.has(i) && (robotMag || !r.robot.includes(i)));
+    const keuze = mag.length ? mag : r.zinnen.map((_, i) => i).filter((i) => i !== vorige && !zonder.includes(i));
     const i = keuze[Math.floor(Math.random() * keuze.length)] ?? 0;
+    al?.add(i);
     s.vorige.set(r, i);
     if (r.robot.includes(i)) s.robotNr = s.zinNr;
     return r.zinnen[i];
@@ -169,11 +174,13 @@ export function maakBasis(LES_ID: string) {
     const s = st(l);
     s.opRij++;
     const moment = (naam: keyof typeof MOMENT, nu: boolean) => {
-      if (!nu || s.momenten.has(naam)) return null;
-      s.momenten.add(naam);
+      /* LOFZINNEN.md: "meerdere goed achter elkaar" hooguit 2 keer per les (na 3, 5 of 7), de andere momenten 1 keer. */
+      const sleutel = naam === "drieOpRij" && s.momenten.has("drieOpRij") ? "drieOpRij2" : naam;
+      if (!nu || s.momenten.has(sleutel)) return null;
+      s.momenten.add(sleutel);
       return kies(l, MOMENT[naam]);
     };
-    let uit = moment("laatste", s.laatste) ?? moment("eerste", eerste) ?? moment("drieOpRij", s.opRij >= 3);
+    let uit = moment("laatste", s.laatste) ?? moment("eerste", eerste) ?? moment("drieOpRij", s.opRij === 3 || s.opRij === 5 || s.opRij === 7);
     if (!uit && s.naamKeer < 2 && s.namen < 2 && s.vraag - s.naamVraag >= 4 && s.opRij >= 2 && l.naam) {
       s.naamKeer++;
       s.naamVraag = s.vraag;

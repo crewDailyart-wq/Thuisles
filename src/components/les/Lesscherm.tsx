@@ -19,7 +19,7 @@ import { abonneerEersteTik, abonneerPraten, meldStemOnderweg, praatVos, stopPrat
 import { laadEindgeluiden, speelLesgeluid, zetGoedGeluidVervangen, zetLesgeluiden } from "@/lib/lesgeluiden";
 import { magGeluidSpelen, speelGeluid, zetGeluidenAan, type Geluidsplek } from "@/lib/reactiegeluid";
 import { abonneerBliepoScherm, huidigeBliepoScherm, zetKorteSchermkleur } from "@/lib/bliepo-scherm";
-import { isLofReactie, maakStilteKiezer } from "./lessen/stilte-bij-goed";
+import { isLofReactie, maakLofHerhaling, maakStilteKiezer } from "./lessen/stilte-bij-goed";
 import { GeluidjesKnop } from "./GeluidjesKnop";
 import { wachtOpBliepo } from "@/lib/bliepo-in-beeld";
 import { LosPraatknop } from "@/components/gesprek/Gesprek";
@@ -878,6 +878,7 @@ function Lesscherm({
     */
     const reactieAan = les.stemHeelUitpraten === true && les.id.includes("-gouden");
     const stilte = maakStilteKiezer();
+    const lofHerhaling = maakLofHerhaling();
     const GROEN_MS = 1000;
     let foutSindsGoed = false;
     let wachtGoed: { fout: boolean; t: number; timer: ReturnType<typeof setTimeout> } | null = null;
@@ -1024,7 +1025,7 @@ function Lesscherm({
       ...(les.vraagBoven || les.opdrachtInVlak ? { opdracht: (tekst: string | null) => zet((b) => ({ ...b, opdracht: tekst })) } : {}),
       /* Nergens meer "Tik op het vinkje." (30 oktober 2026, opdracht eigenaar: in alle lessen). */
       zeg: (...zinnen) => {
-        const z = zinnen.filter((zin) => zin && !/vinkje/i.test(zin));
+        const z = lofHerhaling(zinnen.filter((zin) => zin && !/vinkje/i.test(zin)));
         /* Bleef er niets over, dan blijft de vorige zin van Bliepo gewoon staan. */
         const gewoon = () => (z.length || !zinnen.length ? spreek(z) : Promise.resolve());
         if (!reactieAan) return gewoon();

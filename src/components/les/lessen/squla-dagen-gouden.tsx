@@ -266,7 +266,7 @@ function kies(l: Lesgids, r: Rijtje, zonder: number[] = [], sleutel: Rijtje | st
   s.zinNr++;
   const vorige = s.vorige.get(sleutel) ?? -1;
   /* Niet alleen niet 2 keer achter elkaar: ook geen zin die er net nog was (F7, 15.28). */
-  const recent = (s.recent.get(sleutel) ?? []).slice(-Math.max(1, Math.min(8, r.zinnen.length - 3)));
+  const recent = (s.recent.get(sleutel) ?? []).slice(-(r.eenmaal ? r.zinnen.length : Math.max(1, Math.min(8, r.zinnen.length - 3))));
   const robotMag = s.zinNr - s.robotNr > 6;
   /* "Nakijken" hooguit 2 keer per les, in lof, momenten en reacties samen (geleerd bij Splitsen). */
   const nakijkOp = s.nakijk >= 2;
@@ -285,11 +285,13 @@ function lofZinnen(l: Lesgids, v: Vraag, dag: number, eerste: boolean): string[]
   const s = st(l);
   s.opRij++;
   const moment = (n: keyof typeof MOMENT, nu: boolean) => {
-    if (!nu || s.momenten.has(n)) return null;
-    s.momenten.add(n);
+    /* LOFZINNEN.md: "meerdere goed achter elkaar" hooguit 2 keer per les (na 3, 5 of 7), de andere momenten 1 keer. */
+    const sleutel = n === "drieOpRij" && s.momenten.has("drieOpRij") ? "drieOpRij2" : n;
+    if (!nu || s.momenten.has(sleutel)) return null;
+    s.momenten.add(sleutel);
     return kies(l, MOMENT[n]);
   };
-  let lof = moment("laatste", s.laatste) ?? moment("eerste", eerste) ?? moment("drieOpRij", s.opRij >= 3);
+  let lof = moment("laatste", s.laatste) ?? moment("eerste", eerste) ?? moment("drieOpRij", s.opRij === 3 || s.opRij === 5 || s.opRij === 7);
   if (!lof && s.naamKeer < 2 && s.namen < 2 && s.vraag - s.naamVraag >= 4 && s.opRij >= 2 && l.naam) {
     s.naamKeer++;
     s.naamVraag = s.vraag;

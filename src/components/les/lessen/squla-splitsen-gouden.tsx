@@ -313,11 +313,13 @@ function lofZinnen(l: Lesgids, reactie: Rijtje, jaIndex: number[], robotIndex: n
   const s = st(l);
   s.opRij++;
   const moment = (naam: keyof typeof MOMENT, nu: boolean) => {
-    if (!nu || s.momenten.has(naam)) return null;
-    s.momenten.add(naam);
+    /* LOFZINNEN.md: "meerdere goed achter elkaar" hooguit 2 keer per les (na 3, 5 of 7), de andere momenten 1 keer. */
+    const sleutel = naam === "drieOpRij" && s.momenten.has("drieOpRij") ? "drieOpRij2" : naam;
+    if (!nu || s.momenten.has(sleutel)) return null;
+    s.momenten.add(sleutel);
     return kies(l, MOMENT[naam]);
   };
-  let lof = moment("laatste", s.laatste) ?? moment("eerste", eerste) ?? moment("drieOpRij", s.opRij >= 3);
+  let lof = moment("laatste", s.laatste) ?? moment("eerste", eerste) ?? moment("drieOpRij", s.opRij === 3 || s.opRij === 5 || s.opRij === 7);
   if (!lof && s.naamKeer < 2 && s.namen < 2 && s.vraag - s.naamVraag >= 4 && s.opRij >= 2 && l.naam) {
     s.naamKeer++;
     s.naamVraag = s.vraag;
@@ -1134,7 +1136,7 @@ async function samenTien(l: Lesgids, v: TienVraag, b: ReturnType<typeof tienOpbo
   zet(l, { uit: ["doos-doek"], goedIds: b.onder });
   await zegDoor(l, variant("samenDeel", ZIN.samenTienDoek(v)));
   await legZelf(l, spec, 1, b.rest - 1);
-  const z = zegOpdracht(l, b.rest === 1 ? "Sleep jij het ei naar het vak." : variant("samenRest", ZIN.samenTienRest));
+  const z = zegOpdracht(l, b.rest === 1 ? "Sleep jij het ei naar het vak?" : variant("samenRest", ZIN.samenTienRest));
   const slot = { ...spec, auto: b.rest - 1, hulp: { dicht: [], vast: b.rest - 1 } };
   zet(l, { s1: slot });
   const vn = vangnetKlok(l);
@@ -1522,7 +1524,7 @@ const gouden: Lesdraaiboek = {
       st(l).proefStap = null;
       if (!uitleg) for (const [vraag, uit, fouten] of proefStap) l.stap?.(hervatId(vraag), uit, fouten);
       if (!uitleg) {
-        await zegDoor(l, ZIN.proefGoed);
+        await zegDoor(l, variant("proefGoed", ZIN.proefGoed));
         vanaf = 2;
       } else {
         /* De vragen van de proef komen in de les opnieuw: hun uitkomst telt dan pas. Voor de balk telt een afgemaakte

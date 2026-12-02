@@ -227,6 +227,8 @@ export const eigenInvulling = (v: Vraag) => v.soort !== "typ";
 
 export const naamVan = (v: Vraag, id: string) => [...(v.kaarten ?? []), ...(v.losse ?? [])].find((k) => k.id === id)?.naam ?? id;
 const Hoofd = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+/** S92: bij de schilderijen gaat het om het schilderij, niet om de zon of de planeet zelf. */
+const sm = (naam: string) => `het schilderij met ${naam}`;
 const klein = (v: Vraag) => (v.thema === "tafels" ? "klein" : "smal");
 const groot = (v: Vraag) => (v.thema === "tafels" ? "groot" : "breed");
 /** "de kleinste tafel" / "het smalste muurtje" */
@@ -321,8 +323,8 @@ export const ZIN = {
   /** Bliepo zegt het getal bij elke tik (draaiboek §3 G.2). */
   telGetal: (n: number, kleur: string) => `${g(n, kleur)}.`,
   /** De schilderijen: Bliepo noemt per schilderij hoeveel tegels erachter zitten (de tegels zijn nu te zien). */
-  samenSchilderij: (naam: string, n: number): string[] => [`${Hoofd(naam)} hangt over ${g(n, "geel")} tegels.`, `Achter ${naam} zitten ${g(n, "geel")} tegels.`, `${Hoofd(naam)} is ${g(n, "geel")} tegels groot.`],
-  samenSchilderijSlot: (klein: string, groot: string): string[] => [`${Hoofd(klein)} hangt over de minste tegels. ${Hoofd(groot)} over de meeste.`, `De minste tegels zitten achter ${klein}. De meeste achter ${groot}.`],
+  samenSchilderij: (naam: string, n: number): string[] => [`${Hoofd(sm(naam))} hangt over ${g(n, "geel")} tegels.`, `Achter ${sm(naam)} zitten ${g(n, "geel")} tegels.`, `${Hoofd(sm(naam))} is ${g(n, "geel")} tegels groot.`],
+  samenSchilderijSlot: (klein: string, groot: string): string[] => [`${Hoofd(sm(klein))} hangt over de minste tegels. ${Hoofd(sm(groot))} over de meeste.`, `De minste tegels zitten achter ${sm(klein)}. De meeste achter ${sm(groot)}.`],
   samenTweeStap: ["Tik jij de 2 kaartjes aan die kloppen?", "Nu jij! Tik op de 2 kaartjes die kloppen."],
   samenTweeHand: ["Tik dit kaartje aan.", "Tik maar op dit kaartje."],
   /**
@@ -354,7 +356,7 @@ export const ZIN = {
     if (v.thema === "schilderij") {
       const kl = v.kaarten!.find((k) => k.label === "kleinst" && v.goed.split(",").includes(k.id))!.naam;
       const gr = v.kaarten!.find((k) => k.label === "grootst")!.naam;
-      return [`${Hoofd(kl)} is het kleinst, en ${gr} is het grootst.`, `Deze 2 kaartjes kloppen: ${kl} is het kleinst en ${gr} het grootst.`];
+      return [`${Hoofd(sm(kl))} is het kleinst, en ${sm(gr)} is het grootst.`, `Deze 2 kaartjes kloppen: ${sm(kl)} is het kleinst en ${sm(gr)} het grootst.`];
     }
     if (v.thema === "ruitjes") return [`En ${g(8, "geel")}! Net zoveel als blauw. Ze zijn dus even groot.`, `Alles geteld! Geel heeft ook ${g(8, "geel")} hokjes. Ze zijn even groot.`, `Geel heeft er ook ${g(8, "geel")}. Blauw en geel zijn dus even groot.`];
     if (v.thema === "matten") {
@@ -409,7 +411,7 @@ export function metenReactie(v: Vraag): Rijtje {
   if (v.thema === "schilderij") {
     const [kl, gr] = [v.kaarten!.find((k) => k.label === "kleinst" && v.goed.split(",").includes(k.id))!, v.kaarten!.find((k) => k.label === "grootst")!];
     return rij(
-      [`Ja, ${kl.naam} hangt over de minste tegels.`, `Ja, ${gr.naam} hangt over de meeste tegels.`, `${Hoofd(kl.naam)} is het kleinst, ${gr.naam} het grootst.`, `${Hoofd(gr.naam)} hangt over de meeste tegels.`, `Zie je, ${gr.naam} is groter dan ${kl.naam}.`, `Precies, ${kl.naam} hangt over de minste tegels.`, `Dat klopt, ${gr.naam} is het grootst.`],
+      [`Ja, ${sm(kl.naam)} hangt over de minste tegels.`, `Ja, ${sm(gr.naam)} hangt over de meeste tegels.`, `${Hoofd(sm(kl.naam))} is het kleinst, ${sm(gr.naam)} het grootst.`, `${Hoofd(sm(gr.naam))} hangt over de meeste tegels.`, `Zie je, ${sm(gr.naam)} is groter dan ${sm(kl.naam)}.`, `Precies, ${sm(kl.naam)} hangt over de minste tegels.`, `Dat klopt, ${sm(gr.naam)} is het grootst.`],
       [4],
     );
   }

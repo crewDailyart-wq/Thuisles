@@ -6,7 +6,7 @@ Gemaakt op 1 december 2026, op verzoek van Sara; bijgewerkt dezelfde dag. Elke o
 - Alleen opmerkingen van Sara **vanaf 27 oktober 2026** (over de nieuwe en de gouden lessen) tellen mee.
 - Spreken opmerkingen elkaar tegen, dan geldt altijd haar **nieuwste** besluit. Is niet zeker wat geldt, dan staat het onderaan bij **Vragen voor Sara**; niet gokken.
 - Bij elke bouw en elke controle loop je **alle** regels na, in **alle** gouden lessen (later alle lessen). Zoek op wat Sara **bedoelt**, niet alleen op dezelfde woorden.
-- **De S-nummers blijven altijd bij dezelfde regel.** Daarom staan ze per onderwerp niet op volgorde. Een nieuwe regel krijgt het volgende vrije nummer (nu S90). Een vervallen nummer wordt nooit opnieuw gebruikt.
+- **De S-nummers blijven altijd bij dezelfde regel.** Daarom staan ze per onderwerp niet op volgorde. Een nieuwe regel krijgt het volgende vrije nummer (nu S92). Een vervallen nummer wordt nooit opnieuw gebruikt.
 - **per les** = je kunt het in een les zien of horen. **werkwijze** = gaat over hoe Claude en de helpers werken.
 - Bron: datum van Sara's opmerking en/of het regelnummer in BOUWREGELS.md (BR) of FOUTEN-VOORBEELDEN.md (F).
 - Zinnenbestanden van de gouden lessen: `src/components/les/lessen/*gouden*` en `*extra*`. Zoek alleen in zinnen die Bliepo zegt of die in beeld komen (commentaar in de code telt niet).
@@ -555,6 +555,18 @@ Heeft het kind meerdere verbindingen gemaakt, dan wordt na het nakijken duidelij
 - Controle: speel met 1 goede en rest foute verbindingen, en met alles fout; kijk of elke verbinding de juiste kleur heeft en of elke foute som aan bod komt.
 - Bron: Sara 2 dec 2026 (schermfoto Plussommen, verbinden).
 
+**S92. Goed Nederlands: woorden die kloppen met de grammatica.** — per les
+- Sara (2 dec 2026, Plus bakkerij beginscherm): "Vandaag tellen we lekkers uit de bakkerij" is geen correct Nederlands. "Lekkers" is niet telbaar; zeg "wat lekkers" of "lekkernijen". Sara vroeg ook of dat wat Claude had gedaan grammaticaal klopte: nee, dat klopte niet.
+- Regel: elke zin die Bliepo zegt of die op het scherm staat moet grammaticaal kloppen en natuurlijk klinken. Gebruik alleen woorden die kinderen en leerkrachten echt zo zeggen.
+- Andere gezichten van dezelfde fout: een niet-telbaar woord als meervoud ("lekkers", "fruiten", "geld-en"); een verkeerd lidwoord (de/het); een bijwoord waar een zelfstandig naamwoord hoort ("lekker" voor "lekkers"); een werkwoord dat niet bij het zelfstandig naamwoord past ("tellen we eten" voor "tellen we het eten"); een zin die vertaald klinkt.
+- Controle: een aparte taalcontroleur leest alle zinnen van alle lessen (ook hints, reacties, uitleg, eindzinnen) en meldt twijfelgevallen met een betere zin.
+
+**S91. Algemene lofzinnen: alleen de 86 zinnen van Sara, en niets robotachtigs.** — per les
+- Sara (2 dec 2026): alle algemene lofzinnen staan letterlijk in `LOFZINNEN.md`. Bliepo praat als een echte, ervaren basisschoolleerkracht: warm, rustig, niet overdreven, niet kinderachtig. Hij is een robot om te zien, maar zegt nooit iets over zijn geheugen, groene scherm, robotbrein of robotgeluiden.
+- Regel: alleen zinnen uit LOFZINNEN.md als algemene lof; niets erbij verzinnen, niets veranderen. Per les geen lofzin 2 keer, naam hooguit 2 keer, hooguit 1 algemene lofzin per antwoordmoment, 3-op-rij hooguit 2 keer (na 3, 5 of 7, zonder het aantal te noemen), moeilijke vraag hooguit 1 keer, "snel" terughoudend en nooit een beloning. Eindscherm per percentage (100 / 70–<100 / 40–<70; onder 40 geen lof). Inhoudelijke feedback ("Ja, 3 en 4 is samen 7") blijft.
+- Andere gezichten van dezelfde fout: "Dat zet ik in mijn geheugen", "Mijn scherm wordt groen", "Even kijken… ja, goed!", "Bliep!", "Ik heb het nagekeken" (robot-uitspraken); een lofzin die niet past bij wat het kind deed; lof bij onder 40%.
+- Controle: zoek op betekenis in alle zinnenbestanden (ook reacties, hints, afscheid, eindzinnen) naar geheugen, scherm/groen, robot, brein, piep/bliep, batterij.
+
 **S90. Bliepo's reactie past bij wat het kind deed.** — per les
 - Sara (2 dec 2026, Getallenlijn): een kind tikt "Nee" op "Kun jij dit al?" en Bliepo zegt "Fijn, ik help je op weg." Dat is niet gepast: "Fijn" is blij en past bij "Ja", niet bij "Nee".
 - Regel: elke reactie klinkt passend bij het antwoord. Na "Nee" of "weet ik niet": rustig en geruststellend ("Geeft niks, we doen het samen."), nooit blij of lovend (Fijn, Mooi, Prima, Super, Wat goed). Na een fout antwoord geen lof; na een goed antwoord geen "Bijna". Na "Ja": blij mag.
@@ -584,7 +596,7 @@ Geen. Alle 85 regels steunen op opmerkingen of besluiten van Sara vanaf 27 oktob
 
 ## Tellingen en bronnen
 
-- **90 regels** (S1 t/m S90): 72 per les, 14 werkwijze. Allemaal met een bron vanaf 27 oktober 2026.
+- **92 regels** (S1 t/m S92): 74 per les, 14 werkwijze. Allemaal met een bron vanaf 27 oktober 2026.
 - **Opgelost met het nieuwste besluit:** het aantal vragen per les (de inhoud blijft die van Squla, er komt niets bij: S63; het verzoek van 26 nov om 10 tot 15 vragen heeft Sara zelf ingetrokken), de plek van de keuzes (S34, 30 nov), de witte rand (S24, 18 nov), de zinnen van Synthesis (S19, 19 nov), de naam van het kind (S20, 9 nov), helpers (S79, 27 nov). Telefoon en tablet blijven een latere fase; alleen "te kleine dingen groter" (S31) geldt nu.
 - **Niet als regel opgenomen** (te weinig context, geen regel uit te halen): "die je begon bij 40 en telde 7 verder" (4 nov) en "Plussommen 'Tik ze weer aan.'" (19 nov; is als losse reparatie al gedaan).
 - **Gelezen:** BOUWREGELS.md, FOUTEN-VOORBEELDEN.md (F1 t/m F36), KEUZES-VOOR-SARA.md (besluiten van Sara, Ronde 46 t/m 53), WEGGEHAALD.md, de geheugenbestanden, en Sara's eigen berichten uit 3 gesprekken: `8097bf69` (5 nov, helemaal), `b6c90e02` (5 nov, helemaal) en `898e19d0` (27 okt t/m 1 dec: 1 nov t/m 1 dec helemaal, 27 t/m 31 okt de korte berichten).

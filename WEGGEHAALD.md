@@ -1698,3 +1698,9 @@ Sara: bij verbinden wordt maar 1 foute som uitgelegd en je ziet niet welke verbi
 - Niets weggehaald, geen zinnen of antwoorden veranderd. In 20 lessen (alle behalve Plus bakkerij, dat ik zelf deed) licht nu per zin op wat Bliepo noemt, en gaat het licht uit zodra de zin klaar is. Kopieën van de bestanden van vóór deze wijziging: backups/voor-s89-20261202/.
 - Nieuw: licht-per-zin.ts. Aangepast: de 20 lesbestanden, squla-extra-basis.ts, vlak Meer-minder en vlak Minsommen.
 - Nog niet opgelost (keuzes voor Sara): licht blijft staan zolang het kind sleept of tikt (15.67); Meten noemt soms voorwerpen zonder licht; Huisnummers kan 2 huizen niet tegelijk laten oplichten; Splitsen extra kan delen en totaal niet tegelijk laten oplichten.
+
+## Lofzinnen (S91, 2 december 2026)
+- Alle algemene lofzinnen in de 21 gouden lessen zijn vervangen door Sara's 86 zinnen (LOFZINNEN.md).
+- Weggehaald (robotachtig): de zinnen over geheugen, het groene scherm, robotbrein en robotgeluiden; het rijtje robotzinnen in het eind van de Klok-les.
+- Klok: "Mooi! Dan proberen we er eerst 2." en "Wat goed! We beginnen met 2 klokken." zijn nu "Fijn! …"; "Je had ze allemaal meteen goed!" bij de bonusvraag is weg.
+- Back-up van vóór deze wijziging: commit 6f9076f op backup-squla.

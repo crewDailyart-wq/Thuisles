@@ -26,26 +26,27 @@ import { deeltStuk, maakKiezer, maakVorm, type Kiezer } from "./nooit-dubbel";
 
 /* ---------- een rijtje: zinnen, waarvan sommige robotzinnen ---------- */
 
-export type Rijtje = { zinnen: string[]; robot: number[] };
+export type Rijtje = { zinnen: string[]; robot: number[]; /** Lofzinnen (LOFZINNEN.md): in 1 les nooit 2 keer dezelfde zin uit dit rijtje. */ eenmaal?: boolean };
 const rij = (zinnen: string[], robot: number[] = []): Rijtje => ({ zinnen, robot });
+/** Een rijtje lofzinnen van Sara (LOFZINNEN.md): geen robotzinnen, en in 1 les nooit 2 keer dezelfde. */
+const lof = (zinnen: string[]): Rijtje => ({ zinnen, robot: [], eenmaal: true });
 
 /**
  * §3.1 Gewone lofzinnen. Zin 4 ("Dat heb je goed gezien, zeg!") alleen bij een kijkvraag. Robot: 31 t/m 40.
  * Ronde 51 punt 13 (19 november 2026): 9 zinnen warmer gemaakt op dezelfde plek (RIJTJES-RESULTAAT-WARMER.md).
  */
-export const LOF = rij(
-  ["Ja, dat is goed!", "Helemaal goed, knap van jou!", "Super gedaan!", "Dat heb je goed gezien, zeg!", "Knap gedaan!", "Ja, zo is het!", "Heel goed, ik ben blij!", "Wauw, goed zeg!", "Dat zit goed!", "Jij weet het!", "Precies goed!", "Goed zo, dat kun jij!", "Ja, die klopt!", "Mooi zo!", "Ja, die is het!", "Prima gedaan!", "Netjes gedaan, hoor!", "Klopt helemaal!", "Ja hoor, goed!", "Wat goed van jou!", "Top, daar word ik blij van!", "Heel knap!", "Zo doe je dat!", "Lekker bezig!", "Dat ging goed!", "Goed gekozen!", "Ja, dat is het goede antwoord!", "Helemaal raak!", "Dat weet jij al!", "Fijn, die is goed!", "Kijk, mijn scherm wordt er groen van!", "Mijn scherm is helemaal groen. Dat komt door jou!", "Inderdaad, zo moet het!", "Zie je, jij snapt het!", "Groen scherm! Die is goed.", "Dat stop ik in mijn geheugen: jij kunt dit!", "Mijn scherm straalt groen voor jou!", "Even kijken… ja, goed!", "Die bewaar ik in mijn geheugen. Fijn!", "Mijn scherm kleurt groen. Knap!"],
-  [30, 31, 32, 33, 34, 35, 36, 37, 38, 39],
-);
-export const LOF_KIJK_INDEX = 3;
+export const LOF = lof([
+  "Heel goed!", "Goed gezien!", "Ja, precies!", "Dat heb je goed gedaan!", "Dat klopt helemaal!", "Uitstekend!", "Ja hoor, helemaal goed!", "Goed gekozen!", "Goed zo!", "Helemaal goed!", "Heel netjes!", "Knap hoor!", "Dat heb je netjes gedaan!", "Inderdaad, heel goed!", "Ja hoor, die klopt!", "Ja, dat is goed!", "Precies het goede antwoord!", "Die heb je goed!", "Dat is juist!", "Kijk eens aan, helemaal goed!", "Knap gedaan!", "Lekker bezig!", "Hartstikke goed!", "Goed gedaan, hoor!", "Dat ging prima!", "Mooi zo!", "Netjes gedaan!", "Precies goed!", "Prima gedaan!", "Super gedaan!", "Top, die klopt!", "Wat goed van jou!", "Ja, helemaal juist!", "Zo doe je dat!",
+]);
+export const LOF_KIJK_INDEX = 1;
 /**
  * Ronde 51 punt 1 (19 november 2026, advies ja): "Goed gekozen!" (LOF) en "Gevonden!" (BEVESTIG) alleen als het kind
  * net op een keuzeknop tikte (l.kies), niet na tikken in het vlak, slepen of de wijzer zetten. Net als "Dat heb je goed
  * gezien." alleen bij een kijkvraag. De zinnen blijven op hun plek in het rijtje (zelfde index); ze worden alleen
  * overgeslagen. Gebruik: `kies(l, LOF, [..., ...alleenBijKeuze(l, LOF)])` en `kies(l, BEVESTIG, alleenBijKeuze(l, BEVESTIG))`.
  */
-export const LOF_KIES_INDEX = 25;
-export const BEVESTIG_KIES_INDEX = 5;
+export const LOF_KIES_INDEX = 7;
+export const BEVESTIG_KIES_INDEX = -1; /* de keuzezin "Gevonden!" is vervallen (LOFZINNEN.md) */
 const laatsteWasKeuze = new WeakMap<object, boolean>();
 const gevolgd = new WeakSet<object>();
 /**
@@ -75,24 +76,27 @@ export function alleenBijKeuze(l: object, r: Rijtje, keuze?: boolean): number[] 
   return [];
 }
 
+/** Proef goed, Ja-route (LOFZINNEN.md 11): voor Klok, Getallenlijn en Splitsen. */
+export const PROEF_GOED: string[] = ["Dit lukt jou al goed. We gaan verder.", "Dat gaat goed! Op naar de volgende.", "Dit kun je al. We gaan door!", "Mooi, dan gaan we verder oefenen.", "Kijk eens aan, je hebt het al door!", "Dit kun je al zelf. Knap!", "Goed gedaan! We gaan verder."];
+
 /** §3.2 Lof voor speciale momenten (per les hooguit 1 keer per soort). */
 export const MOMENT = {
-  drieOpRij: rij(["Al {3:wit} goed achter elkaar!", "{3:wit} keer op rij goed. Wauw!", "Het gaat lekker: al {3:wit} goed!", "{3:wit} keer goed! Dat zet ik in mijn geheugen."], [3]),
-  moeilijk: rij(["Dit was een moeilijke, en jij weet het!", "Wauw, ook de lastige is goed!", "Die was echt lastig. Knap van jou!", "Moeilijke vraag, groen scherm. Super!"], [3]),
-  eerste: rij(["Goed begin!", "De eerste is al goed!", "Zo, wat een goede start!", "Zie je, jij begint meteen goed!"], [3]),
-  laatste: rij(["De laatste is ook goed!", "Goed tot het eind!", "Ook de laatste klopt. Knap!", "De laatste vraag, en een groen scherm!"], [3]),
+  drieOpRij: lof(["Wat gaat dit goed!", "Je bent lekker bezig!", "Dit lukt jou al heel goed!", "Kijk eens aan, dat gaat lekker!"]),
+  moeilijk: lof(["Dat was een lastige vraag. Knap gedaan!", "Die was best moeilijk, en jij hebt hem goed!", "Heel knap! Dit was geen makkelijke vraag.", "Ook deze moeilijke vraag is gelukt. Goed gedaan!"]),
+  eerste: lof(["De eerste heb je al goed!", "Dat is een goed begin!", "Je begint meteen goed!", "Zo, dat is een mooie start!"]),
+  laatste: lof(["De laatste is ook goed!", "Ook de laatste heb je goed gedaan!", "Mooi, je sluit af met een goed antwoord!", "Ook deze klopt. Knap gedaan!"]),
 };
 
 /** §3.3 Lof met de naam (nooit bij een fout of na een fout; minstens 3 vragen ertussen; hooguit 2 keer per les). */
-export const NAAM_LOF = rij(["Goed zo, {naam}!", "Knap gedaan, {naam}!", "{naam}, dat is helemaal goed!", "Ja, {naam}, zo is het!", "Wat goed, {naam}!", "Jij weet het, {naam}!", "{naam}, mijn scherm wordt groen van jou!", "{naam}, dat zet ik in mijn geheugen!"], [6, 7]);
+export const NAAM_LOF = lof(["Heel goed, {naam}!", "Knap gedaan, {naam}!", "Wat goed, {naam}!", "Dat heb je goed gedaan, {naam}!", "Helemaal goed, {naam}!", "Goed bezig, {naam}!", "Netjes gedaan, {naam}!", "Goed zo, {naam}!"]);
 /* 2 dec 2026: alleen "Hoi {naam}!" (hooguit 3 korte zinnen op 1 scherm, zoals Synthesis; S86). Was: "Hoi {naam}! Fijn dat je er bent." */
 export const NAAM_GROET = "Hoi {naam}!";
 
 /** §3.4 Goed na een fout: alleen een korte bevestiging. Ronde 51 punt 13: plek 2, 3, 4 en 7 warmer (RIJTJES-RESULTAAT-WARMER.md). */
-export const BEVESTIG = rij(["Ja, nu is het goed.", "Nu heb je hem!", "Die is goed. Fijn!", "Zo is het. Goed doorgezet!", "Ja, nu klopt het.", "Gevonden!", "Nu zit het goed. Mooi!", "Ja, deze is het.", "Nu wordt mijn scherm groen.", "Inderdaad, nu is hij raak."], [8, 9]);
+export const BEVESTIG = lof(["Ja, nu klopt het!", "Precies, nu is het goed!", "Kijk, het is gelukt!", "Goed dat je het nog eens hebt geprobeerd!", "Mooi, nu klopt het helemaal!", "Het is je gelukt. Goed gedaan!", "Knap dat je hebt doorgezet!"]);
 
 /** §3.5 Heel snel geantwoord. */
-export const SNEL = rij(["Dat ging snel!", "Wat was jij snel!", "Snel en goed!"]);
+export const SNEL = lof(["Dat ging vlot!", "Die had je snel gevonden!", "Vlot én goed!"]);
 
 /** §4 Reactie op wat het kind koos, bij de klok (zin 4, half, past niet bij hele uren). */
 export const KLOKREACTIE = (uur: number) => rij([`Ja, de kleine wijzer staat op de {${uur}:oranje}.`, "Ja, de grote wijzer staat bovenaan, dus het is een heel uur.", `Ja, het is precies {${uur}:oranje} uur.`, `Inderdaad, de klok zegt {${uur}:oranje} uur.`, `Precies, het is {${uur}:oranje} uur.`, `Dat klopt, de kleine wijzer wijst naar de {${uur}:oranje}.`], [3]);
@@ -105,8 +109,8 @@ export const KLOKREACTIE = (uur: number) => rij([`Ja, de kleine wijzer staat op 
  * staat op zijn oude plek (robotplekken 7 en 8 gelijk); EINDE_AFSCHEID[i] hoort bij EINDE.zinnen[i] (null = geen afscheid).
  * Ronde 51 punt 13 (19 november 2026): plek 1, 7 en 8 zijn warmer (RIJTJES-RESULTAAT-WARMER.md).
  */
-export const EINDE = rij(["Goed gedaan!", "De les is klaar. Wat heb jij goed gewerkt!", "Klaar! Je hebt veel geoefend vandaag.", "Dat was de laatste. Fijn dat je meedeed!", "Je bent klaar. Ik vond het leuk met jou!", "Klaar! Wat heb je goed je best gedaan!", "Dat was de les. Ik vond het fijn.", "Alles is af. Wat ben jij goed bezig geweest!", "Deze les bewaar ik in mijn geheugen."], [7, 8]);
-export const EINDE_AFSCHEID: (string | null)[] = ["Ik zie je graag de volgende keer.", null, null, null, null, null, "Tot snel!", null, "Tot de volgende keer!"];
+export const EINDE = rij(["Goed gedaan!", "De les is klaar. Wat heb jij goed gewerkt!", "Klaar! Je hebt veel geoefend vandaag.", "Dat was de laatste. Fijn dat je meedeed!", "Je bent klaar. Ik vond het leuk met jou!", "Klaar! Wat heb je goed je best gedaan!", "Dat was de les. Ik vond het fijn.", "Alles is af. Wat ben jij goed bezig geweest!"], []);
+export const EINDE_AFSCHEID: (string | null)[] = ["Ik zie je graag de volgende keer.", null, null, null, null, null, "Tot snel!", null];
 export const EINDE_VEEL_FOUTEN = "Je hebt goed doorgezet. Volgende keer gaat het nog beter.";
 /** Het afscheid dat bij deze eindzin hoort, of null. Bliepo zegt het pas na de tik op de kaart (Ronde 51 punt 10). */
 export function afscheidNa(eind: string): string | null {
@@ -115,7 +119,7 @@ export function afscheidNa(eind: string): string | null {
 }
 
 /** §10 Eerste zin als de denkfout niet duidelijk is (binnen 1 vraag nooit 2 keer dezelfde). */
-export const ONDUIDELIJK = rij(["Die is lastig, hè.", "We zoeken het rustig uit.", "Ik help je een stukje.", "Goed dat je het probeert.", "Ik kijk even met je mee.", "Ik geef je een tip.", "Dat is hem nog niet.", "Dat geeft niks, zo leer je het.", "Rustig maar, we doen het stap voor stap.", "Probeer het nog {1:wit} keer, met een tip.", "Even in mijn geheugen kijken… ik heb een tip!", "Mijn geheugen zegt: dit lukt jou vast.", "Ik weet iets wat je helpt."], [10, 11, 12]);
+export const ONDUIDELIJK = rij(["Die is lastig, hè.", "We zoeken het rustig uit.", "Ik help je een stukje.", "Goed dat je het probeert.", "Ik kijk even met je mee.", "Ik geef je een tip.", "Dat is hem nog niet.", "Dat geeft niks, zo leer je het.", "Rustig maar, we doen het stap voor stap.", "Probeer het nog {1:wit} keer, met een tip.", "Ik weet iets wat je helpt."], [10]);
 
 /** Plaats in ONDUIDELIJK van twee zinnen die niet overal passen: "Dat is hem nog niet." (was: "Ik bedoelde een andere.") (alleen bij een keuzevraag) en "Probeer het nog {1:wit} keer, met een tip." (alleen na de 1e fout: na de 2e is er geen poging meer). */
 export const ONDUIDELIJK_ANDERE = 6;
@@ -129,7 +133,7 @@ export const AANMOEDIG_DENK = 2;
 export const AANMOEDIG = rij(["Neem rustig de tijd.", "Je mag goed kijken.", "Denk maar even na.", "Toe maar.", "Geen haast, hoor.", "Rustig kijken mag.", "Ik wacht wel even.", "Jij kunt dit.", "Ik sta klaar voor jouw antwoord.", "Als je kiest, zie ik meteen of het klopt."], [8, 9]);
 
 /** §12 Overgang tussen vragen (af en toe, niet na elke vraag). */
-export const OVERGANG = rij(["Daar komt de volgende.", "Op naar de volgende!", "Hier is er weer een.", "Nu de volgende.", "Kijk, een nieuwe.", "We gaan door.", "Daar gaan we weer.", "Nu deze.", "Dan de volgende vraag.", "Let goed op bij deze.", "Hop, verder!", "Nieuwe vraag!", "Kijk mee naar de volgende.", "Deze is voor jou.", "Verder maar weer.", "Die zit erop. Daar komt er nog een.", "Opgeslagen in mijn geheugen. Verder!", "Die is af. Ik heb er nog een.", "Mijn geheugen heeft nog een vraag voor jou.", "Dat was hem. Door naar de volgende!"], [15, 16, 17, 18, 19]);
+export const OVERGANG = rij(["Daar komt de volgende.", "Op naar de volgende!", "Hier is er weer een.", "Nu de volgende.", "Kijk, een nieuwe.", "We gaan door.", "Daar gaan we weer.", "Nu deze.", "Dan de volgende vraag.", "Let goed op bij deze.", "Hop, verder!", "Nieuwe vraag!", "Kijk mee naar de volgende.", "Deze is voor jou.", "Verder maar weer.", "Die zit erop. Daar komt er nog een.", "Die is af. Ik heb er nog een.", "Dat was hem. Door naar de volgende!"], [15, 16, 17]);
 
 /**
  * De zinnen die tot 19 november 2026 "nagekeken" of "nakijken" zeiden (Sara: dat woord is weg uit de gouden lessen). Ze
@@ -204,13 +208,13 @@ export const VAR = {
     "We gaan samen klokkijken met de wijzers. Kun jij de klok al lezen?",
     "Vandaag leren we het uur lezen op de klok. Lukt jou dat al?",
   ],
-  proefBegin: ["Fijn! Dan kijken we eerst of het lukt.", "Mooi! Dan proberen we er eerst 2.", "Wat goed! We beginnen met 2 klokken."],
+  proefBegin: ["Fijn! Dan kijken we eerst of het lukt.", "Fijn! Dan proberen we er eerst 2.", "Fijn! We beginnen met 2 klokken."],
   proefLastig: [
     ["Dit is nog lastig.", "We gaan het eerst samen bekijken."],
     ["Dat geeft niks.", "We kijken er eerst samen naar."],
     ["Weet je wat?", "We leren het eerst samen, stap voor stap."],
   ],
-  proefGoed: ["Mooi, dat kun je al!", "Kijk eens aan, je kunt het al!", "Zie je wel, dat lukt jou al!"],
+  proefGoed: PROEF_GOED,
   samenBeginnen: ["Geeft niks. Dan gaan we het samen leren.", "Geen probleem. We leren het samen, stap voor stap.", "Dan doen we het samen. Ik help je."],
   oefenBegin: ["Nu ben jij aan de beurt met klokkijken.", "Nu ga jij zelf klokkijken."],
   oefenVerder: ["Nu nog meer klokken.", "We gaan door met nog meer klokken."],
@@ -533,7 +537,7 @@ export const UITLEGVRAGEN: Vraag[] = [
     id: "stap10-na-12", waar: "uitleg, stap 10 (wat komt na de 12?)", lastig: true, vraag: ["Nu wordt het moeilijker.", "Wat komt er na de 12?"], opties: ["1", "11", "13"], goed: "1",
     opnieuw: ["Welk getal komt na de 12?", "Wat denk je nu? Welk getal komt na de 12?"], naGoed: ["Na de 12 begint de klok weer bij de 1."], samen: ["Na de 12 begint de klok weer opnieuw, bij de 1 met de gele rand."],
     fouten: {
-      "13": F("doortellen-na-12", "door-na-12", "telde door zoals op een getallenlijn (13 na 12)", ["Je dacht aan een getallenlijn. Daar komt de 13 na de 12.", "Bij tellen komt daarna de 13, dat klopt.", "Je telde door, zoals op de getallenlijn."], ["Maar zo'n groot getal staat niet op de klok. Ga verder, de kant op van de blauwe pijl.", "Maar de klok heeft geen hogere getallen. Kijk maar naar de blauwe pijl."], "pijl-12-1"),
+      "13": F("doortellen-na-12", "door-na-12", "telde door zoals op een getallenlijn (13 na 12)", ["Je dacht aan een getallenlijn. Daar komt de 13 na de 12.", "Als je telt, komt daarna de 13. Dat klopt.", "Je telde door, zoals op de getallenlijn."], ["Maar zo'n groot getal staat niet op de klok. Ga verder, de kant op van de blauwe pijl.", "Maar de klok heeft geen hogere getallen. Kijk maar naar de blauwe pijl."], "pijl-12-1"),
       "11": F("verkeerde-richting", "voor-na", "nam het getal ervoor in plaats van erna", ["De 11 komt voor de 12.", "De 11 staat ervoor, niet erna."], ["We zoeken het getal erna. Ga verder, de kant op van de blauwe pijl.", "Het getal erna is de andere kant op. Kijk maar naar de blauwe pijl."], "pijl-12-1"),
     },
   },
@@ -638,7 +642,7 @@ export const EXTRAVRAGEN: Vraag[] = [
     fouten: { [String(uur)]: F("verkeerde-wijzer", "korte-wijzer", "keek naar de kleine wijzer, die bij het uur staat", bijKleine(uur), ["Kijk naar de grote wijzer die oplicht.", "De grote wijzer licht nu op. Kijk waar die naar wijst."], "licht-minuut") },
   })),
   {
-    id: "bonus-over-1-uur", waar: "oefenblok, bonus (stap 20): alleen als alles in 1 keer goed ging", lastig: true, vraag: ["Je had ze allemaal meteen goed! Hier is nog een toetje.", "Het is nu {12:oranje} uur. Hoe laat is het over 1 uur?"], opties: ["1 uur", "11 uur", "12 uur"], goed: "1 uur",
+    id: "bonus-over-1-uur", waar: "oefenblok, bonus (stap 20): alleen als alles in 1 keer goed ging", lastig: true, vraag: ["Hier is nog een toetje.", "Het is nu {12:oranje} uur. Hoe laat is het over 1 uur?"], opties: ["1 uur", "11 uur", "12 uur"], goed: "1 uur",
     opnieuw: ["Hoe laat is het over 1 uur?", "Wat denk je nu? Hoe laat is het over 1 uur?"], naGoed: ["Na de 12 begint de klok weer bij de 1."], samen: ["Na de 12 komt de {1:oranje} met de gele rand.", "Zo laat is het straks."],
     fouten: {
       "11 uur": F("plus-min-verwisseld", "bonus-min", "ging 1 uur terug in plaats van 1 uur vooruit", ["Je ging terug in de tijd.", "Dat is eerder, niet later."], ["We zoeken een tijd die later is. Ga verder, de kant op van de blauwe pijl.", "Straks is het later dan nu. Kijk maar naar de blauwe pijl."], "pijl-12-1"),

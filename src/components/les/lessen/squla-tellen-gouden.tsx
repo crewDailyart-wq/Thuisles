@@ -201,11 +201,13 @@ function lofZinnen(l: Lesgids, v: Telvraag, eerste: boolean): string[] {
   const s = st(l);
   s.opRij++;
   const moment = (naam: keyof typeof MOMENT, nu: boolean) => {
-    if (!nu || s.momenten.has(naam)) return null;
-    s.momenten.add(naam);
+    /* LOFZINNEN.md: "meerdere goed achter elkaar" hooguit 2 keer per les (na 3, 5 of 7), de andere momenten 1 keer. */
+    const sleutel = naam === "drieOpRij" && s.momenten.has("drieOpRij") ? "drieOpRij2" : naam;
+    if (!nu || s.momenten.has(sleutel)) return null;
+    s.momenten.add(sleutel);
     return kies(l, MOMENT[naam]);
   };
-  let lof = moment("laatste", s.laatste) ?? moment("eerste", eerste) ?? moment("drieOpRij", s.opRij >= 3);
+  let lof = moment("laatste", s.laatste) ?? moment("eerste", eerste) ?? moment("drieOpRij", s.opRij === 3 || s.opRij === 5 || s.opRij === 7);
   if (!lof && s.naamKeer < 2 && s.namen < 2 && s.vraag - s.naamVraag >= 4 && s.opRij >= 2 && l.naam) {
     s.naamKeer++;
     s.naamVraag = s.vraag;

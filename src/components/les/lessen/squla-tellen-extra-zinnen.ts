@@ -138,7 +138,7 @@ export const ZIN = {
   maakSamenZin: (f: Fruit) => [`Tik op een leeg vakje voor een ${f.een}.`, `Tik steeds op een leeg vakje. Dan komt er een ${f.een}.`],
   /** Het getal staat er 1 keer (was: "En 4. Samen maakten we 4 peren."). */
   maakKlaar: (n: number, f: Fruit) => [`En ${gk(n, f)}! Nu liggen alle ${f.naam} er.`, `En ${gk(n, f)}. Samen hebben we alle ${f.naam} neergezet.`],
-  maakZelf: (n: number, f: Fruit) => [`Kijk, ik zet de rest erbij. Zo komen er ${gk(n, f)} ${f.naam}.`, `Kijk, ik maak het af. Nu liggen er ${gk(n, f)} ${f.naam}.`],
+  maakZelf: (n: number, f: Fruit) => [`Kijk, ik zet de rest erbij. Nu liggen er ${gk(n, f)} ${f.naam}.`, `Kijk, ik maak het af. Nu liggen er ${gk(n, f)} ${f.naam}.`],
   /* Met wat het kind nu doet (F16, 15.37; 18 nov 2026): was alleen "De rest leg ik vast neer. De appels zijn voor jou." */
   lijstHelp: (f: Fruit) => [`Ik zet de rest klaar. Jij doet de ${f.naam}: tik op de lege vakjes.`, `De rest leg ik alvast neer. De ${f.naam} zijn voor jou: tik op de lege vakjes.`],
   /** Stap 10: einde. */

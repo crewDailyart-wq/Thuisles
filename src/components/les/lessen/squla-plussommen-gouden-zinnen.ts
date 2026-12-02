@@ -166,7 +166,7 @@ const welk = (nm: Naam) => (nm.elk === "elk" ? "welk" : "welke");
 
 export const ZIN = {
   /** Stap 1: openen. Eerst wat we gaan doen (1 van de varianten), dan hoe dat heet. Geen startvraag (draaiboek §0). */
-  begin: ["Vandaag tellen we lekkers uit de bakkerij bij elkaar op.", "We gaan samen lekkers uit de bakkerij optellen."],
+  begin: ["Vandaag tellen we lekkere dingen uit de bakkerij bij elkaar op.", "We gaan samen lekkere dingen uit de bakkerij optellen."],
   beginNaam: "Dat heet een plussom.",
   /*
    * Niet meer gezegd sinds de omzetting naar 15.27 (11 november 2026; WEGGEHAALD.md): "Klaar met kijken? Tik dan op de
@@ -435,7 +435,7 @@ export function totaalFout(v: Verhaal | Toonbank, x: number): Fout {
         : [`Begin bij ${A} en tel ${B} verder, niet meer.`, `Tel verder vanaf ${A}: nog ${B} erbij, niet meer.`, `Begin bij ${A}. Tel er precies ${B} bij.`, "Probeer het nog eens. Tel er niet te veel bij."],
       uitleg: een
         ? [`Je telde er ${g(1)} te veel.`, isVerhaal ? `Het is er ${g(1)} minder.` : `Het is ${g(1)} minder.`, `${X} is net iets te veel.`]
-        : ["Je telde er een paar te veel.", /* S87 (2 dec 2026): was "Het zijn er een paar minder." (herhaalde "zijn er" uit "Dat zijn er te veel."). */ isVerhaal ? `Het zijn een paar ${wat} minder.` : "Het goede getal is een paar kleiner.", `${X} is te veel.`],
+        : ["Je telde er een paar te veel.", /* S87 (2 dec 2026): was "Het zijn er een paar minder." (herhaalde "zijn er" uit "Dat zijn er te veel."). */ isVerhaal ? `Het zijn een paar ${wat} minder.` : "Het goede getal is iets kleiner.", `${X} is te veel.`],
       weerEerste: ["Je koos weer te veel.", "Het is weer te veel.", "Weer te veel, zie ik."],
       weerUitleg: isVerhaal ? [`${hoofd(nm![1].elk)} ${nm![1].een} telt maar ${g(1)} keer.`, `We tellen ${nm![1].elk} ${nm![1].een} precies ${g(1)} keer.`] : [`Er komen er ${B} bij, niet meer.`, `Na ${A} tel je er ${B} bij. Dan stop je.`],
     });
@@ -455,7 +455,7 @@ export function totaalFout(v: Verhaal | Toonbank, x: number): Fout {
         : [`Begin bij ${A} en tel ${B} verder. Sla er geen over.`, `Tel verder vanaf ${A}: nog ${B} erbij. Sla er geen over.`, `Begin bij ${A}. Tel er ${B} bij en sla er geen over.`, "Probeer het nog eens. Tel verder en sla er geen over."],
       uitleg: een
         ? [`Je telde er ${g(1)} te weinig.`, isVerhaal ? `Het is er ${g(1)} meer.` : `Het is ${g(1)} meer.`, `${X} is net iets te weinig.`]
-        : ["Je telde er een paar te weinig.", isVerhaal ? "Het zijn er een paar meer." : "Het goede getal is een paar groter.", `${X} is te weinig.`],
+        : ["Je telde er een paar te weinig.", isVerhaal ? "Het zijn er een paar meer." : "Het goede getal is iets groter.", `${X} is te weinig.`],
       weerEerste: ["Je koos weer te weinig.", "Het is weer te weinig.", "Weer te weinig, zie ik."],
       weerUitleg: isVerhaal ? [`${hoofd(nm![1].elk)} ${nm![1].een} telt mee.`, `We slaan geen ${nm![1].een} over.`] : [`Er komen er ${B} bij, niet minder.`, `Na ${A} komen er nog ${B} bij.`],
     });
@@ -550,9 +550,9 @@ export function verbindFout(v: Verbind, i: number, z: number): Fout {
   if (z === x || z === y)
     return maak("deel-als-antwoord", "deel", "koos een getal uit de som zelf", { meerDan: z }, [`Je verbond ${S} met ${Z}. Maar dat getal staat al in die som.`, `Bij ${S} koos je ${Z}. Dat getal zit zelf al in de som.`, `${S} en ${Z} horen niet bij elkaar. Er komt nog iets bij.`], ["Bij plus komt er nog iets bij. Het wordt meer.", "Die som hoort bij een groter getal."]);
   if (z > s)
-    return maak(z === s + 1 ? "een-te-veel" : "te-veel", "te-veel", z === s + 1 ? "1 te veel" : "te veel", { minderDan: z }, [`Je verbond ${S} met ${Z}. Dat is te veel voor die som.`, `Bij ${S} koos je ${Z}. Dat is te veel.`, `${S} en ${Z} horen niet bij elkaar. Die som is minder.`], ["Die som hoort bij een kleiner getal.", "Het antwoord van die som is minder."]);
+    return maak(z === s + 1 ? "een-te-veel" : "te-veel", "te-veel", z === s + 1 ? "1 te veel" : "te veel", { minderDan: z }, [`Je verbond ${S} met ${Z}. Dat is te veel voor die som.`, `Bij ${S} koos je ${Z}. Dat is te veel.`, `${S} en ${Z} horen niet bij elkaar. Het antwoord van die som is kleiner.`], ["Die som hoort bij een kleiner getal.", "Het antwoord van die som is minder."]);
   if (z < s)
-    return maak(z === s - 1 ? "een-te-weinig" : "te-weinig", "te-weinig", z === s - 1 ? "1 te weinig" : "te weinig", { meerDan: z }, [`Je verbond ${S} met ${Z}. Dat is te weinig voor die som.`, `Bij ${S} koos je ${Z}. Dat is te weinig.`, `${S} en ${Z} horen niet bij elkaar. Die som is meer.`], ["Die som hoort bij een groter getal.", "Het antwoord van die som is meer."]);
+    return maak(z === s - 1 ? "een-te-weinig" : "te-weinig", "te-weinig", z === s - 1 ? "1 te weinig" : "te weinig", { meerDan: z }, [`Je verbond ${S} met ${Z}. Dat is te weinig voor die som.`, `Bij ${S} koos je ${Z}. Dat is te weinig.`, `${S} en ${Z} horen niet bij elkaar. Het antwoord van die som is groter.`], ["Die som hoort bij een groter getal.", "Het antwoord van die som is meer."]);
   return { code: "onduidelijk", soort: "onduidelijk", denkfout: "niet duidelijk", eerste: "", hint: hint[0], uitleg: "Die som hoort bij een ander antwoord.", weer: [], scherm: SCHERM_VERBIND, beperking: {} };
 }
 

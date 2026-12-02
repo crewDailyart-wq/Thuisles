@@ -200,7 +200,7 @@ export function splitsFout(x: number, v: Vraag3): Fout {
       code: "totaal-genoemd",
       soort: "totaal-genoemd",
       denkfout: "noemde het totaal in plaats van wat verstopt zit",
-      eerste: [`${X} zijn ze allemaal samen.`, `${X} zijn er samen.`, `Je koos ${X}. Dat zijn ze allemaal.`][i],
+      eerste: [`Samen zijn het er ${X}.`, `Er zijn er samen ${X}.`, `Je koos ${X}. Dat zijn ze allemaal.`][i],
       hint: ["Een deel ligt buiten.", "Zoek alleen wat verstopt zit.", "Niet alle " + d.naam + " zitten in " + h + "."][i],
       uitleg: `Een deel van de ${d.naam} ligt buiten ${h}.`,
       weer: [`Dat zijn weer alle ${d.naam} samen.`, `Een deel ligt naast ${h}.`],
@@ -284,7 +284,7 @@ export const RM3 = {
   /** Na het hardop tellen: het laatste getal (het totaal) zegt Bliepo hier, niet ook nog los ervoor. */
   natellenKlaar: (v: Vraag3) => [`En ${gk(v.tot, v.ding)}! In ${de(v.houder)} ${zat(v)} er ${gk(v.binnen, v.ding)}. Dat had jij ook gekozen.`, `En ${gk(v.tot, v.ding)}! Er ${zat(v)} ${n3(v.binnen, v.ding)} verstopt. Jij had het goed.`],
   /** Als het kind op de pijl tikte (alle nummers staan er meteen): Bliepo noemde nog geen getal. De eerste is de oude zin. */
-  natellenKlaarSnel: (v: Vraag3) => [`Zie je? In ${de(v.houder)} ${zat(v)} er ${gk(v.binnen, v.ding)}. Dat had jij ook gekozen.`, `Kijk, daar ${zat(v) === "zat" ? "is" : "zijn"} ze: ${n3(v.binnen, v.ding)}. Jij had het goed.`],
+  natellenKlaarSnel: (v: Vraag3) => [`Zie je? In ${de(v.houder)} ${zat(v)} er ${gk(v.binnen, v.ding)}. Dat had jij ook gekozen.`, `Kijk, daar ${zat(v) === "zat" ? "is hij" : "zijn ze"}: ${n3(v.binnen, v.ding)}. Jij had het goed.`],
   /** Stap 10: einde. De eerste versie is de oude zin. */
   slot: ["Je vond alles wat er verstopt zat.", "Knap, hoor! Je vond alles wat er verstopt zat.", "Wat goed gezocht! Niets bleef verstopt voor jou."],
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
@@ -335,7 +335,7 @@ export function variantenVan3(x: number, v: Vraag3): Varianten3 {
     };
   if (f.code === "totaal-genoemd")
     return {
-      eerste: [`${X} zijn ze allemaal samen.`, `${X} zijn er samen.`, `Je koos ${X}. Dat zijn ze allemaal.`, `${X}? Dat zijn alle ${d.naam} samen.`, `Je tikte op ${X}. Zoveel zijn het er samen.`],
+      eerste: [`Samen zijn het er ${X}.`, `Er zijn er samen ${X}.`, `Je koos ${X}. Dat zijn ze allemaal.`, `${X}? Dat zijn alle ${d.naam} samen.`, `Je tikte op ${X}. Zoveel zijn het er samen.`],
       hint: ["Een deel ligt buiten.", "Zoek alleen wat verstopt zit.", `Niet alle ${d.naam} zitten in ${h}.`, `Kijk ook naar de ${d.naam} buiten ${h}.`],
       uitleg: [`Een deel van de ${d.naam} ligt buiten ${h}.`, `Niet alle ${d.naam} zitten in ${h}. Een deel ligt ernaast.`, `De ${d.naam} buiten ${h} zitten er niet in.`],
       weerEerste: [`Dat zijn weer alle ${d.naam} samen.`, `Weer alle ${d.naam}, zie ik.`],

@@ -614,11 +614,11 @@ export function keuzeFout(v: Keuzevraag, x: string): Fout {
     /* 19 nov 2026 (Sara, ALLE-VRAGEN A16.5, 15.17): de eerste zin noemt de goede kleur niet meer (was: "… komt pas na 2 rode kralen."). */
     const elk = v.wat === "kraal" ? "elke kleur" : "elke vorm";
     return maak("paar-vergeten", "paar-vergeten", {
-      eerste: [`Je koos ${X}. Kijk hoe vaak ${elk} achter elkaar komt.`, `${H(X)}? Tel hoe vaak ${elk} achter elkaar komt.`, `In dit patroon komt ${n.noem(x)} hier nog niet.`],
+      eerste: [`Je koos ${X}. Kijk hoe vaak ${elk} achter elkaar komt.`, `${H(X)}? Tel hoe vaak ${elk} achter elkaar komt.`, `${H(n.noem(x))} komt hier nog niet.`],
       hint: [...zoekBegin(woord), ...hoeVaak(v.wat)],
       uitleg: paarUitleg(v),
       weerEerste: [`Je koos weer ${n.een(x)}.`, `Weer ${X}, zie ik.`],
-      weerUitleg: [`Aan het eind ligt nog maar ${g(1, kleurVan(v, laatste))} ${v.wat === "kraal" ? `${kwb(laatste as Kleur)} kraal` : n.kort(laatste)}.`, `Aan het eind ligt ${n.de(laatste)} alleen.`],
+      weerUitleg: [`Aan het eind ligt nog maar ${g(1, kleurVan(v, laatste))} ${v.wat === "kraal" ? `${kwb(laatste as Kleur)} kraal` : n.kort(laatste)}.`, `Aan het eind ligt er maar ${g(1, kleurVan(v, laatste))} ${v.wat === "kraal" ? `${kwb(laatste as Kleur)} kraal` : n.kort(laatste)}.`],
     }, { soort: "na-paar", x, voor: laatste, n: p });
   }
   return maak("verkeerde-volgorde", "verkeerde-volgorde", {

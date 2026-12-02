@@ -9,11 +9,11 @@ export type Eindtrap = "alles" | "gewoon" | "moeite" | "weinig";
 
 export const EINDZINNEN: Record<Eindtrap, readonly string[]> = {
   /* precies 100%: elke vraag in 1 keer goed */
-  alles: ["Je had alles goed! Wat heb jij dat mooi gedaan.", "Elke vraag had je meteen goed. Knap!", "Je had alles goed! Dat heb je knap gedaan."],
+  alles: ["Wat knap! Je had alle vragen meteen goed.", "Alles in één keer goed. Heel knap gedaan!", "Je hebt alle vragen zelf in één keer goed gemaakt. Super!"],
   /* 70 tot 100% */
-  gewoon: ["Dat ging goed! De meeste vragen had je meteen goed.", "Je had veel vragen meteen goed. Dat ging goed!", "Mooi! Dit lukt jou al goed."],
+  gewoon: ["Dat ging goed! De meeste vragen had je meteen goed.", "Je hebt al veel vragen zelf goed gemaakt. Knap gedaan!", "Dit lukt jou al goed. Ga zo door!"],
   /* 40 tot 70% */
-  moeite: ["Een deel ging al goed. Van oefenen word je steeds beter.", "Een deel lukt al. De rest oefenen we nog.", "Je hebt de hele les gedaan. Een deel ging al goed. Oefen het nog 1 keer."],
+  moeite: ["Een deel lukt al goed. De rest gaan we samen oefenen.", "Je kunt al een aantal vragen zelf. Door te oefenen kun je steeds meer.", "Je hebt de hele les afgemaakt. Goed gedaan! We oefenen nog even wat lastig was."],
   /* onder 40%, ook bij 0%: eerlijk en warm, geen lof */
   weinig: ["De les is af. Dit was nog lastig. Van oefenen word je steeds beter.", "Je hebt de les afgemaakt. Dit is nog moeilijk, en dat mag.", "Dit ga je nog leren. Van oefenen word je beter."],
 };

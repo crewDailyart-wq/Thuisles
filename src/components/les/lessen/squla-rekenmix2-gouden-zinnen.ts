@@ -240,7 +240,7 @@ export const ZIN = {
     const zin = v.wat === "meest" || v.wat === "minst" ? `Daar zit ${h.lw} ${meestWoord(v)} ${h.wat} op.` : `Daar zit ${relOp(vergelijking(v), h)}.`;
     return [`Kijk, ik wijs ${h.hem} aan. ${zin}`, `Kijk, ${h.deze} is het. ${zin}`, `Kijk, ik laat ${h.hem} zien. ${zin}`];
   },
-  slot: ["Je zag waar meer en minder zit.", "Mooi gewerkt! Jij ziet goed waar meer of minder op zit.", "Je hebt goed gekeken vandaag! Je ziet nu waar het meeste op zit."],
+  slot: ["Je zag waar meer en waar minder op zit.", "Mooi gewerkt! Jij ziet goed waar meer of minder op zit.", "Je hebt goed gekeken vandaag! Je ziet nu waar het meeste op zit."],
   /** "Tik op de kaart." in varianten (dezelfde 3 als de gouden les Tellen). Was: alleen "Tik op de kaart." (van Rekenmix 1). */
   kaartTik: ["Tik op de kaart.", "Tik maar op de kaart.", "Kijk, een kaart voor jou! Tik erop."],
 };

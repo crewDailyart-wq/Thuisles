@@ -29,7 +29,7 @@
  * witte lijn is wit).
  */
 
-import type { Rijtje } from "./squla-klok-gouden-zinnen";
+import { PROEF_GOED, type Rijtje } from "./squla-klok-gouden-zinnen";
 
 export {
   BEVESTIG,
@@ -237,7 +237,7 @@ export const ZIN = {
     "Vandaag zoeken we het getal bij het raketje. Wil je het eerst zelf proberen?",
   ],
   proefBegin: ["Laat maar zien!", "Toe maar, laat maar zien!", "Fijn! Laat maar zien wat je kunt."],
-  proefGoed: ["Dat gaat goed! We gaan verder.", "Je kunt het al goed. We gaan door.", "Dat gaat al heel goed. Kom, we gaan verder."],
+  proefGoed: PROEF_GOED,
   proefLastig: [
     ["Dit is nog een beetje lastig. Geeft niks!", "We oefenen eerst samen."],
     ["Dat is ook nog nieuw voor je. Geeft niks.", "We bekijken het eerst samen."],
@@ -631,7 +631,7 @@ export function hintsVan(v: Vraag, over: string[] = [], x?: string): string[] {
   }
   /* Keuring 20 november 2026 (15.36, 15.37): bij "het dichtst bij" staan alleen de 3 bordjes in beeld, geen lijn en geen
      sprongen. De hint zegt dus niets over sprongen, maar over tellen in je hoofd vanaf de bordjes die het kind ziet. */
-  if (v.soort === "dichtst") return ["Tel in je hoofd vanaf elk bordje. Waar hoef je het minst te tellen?", "Probeer het bij elk bordje in je hoofd. Waar ben je het snelst klaar met tellen?", "Tel bij elk bordje in je hoofd hoe ver het is. Kies het getal dat het minst ver is."];
+  if (v.soort === "dichtst") return ["Tel in je hoofd vanaf elk bordje. Waar hoef je het minst te tellen?", "Probeer het bij elk bordje in je hoofd. Waar ben je het snelst klaar met tellen?", "Tel bij elk bordje in je hoofd hoe ver het is. Kies het getal dat het dichtst bij is."];
   return ["Kijk welk getal op de lijn het dichtst bij het raketje staat.", "Zoek het getal op de lijn dat vlak bij het raketje staat.", "Het raketje staat vlak bij een getal op de lijn. Zoek dat getal."];
 }
 /** De vaste hint van een vraag (voor de fouttabel). */

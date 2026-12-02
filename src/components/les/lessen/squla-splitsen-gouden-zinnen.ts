@@ -23,7 +23,7 @@
  * {3:paars} = een getal in de kleur van het paarse vak.
  */
 
-import type { Rijtje } from "./squla-klok-gouden-zinnen";
+import { PROEF_GOED, type Rijtje } from "./squla-klok-gouden-zinnen";
 
 export {
   AANMOEDIG,
@@ -158,7 +158,7 @@ export const ZIN = {
   /** Stap 2a: Ja → de proef. Knop-uitleg: hoe je sleept (1 keer per les, 3.15). */
   proefBegin: "Fijn! Dan begin jij maar.",
   sleepUitleg: "Pak een pion met je vinger of de muis en sleep hem naar een vak.",
-  proefGoed: "Je kunt het al. We gaan verder oefenen.",
+  proefGoed: PROEF_GOED,
   /** Stap 2a: 2 fouten in de proef → de hele les (draaiboek §3 A.4; het antwoord wordt niet gezegd). */
   /** Na de 1e fout in de proef blijven de dingen liggen (draaiboek §3 A.2): het kind schuift ze zelf goed. */
   proefOpnieuw: (v: HuisVraag) => `In het paarse vak horen ${aantal(v.deel, v.vw, KA)}. Sleep de ${meervoud(v.vw)} maar naar het goede vak.`,
@@ -187,7 +187,7 @@ export const ZIN = {
   uitlegRestKlaar: `Je hebt ${g(5)} gesplitst in ${g(1, KA)} en ${g(4, KB)}.`,
   /** Stap 7 (de vraag naar het totaal) en stap 8 (het totaal staat boven). */
   totaalVraag: "Hoeveel pionnen zijn er samen?",
-  totaalGoed: "Ja, dat klopt!",
+  totaalGoed: "Ja, dat klopt helemaal!",
   totaalSamen: `Kijk: ${g(1, KA)} en ${g(4, KB)}. Samen zijn dat ${g(5)} pionnen.`,
   /** In 2 stukken (zelfde zinnen), zodat elk stuk in het vaste tekstvak past (15.30; omgezet 10 nov 2026). */
   totaalUitleg: [`De 2 delen zijn ${g(1, KA)} en ${g(4, KB)}. Samen maken ze ${g(5)}.`, "Alles samen heet het totaal. Dat staat boven in het dak."],
@@ -217,8 +217,8 @@ export const ZIN = {
   samenHuisDeel: (v: HuisVraag) => [`Ik leg er ${g(v.deel, KA)} in het paarse vak.`, `Eerst leg ik ${aantal(v.deel, v.vw, KA)} in het paarse vak.`],
   samenHuisRest: (v: HuisVraag) =>
     v.tot - v.deel === 1
-      ? [`Sleep jij de laatste ${enkel(v.vw)} naar ${tweedeVak(v)}.`, `Nu jij: sleep de laatste ${enkel(v.vw)} naar ${tweedeVak(v)}.`]
-      : [`Sleep jij de andere ${meervoud(v.vw)} naar ${tweedeVak(v)}.`, `De andere ${meervoud(v.vw)} zijn voor jou. Sleep ze naar ${tweedeVak(v)}.`],
+      ? [`Sleep jij de laatste ${enkel(v.vw)} naar ${tweedeVak(v)}?`, `Nu jij: sleep de laatste ${enkel(v.vw)} naar ${tweedeVak(v)}.`]
+      : [`Sleep jij de andere ${meervoud(v.vw)} naar ${tweedeVak(v)}?`, `De andere ${meervoud(v.vw)} zijn voor jou. Sleep ze naar ${tweedeVak(v)}.`],
   /** Begint met "Samen" of "Kijk" (de test rekent daarop). Het totaal staat er 1 keer. */
   samenHuisKlaar: (v: HuisVraag) => [`Samen hebben we ${g(v.tot)} gesplitst in ${g(v.deel, KA)} en ${g(v.tot - v.deel, KB)}.`, `Samen is het gelukt: ${g(v.tot)} is ${g(v.deel, KA)} en ${g(v.tot - v.deel, KB)}.`, `Kijk, ${g(v.tot)} is ${g(v.deel, KA)} en ${g(v.tot - v.deel, KB)}. Dat hebben we samen gedaan.`],
   /* Vangnet (20 s niets gesleept bij het samen voordoen; LESRECEPT, geleerd bij Meer-minder): Bliepo legt de rest zelf.
@@ -228,14 +228,14 @@ export const ZIN = {
     const wat = `${ligt(10 - v.zicht, "wit").replace(" er ", " ")} ${10 - v.zicht === 1 ? "ei" : "eieren"}`;
     return [`Ik til de doek op. Daaronder ${wat}.`, `De doek gaat weg. Daaronder ${wat}.`];
   },
-  samenTienRest: ["Ik leg ze bijna allemaal in het vak. Sleep jij het laatste erbij.", "Ik leg ze alvast in het vak. Nu jij: sleep het laatste ei erbij."],
+  samenTienRest: ["Ik leg ze bijna allemaal in het vak. Sleep jij het laatste erbij?", "Ik leg ze alvast in het vak. Nu jij: sleep het laatste ei erbij."],
   /** Bij het hulphandje tijdens het samen voordoen: kort, niet nog eens de hele zin (18 nov 2026). */
   samenTienHand: "Sleep het laatste ei naar het vak.",
   samenTienKlaar: (v: TienVraag) => [`Samen hebben we het gevonden: ${g(10)} is ${g(v.zicht)} en ${g(10 - v.zicht)}.`, `Kijk, ${g(10)} is ${g(v.zicht)} en ${g(10 - v.zicht)}. Dat hebben we samen gedaan.`],
   samenTienZelf: (v: TienVraag) => [`Kijk, ik leg het laatste erbij. ${g(10)} is ${g(v.zicht)} en ${g(10 - v.zicht)}.`, `Kijk, het laatste ei leg ik in het vak. ${g(10)} is ${g(v.zicht)} en ${g(10 - v.zicht)}.`],
   /** 3 huisjes na elkaar: 3 versies, zodat Bliepo niet 3 keer dezelfde zin zegt. */
   samenParenHuis: (t: number, d: number) => [`In dit huisje staat ${g(t)} in het dak. In het vakje staat al ${g(d, KA)}.`, `Dit huisje heeft ${g(t)} in het dak en ${g(d, KA)} in het vakje ernaast.`, `Nu dit huisje: ${g(t)} in het dak, en ${g(d, KA)} staat er al.`],
-  samenParenRest: ["Sleep jij de laatste bal erbij.", "Nu jij: sleep de laatste bal erbij."],
+  samenParenRest: ["Sleep jij de laatste bal erbij?", "Nu jij: sleep de laatste bal erbij."],
   samenParenHand: "Sleep de laatste bal naar het lege vakje.",
   samenParenKlaar: ["Samen hebben we elk huisje vol gemaakt.", "Kijk, elk huisje is nu vol. Dat hebben we samen gedaan."],
   samenParenZelf: ["Kijk, ik leg de laatste bal erbij. Nu is elk huisje vol.", "Kijk, de laatste bal leg ik erbij. Nu zijn alle huisjes vol."],
@@ -338,7 +338,7 @@ export function huisFout(v: HuisVraag, p: number): Fout {
       ],
       uitleg: [`Splitsen is in 2 delen verdelen. In allebei de vakken komen ${mv}.`, `Bij splitsen maak je 2 delen. Elk vak krijgt ${mv}.`],
       weerEerste: ["Ze liggen weer allemaal in het paarse vak.", "Weer alles in het paarse vak, zie ik.", `Er ligt weer niets in ${ander}.`],
-      weerUitleg: [`In het paarse vak horen er maar ${g(deel, KA)}. De rest hoort in ${ander}.`, `Onder het paarse vak staat ${g(deel, KA)}. Zoveel horen er daar. De rest hoort in ${ander}.`],
+      weerUitleg: [`In het paarse vak horen er maar ${g(deel, KA)}. De rest hoort in ${ander}.`, `Onder het paarse vak staat ${g(deel, KA)}. Zoveel horen daar. De rest hoort in ${ander}.`],
       scherm: SCHERM_HUIS,
     });
   if (p === 0) {
@@ -351,7 +351,7 @@ export function huisFout(v: HuisVraag, p: number): Fout {
       hint: ["Begin bij het paarse vak. Kijk naar het getal eronder.", `Het paarse vak krijgt ook ${mv}. Kijk naar het getal eronder.`, `Kijk naar het getal onder het paarse vak. Zoveel ${mv} horen daar.`],
       uitleg: [`Splitsen is in 2 delen verdelen. In allebei de vakken komen ${mv}.`, `Bij splitsen maak je 2 delen. Elk vak krijgt ${mv}.`],
       weerEerste: ["Het paarse vak is weer leeg.", "Er ligt weer niets in het paarse vak.", "Weer een leeg paars vak, zie ik."],
-      weerUitleg: [`Het getal onder het paarse vak zegt dat er ${g(deel, KA)} in horen.`, `Onder het paarse vak staat ${g(deel, KA)}. Zoveel horen er daar.`],
+      weerUitleg: [`Het getal onder het paarse vak zegt dat er ${g(deel, KA)} in horen.`, `Onder het paarse vak staat ${g(deel, KA)}. Zoveel horen daar.`],
       scherm: SCHERM_HUIS,
     });
   }
@@ -382,7 +382,7 @@ export function huisFout(v: HuisVraag, p: number): Fout {
         ? [
             `In het paarse vak ${ligtDing(p, vw, KA)}. Dat is er ${g(1, KA)} te ${teVeel}.`,
             `Je legde ${aantal(p, vw, KA)} in het paarse vak. Dat is er ${g(1, KA)} te ${teVeel}.`,
-            `Bijna! Er ligt ${g(1, KA)} ${enkel(vw)} te ${teVeel} in het paarse vak.`,
+            `Bijna! Er ${meer ? "ligt" : "mist"} ${g(1, KA)} ${enkel(vw)} ${meer ? "te veel" : "nog"} in het paarse vak.`,
             `${aantal(p, vw, KA)} in het paarse vak? Dat is er net ${g(1, KA)} te ${teVeel}.`,
           ]
         : [

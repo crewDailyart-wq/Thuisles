@@ -66,7 +66,7 @@ export const ZIN = {
   zetEen: "Zet een nieuwe tegel op het veld.",
   maakSamen: (gekozen: number, doel: number) => [`Je koos een ${g(gekozen)}.`, `Maak er samen ${g(doel)} van. Welke tegel heb je nog nodig?`],
   /** Alleen als het kind tot nu toe (bijna) alles zelf goed had: anders klopt de lof niet (keuring 20 nov, 15.5, 15.48). */
-  moeilijkerLof: "{naam}, je snapt het al goed.",
+  moeilijkerLof: "Wat gaat dit al goed, {naam}!",
   moeilijker: ["Nu maken we het een beetje moeilijker.", "Pak een nieuwe tegel."],
   maakSamen10: (gekozen: number) => [`Je koos een ${g(gekozen)}.`, `Samen moet het ${g(10)} worden. Welke tegel past erbij?`],
   samenGoed: (a: number, b: number, t: number) => [`${som(a, b, t)}.`, `Kijk: ${som(a, b, t)}.`, `Zo past het: ${som(a, b, t)}.`],
@@ -250,7 +250,7 @@ export function somFout(x: string, p: number, q: number): FoutV {
          wit (verwijst nergens naar, 2.1), de 2 losse getallen in de kleur van hun tegel. Was: "Je zette de getallen naast elkaar." */
       eerste: [`Hier tel je de getallen niet op. Er staat {${p}${q}:wit}.`, `Je plakte de ${g(p)} en de ${g(q)} aan elkaar vast.`, "In deze som staan de getallen naast elkaar."],
       hint: ["Je telt de tegels bij elkaar op. Hoeveel is dat samen?", "Achter het is-teken staat hoeveel het samen is. Welke som hoort erbij?", "Tel de vakjes van de tegels. Dat getal komt achter het is-teken."],
-      uitleg: ["Achter het is-teken staat hoeveel de tegels samen zijn.", "Naast elkaar is een ander getal. We tellen de tegels juist bij elkaar op."],
+      uitleg: ["Achter het is-teken staat hoeveel de tegels samen zijn.", "Naast elkaar wordt het een ander getal. We tellen de tegels juist bij elkaar op."],
       weerEerste: ["Je zette de getallen weer naast elkaar.", "Dat zijn weer de getallen naast elkaar.", "Weer naast elkaar, zie ik."],
       weerUitleg: ["Achter het is-teken staat hoeveel de tegels samen zijn.", "We tellen de tegels bij elkaar op."],
     });

@@ -660,7 +660,8 @@ async function speel(c, id) {
           bs.max = Math.max(bs.max, z.balk.v);
           if (z.balk.raakt) fouten.add(`voortgangsbalk raakt: ${z.balk.raakt}`);
         }
-        if (z.teller) fouten.add(`sleutel: ${z.teller}`);
+        /* Een sleuteltje dat nog vliegt (±0,9 s, bewust over het speelvlak) telt niet; de teller zelf wel. */
+        if (z.teller && !z.teller.startsWith("sleuteltje")) fouten.add(`sleutel: ${z.teller}`);
         if (z.kaart || z.eind) {
           bs.max = Math.max(bs.max, Number(await ev(`window.__balkMax ?? 0`)) || 0);
           if (!bs.gezien) fouten.add("geen voortgangsbalk in deze gouden les");
@@ -696,7 +697,7 @@ async function speel(c, id) {
       /* De lijst uit het spoor van de pagina (elke 50 ms), als die er is; anders de gewone meting. */
       const lijst = async () => {
         const spoor = JSON.parse((await ev(`JSON.stringify(window.__tekstSpoor ?? null)`)) ?? "null");
-        return Array.isArray(spoor) ? [...new Set(spoor.filter(Boolean))] : [...zinnen];
+        return Array.isArray(spoor) ? (process.env.SPOORRUUW ? spoor.filter(Boolean) : [...new Set(spoor.filter(Boolean))]) : [...zinnen];
       };
       const gemeld = async () => (process.env.BALKLOG && console.log(`BALK ${id} ${JSON.stringify(balkSpoor)}`), process.env.ALLEZINNEN && console.log(`ALLEZINNEN ${id} ${JSON.stringify(await lijst())}`), process.env.UITLOG) && console.log(`ZINNEN ${id} ${JSON.stringify((await lijst()).slice(0, 3))}`) === undefined && console.log(`UITKOMSTEN ${id} ${await ev(`JSON.stringify((window.__uitkomsten ?? []).map((u) => u.vraag))`)}`);
       if (process.env.STOPNA && Number(await ev(`(window.__uitkomsten ?? []).length`)) >= Number(process.env.STOPNA)) {

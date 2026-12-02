@@ -12,7 +12,7 @@
  * nooit-dubbel.ts blijft ongewijzigd.
  */
 
-import { LOF, MOMENT, NAAM_LOF, SNEL, EXTRAVRAGEN, KLOKVRAGEN, UITLEGVRAGEN } from "./squla-klok-gouden-zinnen";
+import { BEVESTIG, LOF, MOMENT, NAAM_LOF, PROEF_GOED, SNEL, EXTRAVRAGEN, KLOKVRAGEN, UITLEGVRAGEN } from "./squla-klok-gouden-zinnen";
 import { ZIN as GETALLENLIJN } from "./squla-getallenlijn-gouden-zinnen";
 import { INTRO_VRAGEN as MIN_INTRO } from "./squla-minsommen-gouden-zinnen";
 
@@ -126,4 +126,45 @@ export function isLofReactie(zinnen: readonly string[]): boolean {
   const rest = losseZinnen(tekst.slice(lof.length));
   if (rest.length > 1) return false;
   return rest.every((z) => !z.includes("?") && !DOEN.test(z) && !UITLEG.test(z) && !BESCHERMD.has(z) && z.length <= 90);
+}
+
+
+/* ---------- Een lofzin nooit 2 keer in 1 les (LOFZINNEN.md, S91) ---------- */
+
+/** Alle algemene lofzinnen als zin (geheel), met {naam} als stuk tekst; `metNaam` = de zin bevat de naam van het kind. */
+const LOF_EXACT: { re: RegExp; metNaam: boolean }[] = [
+  ...LOF.zinnen,
+  ...Object.values(MOMENT).flatMap((r) => r.zinnen),
+  ...NAAM_LOF.zinnen,
+  ...BEVESTIG.zinnen,
+  ...SNEL.zinnen,
+  ...PROEF_GOED,
+].map((z) => ({
+  re: new RegExp(`^${escape(kaal(z)).replace(/\\\{naam\\\}|\{naam\}/g, ".{1,40}?")}$`),
+  metNaam: /\{naam\}/.test(z),
+}));
+
+/**
+ * Houdt per les bij welke algemene lofzinnen al gezegd zijn. Een lofzin die er al was, valt weg (Bliepo zegt hem niet nog een
+ * keer), en de naam van het kind valt hooguit 2 keer in een lofzin. Andere zinnen (uitleg, vragen) blijven altijd staan.
+ * Elke gouden les kiest zijn eigen lofzinnen op een eigen manier; dit is de laatste controle voor het spreken.
+ */
+export function maakLofHerhaling(): (zinnen: string[]) => string[] {
+  const gezegd = new Set<string>();
+  let metNaam = 0;
+  const mag = (zin: string): boolean => {
+    const k = kaal(zin);
+    const hit = LOF_EXACT.find((x) => x.re.test(k));
+    if (!hit) return true;
+    if (gezegd.has(k)) return false;
+    if (hit.metNaam && metNaam >= 2) return false;
+    gezegd.add(k);
+    if (hit.metNaam) metNaam++;
+    return true;
+  };
+  /* Elk stuk tekst blijft 1 stuk; alleen een lofzin die er al was valt eruit (ook binnen een stuk met meer zinnen). */
+  return (zinnen) =>
+    zinnen
+      .map((stuk) => (/[.!?]\s+\S/.test(stuk) && !LOF_EXACT.some((x) => x.re.test(kaal(stuk))) ? stuk.split(/(?<=[.!?])\s+/).filter(mag).join(" ") : mag(stuk) ? stuk : ""))
+      .filter(Boolean);
 }

@@ -36,7 +36,7 @@ export const NEE_ZINNEN = [
   Z("Dat geeft niet. We proberen het samen."),
   Z("Niet erg, we gaan stap voor stap."),
   Z("Niet erg, iedereen moet het eerst leren."),
-  Z("Geen zorgen. Ik laat je zien hoe.", true),
+  Z("Geen zorgen. Ik laat je zien hoe het moet.", true),
   Z("Geeft niks, zo leer je het."),
   Z("Dan zoeken we het samen uit."),
   Z("Niet erg. We nemen er de tijd voor."),

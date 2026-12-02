@@ -252,14 +252,19 @@ function veelFouten(l: Lesgids): boolean {
  * Een zin uit een rijtje van BLIEPO-KARAKTER.md: nooit 2 keer achter elkaar dezelfde uit dat rijtje, en robotzinnen
  * spaarzaam (nooit binnen 6 zinnen na de vorige robotzin). `zonder`: indexen die hier niet mogen.
  */
+const GEBRUIKT_LOF = new WeakMap<object, Map<Rijtje, Set<number>>>();
 function kies(l: Lesgids, r: Rijtje, zonder: number[] = []): string {
   const s = st(l);
   s.zinNr++;
   const vorige = s.vorige.get(r) ?? -1;
   const robotMag = s.zinNr - s.robotNr > 6;
-  const mag = r.zinnen.map((_, i) => i).filter((i) => i !== vorige && !zonder.includes(i) && (robotMag || !r.robot.includes(i)));
-  const keuze = mag.length ? mag : r.zinnen.map((_, i) => i).filter((i) => i !== vorige);
+  /* LOFZINNEN.md: een lofzin uit een `eenmaal`-rijtje komt in 1 les nooit 2 keer. */
+  const klaar = r.eenmaal ? (GEBRUIKT_LOF.get(l) ?? GEBRUIKT_LOF.set(l, new Map()).get(l)!) : null;
+  const al = klaar ? (klaar.get(r) ?? klaar.set(r, new Set()).get(r)!) : null;
+  const mag = r.zinnen.map((_, i) => i).filter((i) => i !== vorige && !zonder.includes(i) && !al?.has(i) && (robotMag || !r.robot.includes(i)));
+  const keuze = mag.length ? mag : r.zinnen.map((_, i) => i).filter((i) => i !== vorige && !zonder.includes(i));
   const i = keuze[Math.floor(Math.random() * keuze.length)] ?? 0;
+  al?.add(i);
   s.vorige.set(r, i);
   if (r.robot.includes(i)) s.robotNr = s.zinNr;
   return r.zinnen[i];
@@ -274,11 +279,13 @@ function lofZinnen(l: Lesgids, o: { kijk?: boolean; lastig?: boolean; eerste?: b
   const s = st(l);
   s.opRij++;
   const moment = (naam: keyof typeof MOMENT, nu: boolean) => {
-    if (!nu || s.momenten.has(naam)) return null;
-    s.momenten.add(naam);
+    /* LOFZINNEN.md: "meerdere goed achter elkaar" hooguit 2 keer per les (na 3, 5 of 7), de andere momenten 1 keer. */
+    const sleutel = naam === "drieOpRij" && s.momenten.has("drieOpRij") ? "drieOpRij2" : naam;
+    if (!nu || s.momenten.has(sleutel)) return null;
+    s.momenten.add(sleutel);
     return kies(l, MOMENT[naam]);
   };
-  const speciaal = moment("laatste", s.laatste) ?? moment("eerste", !!o.eerste) ?? moment("moeilijk", !!o.lastig) ?? moment("drieOpRij", s.opRij >= 3);
+  const speciaal = moment("laatste", s.laatste) ?? moment("eerste", !!o.eerste) ?? moment("moeilijk", !!o.lastig) ?? moment("drieOpRij", s.opRij === 3 || s.opRij === 5 || s.opRij === 7);
   if (speciaal) return [speciaal];
   if (s.naamKeer < 2 && s.namen < 2 && s.vraag - s.naamVraag >= 4 && s.opRij >= 2 && l.naam) {
     s.naamKeer++;
@@ -534,13 +541,15 @@ async function keuze(l: Lesgids, o: Keuzevraag): Promise<Uitkomst> {
       zet(l, { goed: ++st(l).goed });
       o.bijGoed?.();
       const s = st(l);
-      const zinnen = [...(poging === 1 ? lofZinnen(l, { kijk: v.kijk, lastig: v.lastig, eerste: o.eersteKlok, uur: v.naGoed?.length ? undefined : o.uur }) : [bevestig(l)]), ...(v.naGoed ?? [])];
+      const lofLijst = poging === 1 ? lofZinnen(l, { kijk: v.kijk, lastig: v.lastig, eerste: o.eersteKlok, uur: v.naGoed?.length ? undefined : o.uur }) : [bevestig(l)];
+      const zinnen = [...lofLijst, ...(v.naGoed ?? [])];
       /* Hooguit 2 zinnen na goed (kind-test 8 nov): de lof, en dan óf het weetje óf de reactie bij de klok óf "snel". */
       if (poging === 1 && o.snel && snel && s.vraag - s.snelVraag >= 4 && zinnen.length < 2) {
         const z = snelZin(l);
         if (z) {
           s.snelVraag = s.vraag;
-          zinnen.push(z);
+          /* LOFZINNEN.md: hooguit 1 algemene lofzin per antwoordmoment; "snel" komt dus in de plaats van de gewone lof, niet erbij. */
+          zinnen.splice(0, lofLijst.length, z);
         }
       }
       zinnen.splice(2);
